@@ -24,12 +24,22 @@ export type RegressionRow = {
   sig: boolean;
   /** The interaction term of interest (highlighted row / ringed dot). */
   interest?: boolean;
+  /** Plain-English gloss for the "levers" ledger. */
+  note?: string;
 };
 
 export type LiteratureBrief = {
   authors: string;
   year: number;
   finding: string;
+  /**
+   * Timeline era. Drives the chronological grouping + node styling in
+   * WageTimeline: `wage` = pre-AI wage-structure priors, `theory` = the paper
+   * framing the empirical question, `ai` = the recent AI-productivity wave.
+   */
+  kind: 'wage' | 'theory' | 'ai';
+  /** Method + scale tag for the timeline's right rail, e.g. "RCT · 95 devs". */
+  method: string;
 };
 
 export const meta = {
@@ -72,30 +82,37 @@ export const main = {
     {
       key: 'ai', sym: 'β₁', label: 'Uses AI tools',
       b: -0.148, se: 0.032, t: -4.7, sig: false,
+      note: 'At zero years of experience, AI users earn 14.8% less. Signed against the hypothesis, so n.s. one-sided.',
     },
     {
       key: 'exp', sym: 'β₂', label: 'Years of experience',
       b: 0.02, se: 0.002, t: 12.8, sig: true,
+      note: 'Each year of experience pays ~2.0% for a non-AI developer.',
     },
     {
       key: 'ai_exp', sym: 'β₃', label: 'AI × Experience',
       b: 0.013, se: 0.002, t: 7.06, sig: true, interest: true,
+      note: 'The coefficient of interest. Each year is worth 1.3pp MORE for AI users — 3.3% vs 2.0%.',
     },
     {
       key: 'edu', sym: 'β₄', label: "Bachelor's degree or higher",
       b: 0.184, se: 0.018, t: 10.33, sig: true,
+      note: 'A degree is associated with ~18.4% higher pay.',
     },
     {
       key: 'size', sym: 'β₅', label: 'Firm has 1,000+ employees',
       b: 0.274, se: 0.015, t: 18.7, sig: true,
+      note: 'Large firms pay ~27.4% more — echoes Brown & Medoff (1989).',
     },
     {
       key: 'industry', sym: 'β₆', label: 'Software-development firm',
       b: 0.011, se: 0.014, t: 0.8, sig: false,
+      note: 'The only insignificant control. Country and Size absorb its variation.',
     },
     {
       key: 'country', sym: 'β₇', label: 'High-income country',
       b: 1.318, se: 0.018, t: 74.74, sig: true,
+      note: 'The single biggest predictor — ~131.8% higher. Echoes Freeman & Oostendorp (2000).',
     },
   ] satisfies RegressionRow[],
 } as const;
@@ -110,6 +127,36 @@ export const sample = {
   r2Pct: Math.round(main.r2 * 100), // 35% — variance in log wage the model explains
 } as const;
 
+export type SummaryRow = {
+  /** Join key — matches a main-regression row's `key` (or 'salary' for the
+      dependent variable, which has no coefficient). */
+  key: string;
+  label: string;
+  /** Sample mean. */
+  mean: number;
+  /** Standard deviation. */
+  sd: number;
+  /** Minimum. */
+  min: number;
+  /** Maximum. */
+  max: number;
+  /** Decimals for min/max (mean & SD always show 3). Defaults to 0. */
+  dec?: number;
+};
+
+/** Table 2 — summary statistics of the analytic sample. Keys join to `main.rows`
+    so the descriptives can be merged into the regression table. */
+export const summary: SummaryRow[] = [
+  { key: 'salary', label: 'Log annual salary', mean: 11.083, sd: 1.134, min: 4.625, max: 14.732, dec: 3 },
+  { key: 'ai', label: 'Uses AI tools', mean: 0.814, sd: 0.389, min: 0, max: 1 },
+  { key: 'exp', label: 'Years experience', mean: 13.21, sd: 9.32, min: 1, max: 58 },
+  { key: 'ai_exp', label: 'AI × Experience', mean: 10.402, sd: 9.547, min: 0, max: 58 },
+  { key: 'edu', label: 'Degree+', mean: 0.814, sd: 0.389, min: 0, max: 1 },
+  { key: 'size', label: 'Large firm', mean: 0.353, sd: 0.478, min: 0, max: 1 },
+  { key: 'industry', label: 'Software industry', mean: 0.456, sd: 0.498, min: 0, max: 1 },
+  { key: 'country', label: 'High-income', mean: 0.794, sd: 0.405, min: 0, max: 1 },
+];
+
 /** The headline interaction result. */
 export const result = {
   nonAi: 2.0, // % per year of experience, non-AI users
@@ -123,33 +170,34 @@ export const result = {
 /** Literature the paper builds on / argues against. */
 export const literature: LiteratureBrief[] = [
   {
-    authors: 'Acemoglu & Restrepo', year: 2018,
+    authors: 'Acemoglu & Restrepo', year: 2018, kind: 'theory', method: 'Theory',
     finding:
-      'Automation can substitute for labor on routine tasks OR complement experienced workers on complex ones. Theory can’t say which dominates — it must be tested.',
+      'Automation can substitute for labor on routine tasks OR complement experienced workers on the complex ones. Theory alone can’t say which force dominates — it has to be tested.',
   },
   {
-    authors: 'Brynjolfsson, Li & Raymond', year: 2025,
+    authors: 'Brynjolfsson, Li & Raymond', year: 2025, kind: 'ai', method: 'Field · 5,000+ agents',
     finding:
-      '5,000+ support agents: +14% productivity overall, +34% for novices, ~0 for experienced. AI passes senior knowledge to juniors.',
+      'Across 5,000+ support agents, an AI assistant lifted productivity 14% overall — but 34% for novices and near zero for veterans, passing senior know-how down to juniors.',
   },
   {
-    authors: 'Peng et al.', year: 2023,
+    authors: 'Peng et al.', year: 2023, kind: 'ai', method: 'RCT · 95 devs',
     finding:
-      'RCT, 95 developers with GitHub Copilot finished a task 55.8% faster — largest gains among the least experienced.',
+      'In a randomized trial, 95 developers given GitHub Copilot built an HTTP server 55.8% faster than the control group — and the least-experienced coders gained the most.',
   },
   {
-    authors: 'Cui et al.', year: 2024,
+    authors: 'Cui et al.', year: 2024, kind: 'ai', method: 'Field · ~2,000 devs',
     finding:
-      'Field experiment, ~2,000 devs at Microsoft & Accenture: +13–22% pull requests/week, juniors benefiting most.',
+      'In a field experiment across ~2,000 developers at Microsoft and Accenture, Copilot raised weekly pull requests by 13–22% — and junior engineers benefited the most.',
   },
   {
-    authors: 'Brown & Medoff', year: 1989,
-    finding: 'Large firms pay more — motivates the firm-size control.',
+    authors: 'Brown & Medoff', year: 1989, kind: 'wage', method: 'Cross-section · US wages',
+    finding:
+      'Larger employers pay systematically higher wages, even for otherwise-identical workers doing the same job — a persistent size premium that motivates the firm-size control.',
   },
   {
-    authors: 'Freeman & Oostendorp', year: 2000,
+    authors: 'Freeman & Oostendorp', year: 2000, kind: 'wage', method: 'Panel · cross-country',
     finding:
-      'Cross-country gaps dominate global wage variation — motivates the country control.',
+      'Comparing occupational pay across a broad panel of countries, they find national location dominates wage variation — the gap that motivates the country control.',
   },
 ];
 
