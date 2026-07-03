@@ -15,11 +15,8 @@ import { useInViewport } from '@/lib/useInViewport';
  * Adaptations from upstream:
  *   - `@/lib/utils` → `@/lib/cn` (project convention)
  *   - returns null when reducedMotion is on (Eduardo's environment)
- *   - optional `color` prop recolors the beam gradient stops (default white;
- *     the AI Wages case study passes its violet accent)
  */
-export const BackgroundBeams = React.memo(
-  ({ className, color = '#FFFFFF' }: { className?: string; color?: string }) => {
+export const BackgroundBeams = React.memo(({ className }: { className?: string }) => {
   const reducedMotion = useSceneStore((s) => s.reducedMotion);
   const rootRef = useRef<HTMLDivElement>(null);
   // Freeze the 48 infinite beam animations once the hero scrolls out of view.
@@ -143,10 +140,10 @@ export const BackgroundBeams = React.memo(
                   : { duration: 0 }
               }
             >
-              <stop stopColor={color} stopOpacity="0" />
-              <stop stopColor={color} />
-              <stop offset="32.5%" stopColor={color} />
-              <stop offset="100%" stopColor={color} stopOpacity="0" />
+              <stop stopColor="#FFFFFF" stopOpacity="0" />
+              <stop stopColor="#FFFFFF" />
+              <stop offset="32.5%" stopColor="#FFFFFF" />
+              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
             </motion.linearGradient>
           ))}
 
@@ -166,7 +163,6 @@ export const BackgroundBeams = React.memo(
       </svg>
     </div>
   );
-  },
-);
+});
 
 BackgroundBeams.displayName = 'BackgroundBeams';

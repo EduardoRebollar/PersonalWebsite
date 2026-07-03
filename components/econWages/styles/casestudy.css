@@ -82,24 +82,6 @@
   mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 90%, transparent);
 }
 
-/* ---- animated field, layered over the gradient backdrop ------------------ */
-/* Sits at z-index 0 (same as the gradient, later in the DOM so it paints on
-   top of the glow) and below the report body (.ew-cs / .ew-bsheet, z-index 1).
-   The field component returns null under reduced motion, leaving just the glow.
-   The mask only fades the particle cloud in at the top (so it never crowds the
-   nameplate) and keeps the bottom fully visible — the cloud is weighted toward
-   the lower half. Left/right edges are softened by the component's own
-   per-particle edge-alpha, so no side masking is needed. */
-.ew-cs-field {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 100%);
-  mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 100%);
-}
-
 /* =============================================================================
    Layout shells
    ========================================================================== */
@@ -253,10 +235,27 @@
 }
 
 /* =============================================================================
-   2 · hero figure
+   2 · hero figure + shared figure frame
    ========================================================================== */
 .ew-cs .bs-hero {
   margin: clamp(24px, 3vw, 40px) auto 0;
+}
+.ew-cs .bs-figframe {
+  border: 1px solid var(--line-2);
+  padding: 22px 20px 14px;
+  background: color-mix(in oklab, var(--card) 45%, transparent);
+}
+.ew-cs .bs-figcap {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--fg-dim);
+  margin-top: 14px;
+}
+.ew-cs .bs-figcap b {
+  color: var(--accent);
+  font-weight: 500;
 }
 
 /* =============================================================================
@@ -300,288 +299,125 @@
   font-style: italic;
   color: var(--accent);
 }
-/* The Finding — an asymmetric magazine spread on a 12-col grid: the prior
-   shrinks to a left sidebar, the result dominates as the hero block, then
-   "The turn" pivots down into the boxed mechanism + the violet stakes closer.
-   Each paragraph gets its own footprint and weight instead of a flat column. */
-.ew-cs .ew-finding {
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  gap: clamp(18px, 2.4vw, 32px) clamp(20px, 2.6vw, 36px);
-  align-items: start;
+.ew-cs .bs-cols {
+  columns: 2;
+  column-gap: clamp(28px, 4vw, 48px);
+  column-rule: 1px solid var(--line);
+  font-size: 1rem;
+  line-height: 1.72;
+  color: #e2e2e2;
+  text-align: justify;
+  hyphens: auto;
 }
-.ew-cs .ew-finding p {
-  margin: 0;
+.ew-cs .bs-cols p {
+  margin: 0 0 1.05em;
+  break-inside: avoid-column;
 }
-.ew-cs .ew-finding strong {
+.ew-cs .bs-cols p:last-child {
+  margin-bottom: 0;
+}
+.ew-cs .bs-cols strong {
   color: #fff;
   font-weight: 600;
 }
-.ew-cs .ew-finding em {
-  font-family: var(--font-display);
-  font-style: italic;
+.ew-cs .bs-cols em {
   color: var(--accent);
-  font-size: 1.07em;
-}
-.ew-cs .ew-finding-cap {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--fg-dim);
-  margin-bottom: 12px;
-}
-/* pulled figures — the display serif in the data colors, tying the prose to
-   the bento tiles below */
-.ew-cs .ew-num {
-  font-family: var(--font-display);
-  font-style: italic;
-  color: var(--accent);
-  font-size: 1.16em;
-  font-variant-numeric: tabular-nums;
-}
-.ew-cs .ew-num.neg {
-  color: var(--neg);
-}
-
-/* the prior — a narrow, muted sidebar */
-.ew-cs .ew-finding-setup {
-  grid-column: 1 / 5;
-  border-right: 1px solid var(--line-2);
-  padding-right: clamp(16px, 2vw, 28px);
-}
-.ew-cs .ew-finding-setup p {
-  font-size: 0.93rem;
-  line-height: 1.64;
-  color: var(--fg);
-}
-/* the prior's key terms read by color, not weight */
-.ew-cs .ew-finding-setup strong {
-  color: var(--accent);
-  font-weight: 400;
-}
-/* the result — the dominant hero block in the display serif */
-.ew-cs .ew-finding-hero {
-  grid-column: 5 / 13;
-}
-.ew-cs .ew-finding-hero p {
-  font-family: var(--font-display);
-  font-size: clamp(1.45rem, 2.6vw, 2.05rem);
-  line-height: 1.32;
-  color: #f1ece9;
-  /* Instrument Serif sets words tight at display size, and the italic numbers
-     optically swallow the space after them — open every gap evenly */
-  word-spacing: 0.08em;
-}
-.ew-cs .ew-finding-hero strong {
-  color: #fff;
-  font-weight: 400;
   font-style: italic;
 }
-/* italic % figures overhang to the right and optically swallow the following
-   space — a small right margin restores an even gap before the next word */
-.ew-cs .ew-finding-hero strong.pct {
-  margin-right: 0.08em;
-}
-
-/* "The turn" — an asymmetric pivot rule, offset to the grid, arrow + accent */
-.ew-cs .ew-finding-turn {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin: clamp(2px, 0.6vw, 8px) 0;
-}
-.ew-cs .ew-finding-turn .r {
-  height: 1px;
-}
-.ew-cs .ew-finding-turn .r.s {
-  flex: 0 0 clamp(24px, 30%, 340px);
-  background: linear-gradient(to right, transparent, var(--line-2));
-}
-.ew-cs .ew-finding-turn .r.l {
-  flex: 1;
-  background: linear-gradient(
-    to right,
-    color-mix(in oklab, var(--accent) 34%, var(--line-2)),
-    var(--line-2) 42%
-  );
-}
-.ew-cs .ew-finding-turn .tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 11px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: var(--accent);
-  white-space: nowrap;
-}
-.ew-cs .ew-finding-turn .tag svg {
-  flex: none;
-}
-
-/* the mechanism — a boxed inset */
-.ew-cs .ew-finding-mech {
-  grid-column: 1 / 8;
-  border: 1px solid var(--line-2);
-  border-radius: 12px;
-  padding: clamp(18px, 2.4vw, 30px);
-  background: rgba(255, 255, 255, 0.02);
-}
-.ew-cs .ew-finding-mech p {
-  font-size: 0.96rem;
-  line-height: 1.66;
-  color: var(--fg-mute);
-}
-/* the stakes — a large white closing statement, "great equalizer" in violet */
-.ew-cs .ew-finding-stakes {
-  grid-column: 8 / 13;
-  align-self: stretch;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding-left: clamp(6px, 1.2vw, 18px);
-}
-.ew-cs .ew-finding-stakes p {
+.ew-cs .bs-cols p.raised::first-letter {
   font-family: var(--font-display);
-  font-size: clamp(1.35rem, 2.3vw, 1.8rem);
-  line-height: 1.3;
-  color: var(--fg);
+  float: left;
+  font-size: 3.4em;
+  line-height: 0.68;
+  padding: 0.08em 0.12em 0 0;
+  color: var(--accent);
 }
-
-@media (max-width: 760px) {
-  .ew-cs .ew-finding {
-    grid-template-columns: 1fr;
-  }
-  .ew-cs .ew-finding-setup,
-  .ew-cs .ew-finding-hero,
-  .ew-cs .ew-finding-mech,
-  .ew-cs .ew-finding-stakes {
-    grid-column: 1 / -1;
-  }
-  .ew-cs .ew-finding-setup {
-    border-right: 0;
-    border-bottom: 1px solid var(--line-2);
-    padding-right: 0;
-    padding-bottom: 20px;
-  }
-  .ew-cs .ew-finding-turn .r.s {
-    flex-basis: 0;
+@media (max-width: 720px) {
+  .ew-cs .bs-cols {
+    columns: 1;
   }
 }
 
 /* =============================================================================
-   4 · theory ledger — a ruled three-row index (Story A / Story B / verdict).
-   No boxes: hairline rules and type carry the two competing stories and their
-   verdict, so the section reads distinctly from the bento tiles below. Story A
-   is muted (the rejected prior); Story B and the verdict carry the violet.
+   4 · theory ledger — three boxed columns
    ========================================================================== */
-.ew-cs .ew-ledger {
-  display: flex;
-  flex-direction: column;
+.ew-cs .bs-grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  border: 1px solid var(--line-2);
   margin-top: clamp(20px, 2.4vw, 30px);
 }
-.ew-cs .ew-ledger-row {
-  display: grid;
-  grid-template-columns: minmax(190px, 0.85fr) 1.7fr;
-  gap: clamp(20px, 4vw, 60px);
-  padding: clamp(20px, 2.6vw, 30px) 0;
-  border-top: 1px solid var(--line);
-  align-items: start;
+.ew-cs .bs-grid3 > * {
+  padding: clamp(18px, 2vw, 24px);
+  border-right: 1px solid var(--line);
 }
-.ew-cs .ew-ledger-row:first-child {
-  border-top: 0;
+.ew-cs .bs-grid3 > *:last-child {
+  border-right: 0;
 }
-.ew-cs .ew-ledger .lead {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
+@media (max-width: 760px) {
+  .ew-cs .bs-grid3 {
+    grid-template-columns: 1fr;
+  }
+  .ew-cs .bs-grid3 > * {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .ew-cs .bs-grid3 > *:last-child {
+    border-bottom: 0;
+  }
 }
-/* the glyph rides the title line, vertically centered with it */
-.ew-cs .ew-ledger .title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.ew-cs .ew-ledger .ico {
-  display: inline-flex;
-  color: var(--accent);
-}
-.ew-cs .ew-ledger .cn {
+.ew-cs .bs-cell .cn {
   font-family: var(--font-mono);
   font-size: 10.5px;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--fg-dim);
 }
-.ew-cs .ew-ledger h4 {
+.ew-cs .bs-cell h4 {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(1.5rem, 2.6vw, 2rem);
-  line-height: 1;
-  margin: 0;
+  font-size: 1.45rem;
+  margin: 10px 0 4px;
+  line-height: 1.1;
   color: var(--fg);
 }
-.ew-cs .ew-ledger h4 em {
+.ew-cs .bs-cell h4 em {
   font-style: italic;
   color: var(--accent);
 }
-.ew-cs .ew-ledger .gl {
+.ew-cs .bs-cell .gl {
   font-family: var(--font-mono);
   font-size: 10.5px;
-  letter-spacing: 0.04em;
   color: var(--fg-dim);
-  margin: 0;
+  margin: 0 0 12px;
 }
-.ew-cs .ew-ledger .desc {
+.ew-cs .bs-cell p {
   margin: 0;
-  font-size: 0.95rem;
-  line-height: 1.62;
+  font-size: 0.93rem;
+  line-height: 1.58;
   color: var(--fg-mute);
-  /* drop the description so its vertical middle lines up with the glyph on the
-     title row (the lead's center), rather than top-aligning with the eyebrow */
-  align-self: center;
-  text-align: center;
-}
-/* Story A is the rejected prior — mute its title + glyph */
-.ew-cs .ew-ledger-row.is-hypothesis h4 {
-  color: var(--fg-dim);
-}
-.ew-cs .ew-ledger-row.is-hypothesis .ico {
-  color: var(--fg-faint);
-}
-/* the verdict resolves in violet */
-.ew-cs .ew-ledger-row.is-verdict h4 {
-  color: var(--accent);
-  font-style: italic;
-}
-@media (max-width: 640px) {
-  .ew-cs .ew-ledger-row {
-    grid-template-columns: 1fr;
-    gap: clamp(10px, 3vw, 16px);
-  }
 }
 
 /* =============================================================================
-   5 · the bento — key figures with size hierarchy. The result leads (a wide
-   hero tile + an accent tile), the descriptive sample sits below as a four-tile
-   band. Borrows Magic UI's Bento Grid layout idea (asymmetric auto-rows grid),
-   ported into the broadsheet type treatment; figures count up via NumberTicker.
-   Replaces the old two-row ledger + the redundant bottom stat strip.
+   5 · the ledger — one home for the key figures, split into a descriptive
+   "the sample" row and a result "the result" row. Replaces the old descriptive
+   stat cards + the redundant bottom stat strip (which duplicated these numbers).
    ========================================================================== */
-.ew-cs .ew-bento {
+.ew-cs .ew-ledger {
   margin-top: clamp(2px, 0.6vw, 8px);
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: clamp(10px, 1.2vw, 16px);
+  border: 1px solid var(--line-2);
+  border-radius: 16px;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--card) 45%, transparent);
 }
-/* eyebrows span the full width and head each band */
-.ew-cs .ew-bento-eyebrow {
-  grid-column: 1 / -1;
+.ew-cs .ew-ledger-row {
+  padding: clamp(18px, 2.2vw, 26px) clamp(16px, 2vw, 24px);
+}
+.ew-cs .ew-ledger-row + .ew-ledger-row {
+  border-top: 1px solid var(--line);
+}
+.ew-cs .ew-ledger-label {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -590,164 +426,44 @@
   letter-spacing: 0.28em;
   text-transform: uppercase;
   color: var(--fg-mute);
+  margin-bottom: clamp(14px, 1.8vw, 20px);
 }
-.ew-cs .ew-bento-eyebrow.sample-eyebrow {
-  margin-top: clamp(4px, 0.8vw, 10px);
-}
-.ew-cs .ew-bento-eyebrow .dot {
+.ew-cs .ew-ledger-label .dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: var(--accent);
   box-shadow: 0 0 12px -1px var(--accent);
 }
-
-/* tiles -------------------------------------------------------------------- */
-.ew-cs .ew-bento-cell {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid var(--line-2);
-  border-radius: 16px;
-  padding: clamp(18px, 2.2vw, 26px);
-  background: color-mix(in oklab, var(--card) 45%, transparent);
-}
-
-/* accent glyph tucked into each tile's top-right dead space */
-.ew-cs .ew-bento-ico {
-  position: absolute;
-  top: clamp(14px, 1.8vw, 20px);
-  right: clamp(14px, 1.8vw, 20px);
+.ew-cs .ew-ledger-cells {
   display: grid;
-  place-items: center;
-  width: clamp(40px, 4vw, 52px);
-  aspect-ratio: 1;
-  color: var(--accent);
-  pointer-events: none;
-  transition: filter 0.3s var(--ease);
-}
-.ew-cs .ew-bento-cell.accent .ew-bento-ico {
-  color: var(--neg);
-}
-/* sample numbers are wide; drop the glyph to the bottom-right, clear of them */
-.ew-cs .ew-bento-cell.sample .ew-bento-ico {
-  top: auto;
-  bottom: clamp(6px, 1vw, 12px);
-  right: clamp(0px, 0.4vw, 4px);
-}
-/* hover interactivity — the tile's glyph lifts on a soft glow. pointer-events
-   stay off the glyph itself, so we trigger from the tile. */
-.ew-cs .ew-bento-cell:hover .ew-bento-ico {
-  filter: drop-shadow(0 0 9px color-mix(in oklab, currentColor 55%, transparent));
-}
-
-/* scroll-in cascade — glyphs drop + fade in top→bottom once the section
-   reveals (`.reveal.in`, added by Reveal). Gated on `.anim-ok`, so
-   reduced-motion / no-JS render them settled and visible by default. */
-.ew-cs.anim-ok .reveal .ew-bento-ico {
-  opacity: 0;
-  transform: translateY(-8px);
-  transition:
-    opacity 0.55s var(--ease),
-    transform 0.55s var(--ease),
-    filter 0.3s var(--ease);
-}
-.ew-cs.anim-ok .reveal.in .ew-bento-ico {
-  opacity: 1;
-  transform: none;
-}
-.ew-cs.anim-ok .reveal.in .ew-bento-cell.hero .ew-bento-ico {
-  transition-delay: 0.15s;
-}
-.ew-cs.anim-ok .reveal.in .ew-bento-cell.accent .ew-bento-ico {
-  transition-delay: 0.25s;
-}
-.ew-cs.anim-ok .reveal.in .ew-bento-sampleband > :nth-child(1) .ew-bento-ico {
-  transition-delay: 0.4s;
-}
-.ew-cs.anim-ok .reveal.in .ew-bento-sampleband > :nth-child(2) .ew-bento-ico {
-  transition-delay: 0.5s;
-}
-.ew-cs.anim-ok .reveal.in .ew-bento-sampleband > :nth-child(3) .ew-bento-ico {
-  transition-delay: 0.6s;
-}
-.ew-cs.anim-ok .reveal.in .ew-bento-sampleband > :nth-child(4) .ew-bento-ico {
-  transition-delay: 0.7s;
-}
-.ew-cs.anim-ok .reveal.in .ew-bento-sampleband > :nth-child(5) .ew-bento-ico {
-  transition-delay: 0.8s;
-}
-@media (prefers-reduced-motion: reduce) {
-  .ew-cs.anim-ok .reveal .ew-bento-ico {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-}
-.ew-cs .ew-bento-cell.hero {
-  grid-column: 1 / 4;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: clamp(18px, 2.4vw, 28px);
-}
-.ew-cs .ew-bento-cell.accent {
-  grid-column: 4 / 5;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  /* faint violet wash so the headline AI penalty reads as the eye-catch tile */
-  background: linear-gradient(
-    160deg,
-    color-mix(in oklab, var(--neg) 12%, transparent),
-    color-mix(in oklab, var(--card) 55%, transparent) 55%
-  );
-  border-color: color-mix(in oklab, var(--neg) 26%, var(--line-2));
-}
-/* the descriptive sample sits on its own full-width row as five equal tiles */
-.ew-cs .ew-bento-sampleband {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: clamp(10px, 1.2vw, 16px);
-}
-.ew-cs .ew-bento-cell.sample {
-  grid-column: span 1;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(12px, 1.6vw, 22px);
 }
 @media (max-width: 720px) {
-  .ew-cs .ew-bento {
-    grid-template-columns: 1fr 1fr;
-  }
-  .ew-cs .ew-bento-cell.hero,
-  .ew-cs .ew-bento-cell.accent {
-    grid-column: 1 / -1;
-  }
-  .ew-cs .ew-bento-sampleband {
+  .ew-cs .ew-ledger-cells {
     grid-template-columns: 1fr 1fr;
   }
 }
-
-/* figure type — shared with the result/sample tiles --------------------- */
-.ew-cs .ew-bento .v {
+.ew-cs .ew-ledger-cell .v {
   font-family: var(--font-display);
   font-weight: 400;
   font-style: normal;
   font-size: clamp(2rem, 4vw, 2.8rem);
   line-height: 1;
   color: var(--fg);
-  white-space: nowrap;
 }
-.ew-cs .ew-bento .v.pos {
+/* result figures echo the broadsheet's italic-accent convention; the negative
+   "AI at zero exp" reads red to match the plate's below-break-even sign code. */
+.ew-cs .ew-ledger-cell .v.pos {
   font-style: italic;
   color: var(--accent);
 }
-.ew-cs .ew-bento .v.neg {
+.ew-cs .ew-ledger-cell .v.neg {
   font-style: italic;
   color: var(--neg);
 }
-.ew-cs .ew-bento .v .sgn {
-  margin-right: 0.02em;
-}
-.ew-cs .ew-bento .v .u {
+.ew-cs .ew-ledger-cell .v .u {
   font-style: normal;
   font-family: var(--font-mono);
   font-size: 0.42em;
@@ -755,92 +471,13 @@
   color: var(--fg-dim);
   margin-left: 3px;
 }
-.ew-cs .ew-bento .k {
+.ew-cs .ew-ledger-cell .k {
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--fg-dim);
   margin-top: clamp(12px, 1.6vw, 18px);
-}
-
-/* hero tile interior — the +AI vs +non-AI duel + crossover line ---------- */
-.ew-cs .ew-bento-duel {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(28px, 5vw, 72px);
-}
-.ew-cs .ew-bento-duel .fig {
-  text-align: center;
-}
-.ew-cs .ew-bento-cell.hero .v {
-  font-size: clamp(2.3rem, 4.6vw, 3.3rem);
-}
-.ew-cs .ew-bento-cell.hero .v .sgn {
-  margin-right: 0.28em;
-}
-.ew-cs .ew-bento-cell.hero .v .u {
-  margin-left: 0.6em;
-}
-.ew-cs .ew-bento-duel .k {
-  font-size: 12px;
-}
-.ew-cs .ew-bento-vs {
-  align-self: center;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: clamp(1.4rem, 2.1vw, 1.9rem);
-  color: var(--fg-dim);
-  padding-top: 0.2em;
-}
-.ew-cs .ew-bento-crossover {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px 24px;
-  flex-wrap: wrap;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--fg-mute);
-  padding-top: clamp(12px, 1.6vw, 18px);
-  border-top: 1px solid var(--line);
-}
-/* the break-even sentence keeps the mono/uppercase treatment; give it room to
-   shrink so the annual-salary note can sit right-aligned opposite it */
-.ew-cs .ew-bento-crossover .xo-text {
-  flex: 1 1 auto;
-}
-.ew-cs .ew-bento-crossover .v.inline {
-  display: inline-flex;
-  align-items: baseline;
-  font-size: clamp(0.9rem, 1.3vw, 1.15rem);
-  vertical-align: middle;
-  margin-left: 4px;
-}
-.ew-cs .ew-bento-cell.accent .v {
-  font-size: clamp(2.6rem, 5.2vw, 3.4rem);
-}
-
-/* footnote clarifying what the figures' percentages measure; sits right-aligned
-   opposite the break-even sentence in the hero tile's crossover row */
-.ew-cs .ew-bento-note {
-  flex: 0 1 auto;
-  margin: 0;
-  margin-left: auto;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  line-height: 1.6;
-  letter-spacing: 0.02em;
-  text-transform: none;
-  text-align: right;
-  color: var(--fg-dim);
-}
-.ew-cs .ew-bento-note b {
-  color: var(--fg-mute);
-  font-weight: 500;
 }
 
 /* =============================================================================
@@ -855,332 +492,52 @@
    7 · table box
    ========================================================================== */
 .ew-cs .bs-tablebox {
-  position: relative;
   border: 1px solid var(--line-2);
-  border-radius: 12px;
   padding: clamp(18px, 2.2vw, 26px);
   margin-top: clamp(20px, 2.4vw, 30px);
-  background:
-    linear-gradient(180deg, color-mix(in oklab, var(--accent) 5%, transparent), transparent 90px),
-    color-mix(in oklab, var(--card) 55%, transparent);
-  overflow: hidden;
+  background: color-mix(in oklab, var(--card) 45%, transparent);
 }
-/* hairline accent seam along the top edge */
-.ew-cs .bs-tablebox::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in oklab, var(--accent) 60%, transparent) 22%,
-    color-mix(in oklab, var(--accent) 60%, transparent) 78%,
-    transparent
-  );
-}
-.ew-cs .bs-tablebox > .cap {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.ew-cs .bs-tablebox .cap {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.16em;
+  font-size: 10px;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--accent);
-  margin: 0 0 16px;
-}
-/* a glowing accent dot at each end */
-.ew-cs .bs-tablebox > .cap::before,
-.ew-cs .bs-tablebox > .cap::after {
-  content: '';
-  flex: none;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 22%, transparent);
-}
-/* mirrored hairline rules that frame the centered title */
-.ew-cs .bs-tablebox > .cap .t {
-  flex: none;
-  white-space: nowrap;
-}
-.ew-cs .bs-tablebox > .cap .r {
-  flex: 1 1 auto;
-  height: 1px;
-}
-.ew-cs .bs-tablebox > .cap .r:first-of-type {
-  background: linear-gradient(90deg, transparent, var(--line-2));
-}
-.ew-cs .bs-tablebox > .cap .r:last-of-type {
-  background: linear-gradient(90deg, var(--line-2), transparent);
-}
-/* the combined table is wide — keep its shape and let the card scroll under it */
-.ew-cs .bs-tablebox .ew-combtable {
-  min-width: 680px;
-}
-@media (max-width: 960px) {
-  .ew-cs .bs-tablebox {
-    overflow-x: auto;
-  }
+  margin: 0 0 14px;
 }
 
 /* =============================================================================
-   9 · literature — chronological time spine (WageTimeline)
-   The six sources on a time axis: decades-old wage-structure priors, the 2018
-   theory that made it an empirical question, then the AI productivity wave
-   (2023–25) arriving all at once — closing on THIS paper, whose wage finding
-   runs backwards from every dispatch above. The spine gradient runs faint→violet
-   (builds toward the present); AI-wave rows + the capstone light up in accent.
+   9 · literature briefs
    ========================================================================== */
-.ew-cs .ew-tl {
-  /* three columns: year · spine-lane · body. The lane isolates the spine + nodes
-     so the dot lands clear of both the year and the text. The body carries a
-     byline row (author + right-aligned method dateline) over the finding. The
-     whole rail is a centered column, narrower than the section divider above it,
-     so the reading measure stays tight (~62ch). */
-  --tl-year: 74px;
-  --tl-lane: 30px;
-  --tl-gap: clamp(16px, 2vw, 22px);
-  /* spine/node x, derived from the columns so the dot always lands in the lane */
-  --tl-spine-x: calc(var(--tl-year) + var(--tl-gap) + var(--tl-lane) / 2);
-  list-style: none;
-  max-width: 49rem;
-  margin: clamp(20px, 2.6vw, 30px) auto 0;
-  padding: 0;
-  position: relative;
+.ew-cs .bs-briefs {
+  columns: 2;
+  column-gap: clamp(28px, 4vw, 48px);
+  column-rule: 1px solid var(--line);
+  margin-top: clamp(20px, 2.4vw, 30px);
 }
-.ew-cs .ew-tl::before {
-  /* the spine */
-  content: "";
-  position: absolute;
-  left: calc(var(--tl-spine-x) - 1px);
-  top: 10px;
-  bottom: 12px;
-  width: 2px;
-  background: linear-gradient(
-    to bottom,
-    transparent,
-    var(--line-strong) 6%,
-    var(--line-strong) 38%,
-    color-mix(in oklab, var(--accent) 65%, var(--line-strong)) 64%,
-    var(--accent) 100%
-  );
-  transform-origin: top;
-}
-.ew-cs.anim-ok .ew-tl::before {
-  transform: scaleY(0);
-  transition: transform 1.1s var(--ease);
-}
-.ew-cs.anim-ok .ew-tl.in::before {
-  transform: scaleY(1);
-}
-
-/* shared column placement -------------------------------------------------- */
-.ew-cs .ew-tl-era,
-.ew-cs .ew-tl-item {
-  display: grid;
-  grid-template-columns: var(--tl-year) var(--tl-lane) 1fr;
-  gap: var(--tl-gap);
-}
-.ew-cs .ew-tl-year {
-  grid-column: 1;
-}
-.ew-cs .ew-tl-body {
-  grid-column: 3;
-}
-/* byline row: author left, method dateline right, on one baseline */
-.ew-cs .ew-tl-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 18px;
-}
-
-/* era chapter markers ------------------------------------------------------ */
-.ew-cs .ew-tl-era {
-  padding: clamp(17px, 2.2vw, 25px) 0 3px;
-}
-.ew-cs .ew-tl-era:first-child {
-  padding-top: 2px;
-}
-.ew-cs .ew-tl-era .lbl {
-  grid-column: 3;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--fg-dim);
-}
-.ew-cs .ew-tl-era .lbl::after {
-  content: "";
-  height: 1px;
-  flex: 1;
-  background: var(--line);
-}
-.ew-cs .ew-tl-era.is-wave .lbl {
-  color: var(--accent);
-}
-.ew-cs .ew-tl-era .sub {
-  grid-column: 3;
-  margin-top: 5px;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 0.9rem;
-  color: var(--fg-faint);
-}
-
-/* rows --------------------------------------------------------------------- */
-.ew-cs .ew-tl-item {
-  position: relative;
-  padding: 9px 0;
-}
-.ew-cs .ew-tl-year {
-  font-family: var(--font-display);
-  font-size: clamp(1.3rem, 2.4vw, 1.75rem);
-  line-height: 1;
-  text-align: right;
-  color: var(--fg-faint);
-  font-variant-numeric: tabular-nums;
-  padding-top: 4px;
-}
-.ew-cs .ew-tl-item.is-wave .ew-tl-year {
-  color: var(--accent);
-}
-.ew-cs .ew-tl-item::before {
-  /* small filled node centered on the spine; the bg ring masks the line behind */
-  content: "";
-  position: absolute;
-  left: calc(var(--tl-spine-x) - 4px);
-  top: 13px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--fg-faint);
-  box-shadow: 0 0 0 3px var(--bg);
-}
-.ew-cs .ew-tl-item.is-wave::before {
-  background: var(--accent);
-  box-shadow: 0 0 0 3px var(--bg), 0 0 10px color-mix(in oklab, var(--accent) 50%, transparent);
-}
-.ew-cs .ew-tl-who {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.02em;
-  line-height: 1.2;
-  color: var(--fg);
-}
-.ew-cs .ew-tl-body p {
-  margin: 5px 0 0;
-  color: var(--fg-mute);
-  font-size: 0.95rem;
-  line-height: 1.55;
-}
-
-/* method + scale — a right-aligned dateline sharing the author's line -------- */
-.ew-cs .ew-tl-method {
-  flex-shrink: 0;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.03em;
-  color: var(--fg-dim);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-/* capstone — this paper, closing the arc ----------------------------------- */
-.ew-cs .ew-tl-item.is-capstone {
-  margin-top: clamp(14px, 1.8vw, 20px);
-}
-.ew-cs .ew-tl-item.is-capstone .ew-tl-year {
-  color: var(--accent);
-  font-style: italic;
-  padding-top: 16px;
-}
-.ew-cs .ew-tl-item.is-capstone::before {
-  top: 24px;
-  width: 11px;
-  height: 11px;
-  background: var(--accent);
-  box-shadow: 0 0 0 3px var(--bg), 0 0 18px color-mix(in oklab, var(--accent) 60%, transparent);
-}
-.ew-cs .ew-tl-item.is-capstone .ew-tl-body {
-  padding: 14px 16px;
-  border: 1px solid color-mix(in oklab, var(--accent) 26%, transparent);
-  border-radius: 12px;
-  background: color-mix(in oklab, var(--accent) 7%, transparent);
-}
-.ew-cs .ew-tl-item.is-capstone .ew-tl-who {
-  color: var(--accent);
-}
-.ew-cs .ew-tl-item.is-capstone p {
-  color: var(--fg);
-}
-.ew-cs .ew-tl-item.is-capstone p em {
-  font-style: italic;
-  color: var(--accent);
-}
-.ew-cs .ew-tl-item.is-capstone .ew-tl-method {
-  color: var(--accent);
-}
-
-/* motion — per-row cascade keyed to --i (scales past reveal-stagger's 6) ---- */
-.ew-cs .ew-tl-item,
-.ew-cs .ew-tl-era {
-  opacity: 1;
-  transform: none;
-}
-.ew-cs.anim-ok .ew-tl-item,
-.ew-cs.anim-ok .ew-tl-era {
-  opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
-}
-.ew-cs.anim-ok .ew-tl.in .ew-tl-item,
-.ew-cs.anim-ok .ew-tl.in .ew-tl-era {
-  opacity: 1;
-  transform: none;
-  transition-delay: calc(var(--m-step) * var(--i, 0));
-}
-
 @media (max-width: 720px) {
-  .ew-cs .ew-tl {
-    --tl-spine-x: 6px;
+  .ew-cs .bs-briefs {
+    columns: 1;
   }
-  .ew-cs .ew-tl-era,
-  .ew-cs .ew-tl-item {
-    grid-template-columns: 1fr;
-    gap: 3px;
-    padding-left: 30px;
-  }
-  .ew-cs .ew-tl-year,
-  .ew-cs .ew-tl-body,
-  .ew-cs .ew-tl-era .lbl,
-  .ew-cs .ew-tl-era .sub {
-    grid-column: 1;
-  }
-  /* byline wraps if author + method can't share the narrow line */
-  .ew-cs .ew-tl-head {
-    flex-wrap: wrap;
-    gap: 2px 14px;
-  }
-  .ew-cs .ew-tl-item::before {
-    top: 6px;
-  }
-  .ew-cs .ew-tl-year {
-    text-align: left;
-    padding-top: 0;
-  }
-  .ew-cs .ew-tl-item.is-capstone .ew-tl-year {
-    padding-top: 2px;
-  }
-  .ew-cs .ew-tl-item.is-capstone::before {
-    top: 3px;
-  }
+}
+.ew-cs .bs-brief {
+  break-inside: avoid;
+  margin: 0 0 18px;
+}
+.ew-cs .bs-brief .who {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--fg);
+  letter-spacing: 0.02em;
+}
+.ew-cs .bs-brief .who .yr {
+  color: var(--fg-dim);
+}
+.ew-cs .bs-brief .what {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--fg-mute);
+  margin-top: 5px;
 }
 
 /* =============================================================================
@@ -1330,368 +687,59 @@
 }
 
 /* =============================================================================
-   data tables — shared frame (regression + summary), bespoke viz columns
+   regression table
    ========================================================================== */
 .ew-cs .ew-regtable {
   width: 100%;
   border-collapse: collapse;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .ew-cs .ew-regtable thead th {
   text-align: right;
-  padding: 5px 10px 9px;
+  padding: 8px 10px;
   color: var(--fg-faint);
   font-weight: 500;
-  font-size: 9px;
-  letter-spacing: 0.12em;
+  font-size: 10px;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   border-bottom: 1px solid var(--line-2);
-  white-space: nowrap;
 }
 .ew-cs .ew-regtable thead th:first-child {
   text-align: left;
 }
-.ew-cs .ew-regtable thead th.viz {
-  text-align: center;
-}
 .ew-cs .ew-regtable tbody td {
-  padding: 8px 10px;
+  padding: 9px 10px;
   text-align: right;
   color: var(--fg-mute);
   border-bottom: 1px solid var(--line);
   font-variant-numeric: tabular-nums;
-  transition: background 0.18s var(--ease);
-}
-.ew-cs .ew-regtable tbody tr:last-child td {
-  border-bottom: none;
 }
 .ew-cs .ew-regtable tbody td:first-child {
   text-align: left;
   color: var(--fg);
 }
-.ew-cs .ew-regtable tbody tr:hover td {
-  background: color-mix(in oklab, var(--fg) 4%, transparent);
-}
 .ew-cs .ew-regtable tbody tr.interest td {
   background: var(--accent-soft);
   color: var(--fg);
 }
-.ew-cs .ew-regtable tbody tr.interest:hover td {
-  background: color-mix(in oklab, var(--accent) 22%, transparent);
-}
 .ew-cs .ew-regtable tbody tr.interest td:first-child {
   color: var(--accent);
   font-weight: 500;
-  box-shadow: inset 2px 0 0 var(--accent);
 }
 .ew-cs .ew-regtable .ew-regtable-cons {
   color: var(--fg-dim);
 }
 .ew-cs .ew-regtable .sig-star {
   color: var(--accent);
-  letter-spacing: -0.04em;
 }
 .ew-cs .ew-regtable .ns {
   color: var(--fg-faint);
 }
 .ew-cs .ew-regtable tfoot td {
-  padding: 11px 10px 2px;
-  font-size: 9.5px;
-  color: var(--fg-dim);
-  text-align: left;
-  line-height: 1.5;
-}
-.ew-cs .ew-regtable tfoot b {
-  color: var(--fg-mute);
-  font-weight: 500;
-}
-
-/* ---- combined table: grouped header + descriptive/regression split -------- */
-.ew-cs .ew-combtable thead .grp th {
-  padding: 0 10px 6px;
-  font-size: 8.5px;
-  letter-spacing: 0.2em;
-  color: var(--fg-faint);
-  border-bottom: none;
-  text-align: center;
-}
-.ew-cs .ew-combtable thead .grp .grp-desc,
-.ew-cs .ew-combtable thead .grp .grp-reg {
-  color: var(--accent);
-}
-/* hairline seam dividing the descriptive block from the regression block */
-.ew-cs .ew-combtable .grp-reg,
-.ew-cs .ew-combtable th.sep,
-.ew-cs .ew-combtable td.sep {
-  border-left: 1px solid var(--line-2);
-}
-.ew-cs .ew-combtable td.sep {
-  padding-left: 14px;
-}
-/* greek symbol + "dependent" tag in the variable cell */
-.ew-cs .ew-combtable .ew-sym {
-  color: var(--fg-faint);
-  margin-right: 7px;
-}
-.ew-cs .ew-combtable tr.interest .ew-sym {
-  color: var(--accent);
-}
-.ew-cs .ew-combtable .ew-dep {
-  margin-left: 8px;
-  font-size: 8px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--fg-faint);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 1px 7px;
-  vertical-align: middle;
-}
-.ew-cs .ew-combtable .ew-na {
-  color: var(--fg-faint);
-  opacity: 0.5;
-}
-/* the dependent-variable row reads as the outcome the model explains */
-.ew-cs .ew-combtable tr.is-outcome td {
-  color: var(--fg-dim);
-}
-.ew-cs .ew-combtable tr.is-outcome td:first-child {
-  color: var(--fg);
-}
-
-/* ---- column sizing: every column hugs its content so inter-column gaps are
-   just the uniform cell padding; the Distribution column absorbs the slack ---- */
-.ew-cs .ew-combtable thead th,
-.ew-cs .ew-combtable tbody td {
-  width: 1%;
-  white-space: nowrap;
-}
-.ew-cs .ew-combtable td.viz,
-.ew-cs .ew-combtable th.viz {
-  width: 100%;
-  min-width: 150px;
-  padding-left: 10px;
-}
-
-/* ---- summary: distribution strips ---------------------------------------- */
-.ew-cs .ew-strip {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-.ew-cs .ew-strip .ew-tbl-strip {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: block;
-  width: 100%;
-  /* fixed height + non-uniform SVG scaling → bar thickness is the same on every
-     row regardless of how wide each strip's SVG ends up */
-  height: 26px;
-  overflow: visible;
-}
-.ew-cs .ew-strip .cap {
-  flex: none;
+  padding: 9px 10px;
   font-size: 11px;
-  letter-spacing: 0.01em;
   color: var(--fg-dim);
-  font-variant-numeric: tabular-nums;
-}
-/* fixed-width end labels so every strip lines up edge-to-edge down the column:
-   min labels share a left edge, max labels + percentages share a right edge */
-.ew-cs .ew-strip .cap.lo {
-  padding-left: 16px;
-  text-align: left;
-}
-.ew-cs .ew-strip .cap.hi {
-  min-width: 32px;
-  text-align: right;
-}
-.ew-cs .ew-strip .cap.pct {
-  min-width: 32px;
-  text-align: right;
-  color: var(--accent);
-  font-weight: 500;
-}
-
-/* continuous: min–max rail + ±1 SD capsule */
-.ew-cs .ew-tbl-strip .rail {
-  fill: color-mix(in oklab, var(--fg) 8%, transparent);
-}
-.ew-cs .ew-tbl-strip .sd {
-  fill: color-mix(in oklab, var(--accent) 40%, transparent);
-}
-.ew-cs .ew-tbl-strip .mean-tick {
-  stroke: color-mix(in oklab, #ffffff 55%, var(--accent));
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  opacity: 0.7;
-  vector-effect: non-scaling-stroke;
-}
-
-/* binary: track + fill meter */
-.ew-cs .ew-tbl-strip .track {
-  fill: color-mix(in oklab, var(--fg) 8%, transparent);
-}
-.ew-cs .ew-tbl-strip .fill {
-  fill: color-mix(in oklab, var(--accent) 50%, transparent);
-}
-
-/* =============================================================================
-   wage levers — every coefficient with a plain-English gloss
-   ========================================================================== */
-.ew-cs .ew-levers-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: var(--fg-mute);
-  margin: 0 0 clamp(12px, 1.6vw, 18px);
-}
-.ew-cs .ew-levers-eyebrow .dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 12px -1px var(--accent);
-}
-.ew-cs .ew-levers-title {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(2rem, 4.6vw, 3.2rem);
-  line-height: 1.04;
-  letter-spacing: -0.015em;
-  margin: 0 0 clamp(18px, 2.4vw, 30px);
-}
-.ew-cs .ew-levers-sub {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--fg-dim);
-  max-width: 62ch;
-  margin: -6px 0 clamp(18px, 2.2vw, 26px);
-}
-.ew-cs .ew-levers-sub b {
-  color: var(--fg-mute);
-  font-weight: 600;
-}
-.ew-cs .ew-levers {
-  display: flex;
-  flex-direction: column;
-}
-/* one row per coefficient: gloss · shared-scale bar · value */
-.ew-cs .ew-lever {
-  display: grid;
-  grid-template-columns: minmax(240px, 1.5fr) minmax(190px, 1.15fr) 78px;
-  gap: clamp(16px, 2.6vw, 34px);
-  align-items: center;
-  padding: 13px 0;
-  border-top: 1px solid var(--line);
-}
-.ew-cs .ew-lever-head {
-  border-top: 0;
-  padding: 0 0 6px;
-}
-.ew-cs .ew-lever-head .hlbl {
-  font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--fg-faint);
-}
-.ew-cs .ew-lever-head .hlbl.r {
-  text-align: right;
-}
-.ew-cs .ew-lever-name {
-  font-family: var(--font-sans);
-  font-weight: 500;
-  font-size: clamp(0.98rem, 1.5vw, 1.12rem);
-  letter-spacing: -0.01em;
-  color: var(--fg);
-  margin: 0;
-  display: flex;
-  align-items: baseline;
-  gap: 0.5em;
-  flex-wrap: wrap;
-}
-.ew-cs .ew-lever-sym {
-  font-family: var(--font-mono);
-  font-size: 0.8em;
-  color: var(--fg-dim);
-}
-.ew-cs .ew-lever-nstag {
-  font-family: var(--font-mono);
-  font-size: 8.5px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--fg-faint);
-  border: 1px solid var(--line-2);
-  border-radius: 4px;
-  padding: 1px 5px;
-}
-.ew-cs .ew-lever-note {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  line-height: 1.55;
-  color: var(--fg-dim);
-  margin: 4px 0 0;
-}
-.ew-cs .ew-lever-bar {
-  width: 100%;
-  height: 34px;
-}
-.ew-cs .ew-lever-bar.axis {
-  height: 16px;
-}
-.ew-cs .ew-levers .tk {
-  font-family: var(--font-mono);
-  font-size: 9px;
-  fill: var(--fg-faint);
-}
-.ew-cs .ew-lever-val {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: clamp(1.2rem, 1.9vw, 1.4rem);
-  color: var(--fg);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  text-align: right;
-}
-/* insignificant controls read dim — they don't move the wage */
-.ew-cs .ew-lever.ns .ew-lever-name,
-.ew-cs .ew-lever.ns .ew-lever-val {
-  color: var(--fg-dim);
-}
-/* the interaction term of interest — washed in violet */
-.ew-cs .ew-lever.interest {
-  background: linear-gradient(
-    90deg,
-    color-mix(in oklab, var(--accent) 9%, transparent),
-    transparent 72%
-  );
-}
-.ew-cs .ew-lever.interest .ew-lever-name {
-  color: #fff;
-}
-.ew-cs .ew-lever.interest .ew-lever-val {
-  color: var(--accent);
-}
-@media (max-width: 600px) {
-  .ew-cs .ew-lever {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-  }
-  .ew-cs .ew-lever-val {
-    text-align: left;
-  }
-  .ew-cs .ew-lever-head {
-    display: none;
-  }
 }
 
 /* =============================================================================

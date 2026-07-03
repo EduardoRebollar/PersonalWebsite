@@ -10,7 +10,7 @@ import { returnLines, netEffect, result } from '@/content/data/econWages/caseStu
    and non-AI (0.020·Exp) — along with the gap between them (which is the net AI
    effect, netEffect(x), zero at the 11.38-yr break-even). Mirrors the LeadStory
    island's structure + styling (reuses the .ew-lead-* classes). The scatter cloud
-   is illustrative (seeded noise).
+   is illustrative (seeded noise), exactly as in the static InteractionChart.
    ========================================================================== */
 
 const EXP_MIN = 0;

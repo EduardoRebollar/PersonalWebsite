@@ -1,27 +1,12 @@
 import '@/components/econWages/styles/casestudy.css';
-import { meta, sample, result, fmt } from '@/content/data/econWages/caseStudy';
+import { meta, sample, result, literature, fmt } from '@/content/data/econWages/caseStudy';
 import { CaseStudyShell } from './CaseStudyShell';
 import { Reveal } from './Reveal';
 import { LinkCluster, EwFooter } from './LinkCluster';
-import {
-  TrendUpIcon,
-  TrendDownIcon,
-  UsersIcon,
-  SparklesIcon,
-  ClockIcon,
-  GlobeIcon,
-  CalendarIcon,
-  SwapIcon,
-  PlusIcon,
-  SealCheckIcon,
-  TurnArrow,
-} from './icons';
+import { CoeffForest } from './charts';
 import { ExperiencePlate } from './ExperiencePlate';
 import { LeadStory } from './LeadStory';
-import { NumberTicker } from './NumberTicker';
-import { RegressionSummaryTable } from './RegressionSummaryTable';
-import { WageLevers } from './WageLevers';
-import { WageTimeline } from './WageTimeline';
+import { RegressionTable } from './RegressionTable';
 
 /**
  * AI & Developer Wages — bespoke "broadsheet" case study for /work/econometrics-final.
@@ -79,108 +64,59 @@ export function EconWagesCaseStudy() {
             <span>The Finding</span>
           </div>
           <h2 className="bs-head">A result that runs backwards from the hypothesis</h2>
-          <div className="ew-finding">
-            <div className="ew-finding-setup">
-              <span className="ew-finding-cap">The prior</span>
-              <p>
-                Every recent study of AI and productivity points the same way: the tools help the
-                least-experienced workers most, handing novices the know-how that seniors spent
-                years acquiring. So the prior was clean — AI should <strong>substitute</strong> for
-                experience and the interaction term should land <strong>negative</strong>.
-              </p>
-            </div>
-
-            <div className="ew-finding-hero">
-              <p>
-                It landed positive, and significantly so. In this sample AI <em>complements</em>{' '}
-                experience: a year on the job is worth about <strong className="pct">2.0%</strong>{' '}
-                to a developer who doesn&rsquo;t use AI and <strong className="pct">3.3%</strong> to
-                one who does — a return roughly{' '}
-                <strong>{R.gapPct}% larger</strong>. The benefit isn&rsquo;t spread evenly. It pools
-                at the senior end.
-              </p>
-            </div>
-
-            <div className="ew-finding-turn" role="separator" aria-label="The turn">
-              <span className="r s" aria-hidden="true" />
-              <span className="tag">
-                <TurnArrow />
-                The turn
-              </span>
-              <span className="r l" aria-hidden="true" />
-            </div>
-
-            <div className="ew-finding-mech">
-              <span className="ew-finding-cap">The mechanism</span>
-              <p>
-                Because the AI level effect is negative (<span className="ew-num neg">−14.8%</span>{' '}
-                at zero experience) while the interaction is positive, the total AI effect{' '}
-                <em>flips sign</em> with tenure. Solve it for zero and the break-even sits at{' '}
-                <span className="ew-num">11.38 yrs</span>: below it, AI users earn less than
-                non-users; above it, more.
-              </p>
-            </div>
-
-            <div className="ew-finding-stakes">
-              <p>
-                If AI is the <em>great equalizer</em>, the wage data hasn&rsquo;t caught up: on pay,
-                the technology currently rewards the workers who need it least.
-              </p>
-            </div>
+          <div className="bs-cols">
+            <p className="raised">
+              Every recent study of AI and productivity points the same way: the tools help the
+              least-experienced workers most, handing novices the know-how that seniors spent years
+              acquiring. So the prior was clean — AI should <strong>substitute</strong> for
+              experience and the interaction term should land <strong>negative</strong>.
+            </p>
+            <p>
+              It landed positive, and significantly so. In this sample AI <em>complements</em>{' '}
+              experience: a year on the job is worth about <strong>2.0%</strong> to a developer who
+              doesn&rsquo;t use AI and <strong>3.3%</strong> to one who does — a return roughly{' '}
+              <strong>{R.gapPct}% larger</strong>. The benefit isn&rsquo;t spread evenly. It pools
+              at the senior end.
+            </p>
+            <p>
+              Because the AI level effect is negative (−14.8% at zero experience) while the
+              interaction is positive, the total AI effect <em>flips sign</em> with tenure. Solve it
+              for zero and the break-even sits at <strong>11.38 years</strong>: below it, AI users
+              earn less than non-users; above it, more.
+            </p>
           </div>
         </Reveal>
 
         {/* ---- 4 · theory ledger ---- */}
         <Reveal className="wide">
-          <div className="ew-ledger">
-            <div className="ew-ledger-row is-hypothesis">
-              <div className="lead">
-                <span className="cn">Story A</span>
-                <div className="title">
-                  <h4>Substitute</h4>
-                  <span className="ico" aria-hidden="true">
-                    <SwapIcon s={22} />
-                  </span>
-                </div>
-                <p className="gl">β₃ &lt; 0 · hypothesized</p>
-              </div>
-              <p className="desc">
+          <div className="bs-grid3">
+            <div className="bs-cell">
+              <div className="cn">Story A</div>
+              <h4>Substitute</h4>
+              <p className="gl">β₃ &lt; 0 · hypothesized</p>
+              <p>
                 AI replicates senior know-how and hands it to juniors, closing the wage gap.
-                Brynjolfsson, Peng, and Cui all report exactly this pattern in productivity data.
+                Brynjolfsson, Peng, and Cui all find this in productivity.
               </p>
             </div>
-            <div className="ew-ledger-row">
-              <div className="lead">
-                <span className="cn">Story B</span>
-                <div className="title">
-                  <h4>
-                    <em>Complement</em>
-                  </h4>
-                  <span className="ico" aria-hidden="true">
-                    <PlusIcon s={22} />
-                  </span>
-                </div>
-                <p className="gl">β₃ &gt; 0 · what the data shows</p>
-              </div>
-              <p className="desc">
+            <div className="bs-cell">
+              <div className="cn">Story B</div>
+              <h4>
+                <em>Complement</em>
+              </h4>
+              <p className="gl">β₃ &gt; 0 · what the data shows</p>
+              <p>
                 AI multiplies what experience already brings — architecture, review, debugging
-                legacy systems — so seniors pull further ahead while juniors never catch up.
+                legacy — so seniors pull further ahead.
               </p>
             </div>
-            <div className="ew-ledger-row is-verdict">
-              <div className="lead">
-                <span className="cn">The verdict</span>
-                <div className="title">
-                  <h4>+0.013</h4>
-                  <span className="ico" aria-hidden="true">
-                    <SealCheckIcon s={22} />
-                  </span>
-                </div>
-                <p className="gl">t = 7.06 · significant</p>
-              </div>
-              <p className="desc">
-                The interaction is positive and survives both robust standard errors and the Mincer
-                correction, so on wages the data hands Story B the win — and it isn&rsquo;t close.
+            <div className="bs-cell">
+              <div className="cn">The verdict</div>
+              <h4>+0.013</h4>
+              <p className="gl">t = 7.06 · significant</p>
+              <p>
+                The interaction is positive and survives robust SE and the Mincer correction. Story
+                B wins on wages.
               </p>
             </div>
           </div>
@@ -192,116 +128,68 @@ export function EconWagesCaseStudy() {
             <span>The Numbers</span>
           </div>
 
-          {/* the bento — one home for the key figures, with size hierarchy:
-              the result leads (hero + accent tiles), the descriptive sample
-              sits below as a four-tile band. Figures count up on scroll-in
-              (NumberTicker). Replaces the old two-row ledger + stat strip. */}
-          <div className="ew-bento">
-            {/* result band ----------------------------------------------- */}
-            <div className="ew-bento-eyebrow result-eyebrow">
-              <span className="dot" aria-hidden="true" />
-              The Result
-            </div>
-
-            <div className="ew-bento-cell hero">
-              <span className="ew-bento-ico" aria-hidden="true">
-                <TrendUpIcon s={28} />
-              </span>
-              <div className="ew-bento-duel">
-                <div className="fig">
-                  <div className="v pos">
-                    <span className="sgn">+</span>
-                    <NumberTicker value={result.ai} decimalPlaces={1} />%<span className="u">/yr</span>
-                  </div>
-                  <div className="k">AI returns</div>
+          {/* the ledger — one home for the key figures, split descriptive
+              (the sample) vs. result (the finding's trajectory). Replaces the
+              old descriptive cards + the redundant bottom stat strip. */}
+          <div className="ew-ledger">
+            <div className="ew-ledger-row">
+              <div className="ew-ledger-label">
+                <span className="dot" aria-hidden="true" />
+                The Sample
+              </div>
+              <div className="ew-ledger-cells">
+                <div className="ew-ledger-cell">
+                  <div className="v">{fmt(sample.developers)}</div>
+                  <div className="k">Developers</div>
                 </div>
-                <div className="ew-bento-vs" aria-hidden="true">
-                  vs
-                </div>
-                <div className="fig">
+                <div className="ew-ledger-cell">
                   <div className="v">
-                    <span className="sgn">+</span>
-                    <NumberTicker value={result.nonAi} decimalPlaces={1} />%<span className="u">/yr</span>
+                    {sample.useAiPct}
+                    <span className="u">%</span>
                   </div>
-                  <div className="k">Non-AI returns</div>
+                  <div className="k">Use AI tools</div>
+                </div>
+                <div className="ew-ledger-cell">
+                  <div className="v">{sample.medianExpYrs}</div>
+                  <div className="k">Median yrs exp</div>
+                </div>
+                <div className="ew-ledger-cell">
+                  <div className="v">{fmt(sample.countries)}</div>
+                  <div className="k">Countries</div>
                 </div>
               </div>
-              <div className="ew-bento-crossover">
-                <span className="xo-text">
-                  AI returns clear non-AI &mdash; break-even ·{' '}
-                  <span className="v pos inline">
-                    <NumberTicker value={result.breakeven} decimalPlaces={1} />
+            </div>
+            <div className="ew-ledger-row result">
+              <div className="ew-ledger-label">
+                <span className="dot" aria-hidden="true" />
+                The Result
+              </div>
+              <div className="ew-ledger-cells">
+                <div className="ew-ledger-cell">
+                  <div className="v neg">{`−${Math.abs(result.beta1 * 100).toFixed(1)}%`}</div>
+                  <div className="k">AI at zero exp</div>
+                </div>
+                <div className="ew-ledger-cell">
+                  <div className="v pos">
+                    {`+${result.ai.toFixed(1)}%`}
+                    <span className="u">/yr</span>
+                  </div>
+                  <div className="k">AI return</div>
+                </div>
+                <div className="ew-ledger-cell">
+                  <div className="v">
+                    {`+${result.nonAi.toFixed(1)}%`}
+                    <span className="u">/yr</span>
+                  </div>
+                  <div className="k">Non-AI return</div>
+                </div>
+                <div className="ew-ledger-cell">
+                  <div className="v pos">
+                    {result.breakeven.toFixed(1)}
                     <span className="u">yr</span>
-                  </span>
-                </span>
-                <span className="ew-bento-note">
-                  Percentages are effects on <b>annual salary</b>.
-                </span>
-              </div>
-            </div>
-
-            <div className="ew-bento-cell accent">
-              <span className="ew-bento-ico" aria-hidden="true">
-                <TrendDownIcon s={28} />
-              </span>
-              <div className="v neg">
-                <span className="sgn">&minus;</span>
-                <NumberTicker value={Math.abs(result.beta1 * 100)} decimalPlaces={1} />%
-              </div>
-              <div className="k">AI at zero exp</div>
-            </div>
-
-            {/* sample band ----------------------------------------------- */}
-            <div className="ew-bento-eyebrow sample-eyebrow">
-              <span className="dot" aria-hidden="true" />
-              The Sample
-            </div>
-
-            <div className="ew-bento-sampleband">
-              <div className="ew-bento-cell sample">
-                <span className="ew-bento-ico" aria-hidden="true">
-                  <UsersIcon s={28} />
-                </span>
-                <div className="v">
-                  <NumberTicker value={sample.developers} />
+                  </div>
+                  <div className="k">Break-even</div>
                 </div>
-                <div className="k">Developers</div>
-              </div>
-              <div className="ew-bento-cell sample">
-                <span className="ew-bento-ico" aria-hidden="true">
-                  <SparklesIcon s={28} />
-                </span>
-                <div className="v">
-                  <NumberTicker value={sample.useAiPct} />%
-                </div>
-                <div className="k">Use AI tools</div>
-              </div>
-              <div className="ew-bento-cell sample">
-                <span className="ew-bento-ico" aria-hidden="true">
-                  <CalendarIcon s={28} />
-                </span>
-                <div className="v">
-                  <NumberTicker value={sample.useAiDailyPct} />%
-                </div>
-                <div className="k">Use AI daily</div>
-              </div>
-              <div className="ew-bento-cell sample">
-                <span className="ew-bento-ico" aria-hidden="true">
-                  <ClockIcon s={28} />
-                </span>
-                <div className="v">
-                  <NumberTicker value={sample.medianExpYrs} decimalPlaces={1} />
-                </div>
-                <div className="k">Median yrs exp</div>
-              </div>
-              <div className="ew-bento-cell sample">
-                <span className="ew-bento-ico" aria-hidden="true">
-                  <GlobeIcon s={28} />
-                </span>
-                <div className="v">
-                  <NumberTicker value={sample.countries} />
-                </div>
-                <div className="k">Countries</div>
               </div>
             </div>
           </div>
@@ -310,44 +198,44 @@ export function EconWagesCaseStudy() {
           <div className="ew-plate-block">
             <ExperiencePlate />
           </div>
-        </Reveal>
 
-        {/* ---- 6 · the combined table (regression + sample descriptives) ---- */}
-        <Reveal className="wide">
-          <div className="bs-tablebox">
-            <p className="cap">
-              <span className="r" aria-hidden="true" />
-              <span className="t">Regression &amp; summary statistics · N = {fmt(meta.n)}</span>
-              <span className="r" aria-hidden="true" />
+          <div className="bs-figsolo">
+            <div className="bs-figframe">
+              <CoeffForest height={300} />
+            </div>
+            <p className="bs-figcap">
+              <b>Fig. 3 —</b> Every coefficient with its 95% CI. <b>Country</b> dominates; the
+              interaction clears zero.
             </p>
-            <RegressionSummaryTable />
           </div>
         </Reveal>
 
-        {/* ---- 8 · every lever in the model ---- */}
-        <Reveal className="wide">
-          <p className="ew-levers-eyebrow">
-            <span className="dot" aria-hidden="true" />
-            Every lever in the model
-          </p>
-          <h2 className="ew-levers-title">What moves a developer&rsquo;s wage</h2>
-          <p className="ew-levers-sub">
-            Every coefficient on log annual salary, on one shared scale — <b>solid</b> bars are
-            significant, <b>hollow</b> are not. <b>Country</b> dwarfs the rest; the interaction (β₃)
-            is tiny but holds up.
-          </p>
-          <WageLevers />
+        {/* ---- 6 · regression table ---- */}
+        <Reveal className="col">
+          <div className="bs-tablebox">
+            <p className="cap">Main regression · OLS · log annual salary</p>
+            <RegressionTable />
+          </div>
         </Reveal>
 
-        {/* ---- 10 · dispatches from the literature (chronological time spine) ---- */}
+        {/* ---- 7 · dispatches from the literature ---- */}
         <Reveal className="wide">
           <div className="bs-divider">
             <span>Dispatches from the Literature</span>
           </div>
-          <WageTimeline />
+          <div className="bs-briefs">
+            {literature.map((l) => (
+              <div className="bs-brief" key={l.authors}>
+                <div className="who">
+                  {l.authors} <span className="yr">· {l.year}</span>
+                </div>
+                <div className="what">{l.finding}</div>
+              </div>
+            ))}
+          </div>
         </Reveal>
 
-        {/* ---- 11 · editor's note ---- */}
+        {/* ---- 8 · editor's note ---- */}
         <Reveal className="col">
           <div className="bs-note">
             <span className="lbl">Editor&rsquo;s note · limitations</span>
