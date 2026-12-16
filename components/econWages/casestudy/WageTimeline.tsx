@@ -48,11 +48,11 @@ export function WageTimeline() {
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) reveal();
       },
-      { threshold: 0.08, rootMargin: '0px 0px -6% 0px' },
+      { threshold: 0.08, rootMargin: '0px 0px -20% 0px' },
     );
     io.observe(el);
     const failsafe = window.setInterval(() => {
-      if (el.getBoundingClientRect().top < window.innerHeight * 0.92) reveal();
+      if (el.getBoundingClientRect().top < window.innerHeight * 0.8) reveal();
     }, 1500);
     return () => {
       io.disconnect();

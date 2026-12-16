@@ -3,6 +3,7 @@
    variable. The dependent variable (log salary) fills only the descriptive
    side; the Constant fills only the regression side. Static; server-rendered.
    Ported from the two former tables (SummaryStatsTable + RegressionTable). */
+import type { CSSProperties } from 'react';
 import {
   main,
   summary,
@@ -97,10 +98,10 @@ export function RegressionSummaryTable() {
         </tr>
       </thead>
       <tbody>
-        {rows.map(({ sum, reg, cons }) => {
+        {rows.map(({ sum, reg, cons }, i) => {
           if (cons) {
             return (
-              <tr key="cons" className="is-cons">
+              <tr key="cons" className="is-cons" style={{ '--i': i } as CSSProperties}>
                 <td className="ew-regtable-cons">Constant</td>
                 <td>{dash}</td>
                 <td>{dash}</td>
@@ -117,7 +118,11 @@ export function RegressionSummaryTable() {
           const s = sum!;
           const outcome = !reg; // the dependent variable — no coefficient
           return (
-            <tr key={s.key} className={`${reg?.interest ? 'interest' : ''}${outcome ? ' is-outcome' : ''}`}>
+            <tr
+              key={s.key}
+              className={`${reg?.interest ? 'interest' : ''}${outcome ? ' is-outcome' : ''}`}
+              style={{ '--i': i } as CSSProperties}
+            >
               <td>
                 {reg ? <span className="ew-sym">{reg.sym}</span> : null}
                 {s.label}

@@ -1,5 +1,6 @@
 import { meta } from '@/content/data/econWages/caseStudy';
 import { ExtArrow, PaperIcon, SlidesIcon } from './icons';
+import { Reveal } from './Reveal';
 
 /** Primary "Read the paper" + ghost "Slides" actions (nameplate + footer). */
 export function LinkCluster() {
@@ -22,7 +23,9 @@ export function EwFooter() {
   return (
     <footer className="ew-footer">
       <div className="ew-footer-inner">
-        <div className="ew-foot-rule" />
+        <Reveal>
+          <div className="ew-foot-rule" />
+        </Reveal>
         <div className="ew-foot-meta">
           <span className="ew-foot-tag">Cross-section · Not causal</span>
           <span className="ew-foot-src">

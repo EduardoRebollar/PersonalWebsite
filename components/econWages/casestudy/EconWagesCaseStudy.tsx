@@ -2,6 +2,8 @@ import '@/components/econWages/styles/casestudy.css';
 import { meta, sample, result, fmt } from '@/content/data/econWages/caseStudy';
 import { CaseStudyShell } from './CaseStudyShell';
 import { Reveal } from './Reveal';
+import { SplitText } from './SplitText';
+import { PressLabel } from './PressLabel';
 import { LinkCluster, EwFooter } from './LinkCluster';
 import {
   TrendUpIcon,
@@ -22,6 +24,7 @@ import { NumberTicker } from './NumberTicker';
 import { RegressionSummaryTable } from './RegressionSummaryTable';
 import { WageLevers } from './WageLevers';
 import { WageTimeline } from './WageTimeline';
+import { EconRail } from './EconRail';
 
 /**
  * AI & Developer Wages — bespoke "broadsheet" case study for /work/econometrics-final.
@@ -36,37 +39,59 @@ export function EconWagesCaseStudy() {
 
   return (
     <CaseStudyShell>
+      <EconRail />
       <main className="ew-bsheet">
         {/* ---- 1 · nameplate ---- */}
-        <Reveal className="wide bs-plate">
-          <div className="bs-rule" />
-          <div className="bs-edition">
-            <span>{M.date}</span>
-            <span>The Econometrics Dispatch</span>
-            <span>Occidental College</span>
-          </div>
-          <div className="bs-rule thin" />
-          <h1 className="bs-name">
-            AI &amp; <em>Developer</em> Wages
-          </h1>
-          <p className="bs-standfirst">
-            Productivity research expects AI to <span className="sf-close">close</span>{' '}
-            the experience gap. The salary data tells a different story &mdash; it{' '}
-            <span className="sf-widen">widens</span> them.
-          </p>
-          <div className="bs-byline">
-            <span>
-              <b>{M.author}</b>
-            </span>
-            <span>Econ 272</span>
-            <span>2025 Stack Overflow Survey</span>
-            <span>N = {fmt(M.n)}</span>
-          </div>
-          <div className="bs-links">
-            <LinkCluster />
-          </div>
-          <div className="bs-rule" style={{ marginTop: 18 }} />
-        </Reveal>
+        {/* The masthead assembles rather than block-fading as one slab: the top
+            matter and foot fade in, the headline sweeps in per word (SplitText),
+            and the standfirst rises on its own beat. */}
+        <div className="wide bs-plate">
+          <Reveal>
+            <div className="bs-rule" />
+            <div className="bs-edition">
+              <span>{M.date}</span>
+              <span>The Econometrics Dispatch</span>
+              <span>Occidental College</span>
+            </div>
+            <div className="bs-rule thin" />
+          </Reveal>
+          <SplitText
+            as="h1"
+            className="bs-name"
+            delay={90}
+            y={54}
+            segments={[
+              { text: 'AI &' },
+              { text: 'Developer', className: 'is-em' },
+              { text: 'Wages' },
+            ]}
+          />
+          <SplitText
+            as="p"
+            className="bs-standfirst"
+            segments={[
+              { text: 'Productivity research expects AI to' },
+              { text: 'close', className: 'sf-close' },
+              { text: 'the experience gap. The salary data tells a different story — it' },
+              { text: 'widens', className: 'sf-widen' },
+              { text: 'them.' },
+            ]}
+          />
+          <Reveal>
+            <div className="bs-byline">
+              <span>
+                <b>{M.author}</b>
+              </span>
+              <span>Econ 272</span>
+              <span>2025 Stack Overflow Survey</span>
+              <span>N = {fmt(M.n)}</span>
+            </div>
+            <div className="bs-links">
+              <LinkCluster />
+            </div>
+            <div className="bs-rule" style={{ marginTop: 18 }} />
+          </Reveal>
+        </div>
 
         {/* ---- 2 · hero figure (interactive lead story) ---- */}
         <Reveal className="wide bs-hero">
@@ -74,12 +99,18 @@ export function EconWagesCaseStudy() {
         </Reveal>
 
         {/* ---- 3 · the finding (lede) ---- */}
-        <Reveal className="wide">
-          <div className="bs-divider">
-            <span>The Finding</span>
-          </div>
-          <h2 className="bs-head">A result that runs backwards from the hypothesis</h2>
-          <div className="ew-finding">
+        <div className="wide" id="finding">
+          <Reveal>
+            <div className="bs-divider">
+              <PressLabel>The Finding</PressLabel>
+            </div>
+          </Reveal>
+          <SplitText
+            as="h2"
+            className="bs-head"
+            text="A result that runs backwards from the hypothesis"
+          />
+          <Reveal stagger className="ew-finding">
             <div className="ew-finding-setup">
               <span className="ew-finding-cap">The prior</span>
               <p>
@@ -127,8 +158,8 @@ export function EconWagesCaseStudy() {
                 the technology currently rewards the workers who need it least.
               </p>
             </div>
-          </div>
-        </Reveal>
+          </Reveal>
+        </div>
 
         {/* ---- 4 · theory ledger ---- */}
         <Reveal className="wide">
@@ -187,9 +218,9 @@ export function EconWagesCaseStudy() {
         </Reveal>
 
         {/* ---- 5 · the numbers (two plates) ---- */}
-        <Reveal className="wide">
+        <Reveal className="wide" id="numbers">
           <div className="bs-divider">
-            <span>The Numbers</span>
+            <PressLabel>The Numbers</PressLabel>
           </div>
 
           {/* the bento — one home for the key figures, with size hierarchy:
@@ -325,24 +356,28 @@ export function EconWagesCaseStudy() {
         </Reveal>
 
         {/* ---- 8 · every lever in the model ---- */}
-        <Reveal className="wide">
-          <p className="ew-levers-eyebrow">
-            <span className="dot" aria-hidden="true" />
-            Every lever in the model
-          </p>
-          <h2 className="ew-levers-title">What moves a developer&rsquo;s wage</h2>
-          <p className="ew-levers-sub">
-            Every coefficient on log annual salary, on one shared scale — <b>solid</b> bars are
-            significant, <b>hollow</b> are not. <b>Country</b> dwarfs the rest; the interaction (β₃)
-            is tiny but holds up.
-          </p>
-          <WageLevers />
-        </Reveal>
+        <div className="wide" id="model">
+          <Reveal>
+            <p className="ew-levers-eyebrow">
+              <span className="dot" aria-hidden="true" />
+              Every lever in the model
+            </p>
+          </Reveal>
+          <SplitText as="h2" className="ew-levers-title" text="What moves a developer’s wage" />
+          <Reveal>
+            <p className="ew-levers-sub">
+              Every coefficient on log annual salary, on one shared scale — <b>solid</b> bars are
+              significant, <b>hollow</b> are not. <b>Country</b> dwarfs the rest; the interaction
+              (β₃) is tiny but holds up.
+            </p>
+            <WageLevers />
+          </Reveal>
+        </div>
 
         {/* ---- 10 · dispatches from the literature (chronological time spine) ---- */}
-        <Reveal className="wide">
+        <Reveal className="wide" id="literature">
           <div className="bs-divider">
-            <span>Dispatches from the Literature</span>
+            <PressLabel>Dispatches from the Literature</PressLabel>
           </div>
           <WageTimeline />
         </Reveal>

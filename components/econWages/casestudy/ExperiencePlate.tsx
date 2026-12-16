@@ -2,6 +2,7 @@
 
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { returnLines, netEffect, result } from '@/content/data/econWages/caseStudy';
+import { useDrawOnView } from './useDrawOnView';
 
 /* =============================================================================
    Fig. 2 · "Two Returns to Experience" — interactive companion to the lead story.
@@ -74,6 +75,8 @@ export function ExperiencePlate() {
   const [exp, setExp] = useState(8);
   const [dragging, setDragging] = useState(false);
   const svgRef = useRef<SVGSVGElement>(null);
+  // Settle the scatter cloud + draw the two trend lines when the plate scrolls in.
+  useDrawOnView(svgRef);
 
   /** Map a pointer's clientX to a whole-year experience value, clamped. The SVG
       fills its box width-for-width (viewBox 0..W ↔ 0..rect.width, no letterbox). */
@@ -254,17 +257,19 @@ export function ExperiencePlate() {
                 Wage premium · log pts
               </text>
 
-              {/* illustrative scatter cloud */}
-              {cloud.map((p, i) => (
-                <circle
-                  key={i}
-                  cx={p.cx}
-                  cy={p.cy}
-                  r={2.1}
-                  fill={p.ai ? 'var(--accent)' : 'var(--fg-dim)'}
-                  opacity={p.ai ? 0.32 : 0.22}
-                />
-              ))}
+              {/* illustrative scatter cloud — settles in (fade + focus) on draw */}
+              <g className="ew-plate-cloud">
+                {cloud.map((p, i) => (
+                  <circle
+                    key={i}
+                    cx={p.cx}
+                    cy={p.cy}
+                    r={2.1}
+                    fill={p.ai ? 'var(--accent)' : 'var(--fg-dim)'}
+                    opacity={p.ai ? 0.32 : 0.22}
+                  />
+                ))}
+              </g>
 
               {/* break-even marker */}
               <line className="xmark" x1={bx} y1={sy(YMAX)} x2={bx} y2={sy(YMIN)} />
@@ -272,9 +277,9 @@ export function ExperiencePlate() {
                 break-even · 11.4 yrs
               </text>
 
-              {/* the two relations */}
-              <path className="lineNon" d={linePath(data.nonAi)} />
-              <path className="lineAi" d={linePath(data.ai)} />
+              {/* the two relations — draw themselves on scroll-in (pathLength=1) */}
+              <path className="lineNon" d={linePath(data.nonAi)} pathLength={1} />
+              <path className="lineAi" d={linePath(data.ai)} pathLength={1} />
 
               {/* endpoint dots + series labels */}
               <circle className="dot-non" cx={sx(40)} cy={sy(nonAt(40))} r={4} />

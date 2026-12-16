@@ -2,6 +2,7 @@
 
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { netEffect, result } from '@/content/data/econWages/caseStudy';
+import { useDrawOnView } from './useDrawOnView';
 
 /* =============================================================================
    Fig. 1 · "Wages & the Machine" — interactive lead story.
@@ -53,6 +54,8 @@ export function LeadStory() {
   const [exp, setExp] = useState(13);
   const [dragging, setDragging] = useState(false);
   const svgRef = useRef<SVGSVGElement>(null);
+  // Draw the signed areas + net line in when the figure scrolls into view.
+  useDrawOnView(svgRef);
 
   /** Map a pointer's clientX to a whole-year experience value, clamped. The SVG
       fills its box width-for-width (viewBox 0..W ↔ 0..rect.width, no letterbox),
@@ -250,8 +253,9 @@ export function LeadStory() {
                 {BE} yrs
               </text>
 
-              {/* the relation */}
-              <path className="netLine" d={line} />
+              {/* the relation — draws itself on scroll-in (pathLength=1 lets CSS
+                  animate stroke-dashoffset without measuring the path) */}
+              <path className="netLine" d={line} pathLength={1} />
 
               {/* live marker (drag-handle) */}
               <line

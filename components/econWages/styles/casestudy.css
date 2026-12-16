@@ -1549,7 +1549,7 @@
   letter-spacing: 0.28em;
   text-transform: uppercase;
   color: var(--fg-mute);
-  margin: 0 0 clamp(12px, 1.6vw, 18px);
+  margin: 0 0 clamp(10px, 1.4vw, 15px);
 }
 .ew-cs .ew-levers-eyebrow .dot {
   width: 7px;
@@ -1561,18 +1561,18 @@
 .ew-cs .ew-levers-title {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(2rem, 4.6vw, 3.2rem);
+  font-size: clamp(1.85rem, 4.1vw, 2.9rem);
   line-height: 1.04;
   letter-spacing: -0.015em;
-  margin: 0 0 clamp(18px, 2.4vw, 30px);
+  margin: 0 0 clamp(14px, 1.9vw, 23px);
 }
 .ew-cs .ew-levers-sub {
   font-family: var(--font-mono);
   font-size: 12px;
-  line-height: 1.6;
+  line-height: 1.55;
   color: var(--fg-dim);
   max-width: 62ch;
-  margin: -6px 0 clamp(18px, 2.2vw, 26px);
+  margin: -4px 0 clamp(15px, 1.9vw, 22px);
 }
 .ew-cs .ew-levers-sub b {
   color: var(--fg-mute);
@@ -1588,7 +1588,7 @@
   grid-template-columns: minmax(240px, 1.5fr) minmax(190px, 1.15fr) 78px;
   gap: clamp(16px, 2.6vw, 34px);
   align-items: center;
-  padding: 13px 0;
+  padding: 11px 0;
   border-top: 1px solid var(--line);
 }
 .ew-cs .ew-lever-head {
@@ -1634,22 +1634,68 @@
 }
 .ew-cs .ew-lever-note {
   font-family: var(--font-mono);
-  font-size: 11.5px;
-  line-height: 1.55;
+  font-size: 11.25px;
+  line-height: 1.48;
   color: var(--fg-dim);
-  margin: 4px 0 0;
+  margin: 3px 0 0;
 }
-.ew-cs .ew-lever-bar {
+/* coefficient track — shared-scale gridlines + a rounded bar grown from zero.
+   The track stretches to the row height so the gridlines read as continuous
+   columns aligned under the axis ticks. */
+.ew-cs .ew-lever-track {
+  position: relative;
+  align-self: stretch;
   width: 100%;
-  height: 34px;
+  min-height: 26px;
 }
-.ew-cs .ew-lever-bar.axis {
-  height: 16px;
+.ew-cs .ew-lever-grid {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  width: 1px;
+  margin-left: -0.5px;
+  background: var(--line);
 }
-.ew-cs .ew-levers .tk {
+.ew-cs .ew-lever-grid.zero {
+  top: 0;
+  bottom: 0;
+  background: var(--line-2);
+}
+.ew-cs .ew-lever-fill {
+  --bar: var(--fg-mute);
+  position: absolute;
+  top: 50%;
+  height: 11px;
+  min-width: 5px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: var(--bar);
+}
+.ew-cs .ew-lever-fill.neg {
+  --bar: var(--neg);
+}
+.ew-cs .ew-lever-fill.interest {
+  --bar: var(--accent);
+  box-shadow: 0 0 10px -1px color-mix(in oklab, var(--accent) 65%, transparent);
+}
+.ew-cs .ew-lever-fill.ns {
+  background: none;
+  border: 1.4px solid var(--bar);
+}
+/* axis header — tick labels positioned on the same scale as the gridlines */
+.ew-cs .ew-lever-track.axis {
+  align-self: center;
+  min-height: 14px;
+}
+.ew-cs .ew-lever-tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
   font-family: var(--font-mono);
   font-size: 9px;
-  fill: var(--fg-faint);
+  color: var(--fg-faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .ew-cs .ew-lever-val {
   font-family: var(--font-display);
@@ -1691,6 +1737,173 @@
   }
   .ew-cs .ew-lever-head {
     display: none;
+  }
+}
+
+/* =============================================================================
+   Reading-progress rail (EconRail.tsx) — a fixed vertical section index that
+   fades in past the masthead and tracks the section in view, with a scroll-linked
+   violet progress beam. Desktop only; the numbers stay visible and the label
+   slides in on hover / active / entry-flash. Ported from the LA History rail
+   (`.bs-rail`), scoped `.ew-rail` and retuned to the econ tokens.
+   ========================================================================== */
+.ew-cs .ew-rail {
+  position: fixed;
+  left: clamp(14px, 2.2vw, 32px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 45;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.5s var(--ease), visibility 0s linear 0.5s;
+}
+.ew-cs .ew-rail.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.5s var(--ease), visibility 0s linear 0s;
+}
+@media (max-width: 1100px) {
+  .ew-cs .ew-rail {
+    display: none;
+  }
+}
+.ew-cs .ew-rail-list {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ew-cs .ew-rail-list::before,
+.ew-cs .ew-rail-list::after {
+  content: "";
+  position: absolute;
+  left: 2.5px;
+  top: 14px;
+  bottom: 14px;
+  width: 2px;
+  border-radius: 999px;
+}
+/* full track (unfilled, dim) — faded at both ends */
+.ew-cs .ew-rail-list::before {
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    var(--line-2) 12%,
+    var(--line-2) 88%,
+    transparent 100%
+  );
+}
+/* reading-progress beam — bright leading edge, fading trailing end; scaled from
+   the top down to the reading position (scroll-linked via `--rail-fill`) */
+.ew-cs .ew-rail-list::after {
+  background: linear-gradient(
+    to top,
+    var(--accent) 0%,
+    var(--accent) 35%,
+    color-mix(in srgb, var(--accent) 0%, transparent) 100%
+  );
+  transform-origin: top;
+  transform: scaleY(var(--rail-fill, 0));
+  will-change: transform;
+}
+.ew-cs .ew-rail-item a {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 7px 0;
+  text-decoration: none;
+  color: var(--fg-dim);
+  font-family: var(--font-mono);
+  transition: color 0.22s var(--ease);
+}
+.ew-cs .ew-rail-tick {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  /* page-colour fill + outset ring masks the spine both inside and outside */
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 0 0 4px var(--bg);
+  transition:
+    background-color 0.22s var(--ease),
+    border-color 0.22s var(--ease),
+    transform 0.22s var(--ease),
+    box-shadow 0.22s var(--ease);
+}
+.ew-cs .ew-rail-n {
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  color: var(--fg-dim);
+  opacity: 0.7;
+  transition:
+    color 0.22s var(--ease),
+    opacity 0.22s var(--ease);
+}
+.ew-cs .ew-rail-l {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-16px);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition:
+    max-width 0.32s var(--ease),
+    opacity 0.32s var(--ease),
+    transform 0.32s var(--ease),
+    color 0.22s var(--ease);
+}
+.ew-cs .ew-rail-item a:hover {
+  color: var(--fg);
+}
+.ew-cs .ew-rail-item a:hover .ew-rail-tick {
+  border-color: var(--fg-mute);
+}
+.ew-cs .ew-rail-item a:hover .ew-rail-l,
+.ew-cs .ew-rail-item.flash .ew-rail-l {
+  max-width: 170px;
+  opacity: 1;
+  transform: none;
+}
+.ew-cs .ew-rail-item.on .ew-rail-l,
+.ew-cs .ew-rail-item.flash .ew-rail-l {
+  color: var(--fg);
+}
+.ew-cs .ew-rail-item.on a {
+  color: var(--fg);
+}
+.ew-cs .ew-rail-item.on .ew-rail-n {
+  color: var(--accent);
+  opacity: 1;
+}
+.ew-cs .ew-rail-item.on .ew-rail-tick {
+  background: var(--accent);
+  border-color: var(--accent);
+  transform: scale(1.25);
+  box-shadow: 0 0 0 4px var(--bg), 0 0 12px -1px var(--accent);
+}
+.ew-cs .ew-rail-item.passed .ew-rail-tick {
+  background: color-mix(in srgb, var(--accent) 55%, var(--bg));
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--bg));
+}
+.ew-cs .ew-rail-item.passed .ew-rail-n {
+  color: color-mix(in srgb, var(--accent) 70%, var(--fg-dim));
+}
+@media (prefers-reduced-motion: reduce) {
+  .ew-cs .ew-rail-tick,
+  .ew-cs .ew-rail-n,
+  .ew-cs .ew-rail-l,
+  .ew-cs .ew-rail-list::after {
+    transition: none;
   }
 }
 
@@ -1760,9 +1973,13 @@
   transform: none;
 }
 .ew-cs.anim-ok .reveal {
-  opacity: 0;
+  /* a settle, not a float: blocks stay mostly legible and arrive with a firm,
+     slightly-overshooting "press" ease rather than LA History's soft fade-up. */
+  opacity: 0.35;
   transform: translateY(var(--m-travel));
-  transition: opacity var(--m-dur) var(--ease), transform var(--m-dur) var(--ease);
+  transition:
+    opacity var(--m-dur) var(--ease),
+    transform var(--m-dur) cubic-bezier(0.16, 1.04, 0.3, 1);
   will-change: opacity, transform;
 }
 .ew-cs.anim-ok .reveal.in {
@@ -1804,6 +2021,463 @@
   .ew-cs.anim-ok .reveal-stagger > * {
     opacity: 1;
     transform: none;
+    transition: none;
+  }
+}
+
+/* ---- masthead rules draw across (typeset assembly) ------------------------ */
+/* The nameplate's hairlines don't just fade with their Reveal block — they draw
+   left-to-right, so the masthead reads as it's being set. `.anim-ok`-gated, so
+   reduced-motion / no-JS keep the plain full-width rules. */
+.ew-cs.anim-ok .reveal .bs-rule {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.85s var(--ease);
+}
+.ew-cs.anim-ok .reveal.in .bs-rule {
+  transform: scaleX(1);
+}
+.ew-cs.anim-ok .reveal.in .bs-rule.thin {
+  transition-delay: 0.14s;
+}
+
+/* ---- "The turn" separator draws in + tag stamps -------------------------- */
+/* The pivot rules grow outward from the centered tag, and the tag itself lands
+   with a small stamp — timed after the turn's own reveal-stagger slot (it's the
+   3rd child of `.ew-finding`). */
+.ew-cs.anim-ok .ew-finding .ew-finding-turn .r {
+  transform: scaleX(0);
+  transition: transform 0.8s var(--ease) calc(var(--m-step) * 2 + 0.15s);
+}
+.ew-cs.anim-ok .ew-finding .ew-finding-turn .r.s {
+  transform-origin: right center; /* left of the tag → draws away leftward */
+}
+.ew-cs.anim-ok .ew-finding .ew-finding-turn .r.l {
+  transform-origin: left center; /* right of the tag → draws away rightward */
+}
+.ew-cs.anim-ok .ew-finding.in .ew-finding-turn .r {
+  transform: scaleX(1);
+}
+.ew-cs.anim-ok .ew-finding .ew-finding-turn .tag {
+  transform: scale(0.86);
+  transition: transform 0.5s var(--ease) calc(var(--m-step) * 2 + 0.1s);
+}
+.ew-cs.anim-ok .ew-finding.in .ew-finding-turn .tag {
+  transform: scale(1);
+}
+
+/* ---- accent numbers stamp in (the finding's key figures) ------------------ */
+/* The headline percentages + the mechanism's signed figures punch in with a
+   brief scale + accent glow once the finding block reveals — drawing the eye to
+   the numbers that carry the argument. */
+.ew-cs.anim-ok .ew-finding.in .ew-finding-hero strong.pct {
+  animation: ewNumStamp 0.7s var(--ease) 0.35s both;
+}
+.ew-cs.anim-ok .ew-finding.in .ew-finding-mech .ew-num {
+  animation: ewNumStamp 0.7s var(--ease) calc(var(--m-step) * 3 + 0.3s) both;
+}
+/* text-shadow only (the figures are inline, where transforms wouldn't apply) —
+   a brief accent glow that flares then settles, mirroring ewVerdictSeal. */
+@keyframes ewNumStamp {
+  0%,
+  100% {
+    text-shadow: none;
+  }
+  40% {
+    text-shadow: 0 0 22px color-mix(in oklab, var(--accent) 72%, transparent);
+  }
+}
+
+/* ---- per-word / per-char "hot-metal press" units (SplitText.tsx) ---------- */
+/* Each word/char is a clip (`.ew-word`, overflow:hidden) whose inner glyph
+   (`.ew-word-in`) GSAP slides up from behind the edge — no fade, so it reads as
+   type slamming into the frame. The trailing inter-word space rides OUTSIDE the
+   clip as a sibling text node, so `overflow:hidden` never swallows word gaps.
+   Units are visible by default (no-JS / SSR); SplitText only hides the inner
+   span when motion is allowed, so there's no `.anim-ok` gate here. `is-em`
+   carries the display accents inline (violet italic) on the inner span, and the
+   standfirst's `.sf-close` / `.sf-widen` accents match by their existing rules. */
+.ew-cs .ew-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  /* Symmetric breathing room so the clip never shears ascender tops (the
+     nameplate runs a tight line-height: 0.92) or descender tails (g/y/p/j). The
+     equal-and-opposite negative margins cancel the padding for the margin box,
+     so line-height / multi-line spacing is unchanged — only the visible clip
+     window is enlarged. */
+  padding: 0.12em 0 0.16em;
+  margin: -0.12em 0 -0.16em;
+}
+.ew-cs .ew-word-in {
+  display: inline-block;
+  will-change: transform;
+}
+.ew-cs .ew-word-in.is-em {
+  font-style: italic;
+  color: var(--accent);
+}
+
+/* ---- section-label "press" reveal (PressLabel.tsx) ------------------------ */
+/* The econ divider labels drop LA History's glint shimmer for a typeset settle:
+   the label opens with wide tracking and a violet underline rule at scaleX(0);
+   on scroll-in (PressLabel adds `.is-in`) the tracking eases to normal and the
+   rule draws left-to-right. Gated on `.anim-ok`; a one-shot settle (no loop), so
+   reduced-motion / no-JS keep the plain, drawn label for free. */
+.ew-cs.anim-ok .ew-press {
+  position: relative;
+  display: inline-block;
+  letter-spacing: 0.16em;
+  transition: letter-spacing 0.9s var(--ease);
+}
+.ew-cs.anim-ok .ew-press::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.28em;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), color-mix(in oklab, var(--accent) 30%, transparent));
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.85s var(--ease);
+}
+.ew-cs.anim-ok .ew-press.is-in {
+  letter-spacing: normal;
+}
+.ew-cs.anim-ok .ew-press.is-in::after {
+  transform: scaleX(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ew-cs .ew-word {
+    overflow: visible;
+    padding: 0;
+    margin: 0;
+  }
+  .ew-cs .ew-word-in {
+    transform: none !important;
+    will-change: auto;
+  }
+}
+
+/* ---- static hairlines & rules draw in on scroll (typeset assembly) -------- */
+/* The section dividers, the table-box seam + caption rules, the timeline era
+   rules, and the footer rule all draw like the masthead `.bs-rule` — a scaleX
+   wipe on the hairline pseudo/`<span>`, gated on the wrapping `.reveal`/`.in`.
+   `.anim-ok`-gated, so reduced-motion / no-JS keep the plain full-width rules. */
+
+/* section dividers — draw outward from the centered label */
+.ew-cs.anim-ok .reveal .bs-divider::before,
+.ew-cs.anim-ok .reveal .bs-divider::after {
+  transform: scaleX(0);
+  transition: transform 0.85s var(--ease);
+}
+.ew-cs.anim-ok .reveal .bs-divider::before {
+  transform-origin: right center;
+}
+.ew-cs.anim-ok .reveal .bs-divider::after {
+  transform-origin: left center;
+}
+.ew-cs.anim-ok .reveal.in .bs-divider::before,
+.ew-cs.anim-ok .reveal.in .bs-divider::after {
+  transform: scaleX(1);
+}
+
+/* table-box top accent seam — left-to-right wipe as the section reveals */
+.ew-cs.anim-ok .reveal .bs-tablebox::before {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.9s var(--ease);
+}
+.ew-cs.anim-ok .reveal.in .bs-tablebox::before {
+  transform: scaleX(1);
+}
+
+/* caption rules — frame the centered title inward, just after the seam */
+.ew-cs.anim-ok .reveal .bs-tablebox > .cap .r {
+  transform: scaleX(0);
+  transition: transform 0.7s var(--ease) 0.18s;
+}
+.ew-cs.anim-ok .reveal .bs-tablebox > .cap .r:first-of-type {
+  transform-origin: right center;
+}
+.ew-cs.anim-ok .reveal .bs-tablebox > .cap .r:last-of-type {
+  transform-origin: left center;
+}
+.ew-cs.anim-ok .reveal.in .bs-tablebox > .cap .r {
+  transform: scaleX(1);
+}
+
+/* timeline era rules — draw left-to-right, cascaded with the row's --i */
+.ew-cs.anim-ok .ew-tl .ew-tl-era .lbl::after {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.7s var(--ease);
+}
+.ew-cs.anim-ok .ew-tl.in .ew-tl-era .lbl::after {
+  transform: scaleX(1);
+  transition-delay: calc(var(--m-step) * var(--i, 0));
+}
+
+/* footer rule — draws out from the center */
+.ew-cs.anim-ok .reveal .ew-foot-rule {
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.9s var(--ease);
+}
+.ew-cs.anim-ok .reveal.in .ew-foot-rule {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ew-cs.anim-ok .reveal .bs-divider::before,
+  .ew-cs.anim-ok .reveal .bs-divider::after,
+  .ew-cs.anim-ok .reveal .bs-tablebox::before,
+  .ew-cs.anim-ok .reveal .bs-tablebox > .cap .r,
+  .ew-cs.anim-ok .ew-tl .ew-tl-era .lbl::after,
+  .ew-cs.anim-ok .reveal .ew-foot-rule {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ---- chart draw-on (useDrawOnView adds `.is-drawn` on scroll-in) ----------- */
+/* The trend/net lines stroke themselves in, the lead story's signed areas fade
+   up from the axis, and the plate's scatter cloud focuses into place. Gated on
+   `.anim-ok`, so reduced-motion / no-JS get the fully-drawn chart. The live
+   marker / drag handles are separate elements and stay untouched. */
+.ew-cs.anim-ok .ew-lead-svg .netLine,
+.ew-cs.anim-ok .ew-lead-svg .lineAi,
+.ew-cs.anim-ok .ew-lead-svg .lineNon {
+  /* pathLength=1 on the paths normalises the dash to the [0,1] range, so no
+     getTotalLength() measuring is needed */
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.9s var(--ease);
+}
+.ew-cs.anim-ok .ew-lead-svg.is-drawn .netLine,
+.ew-cs.anim-ok .ew-lead-svg.is-drawn .lineAi,
+.ew-cs.anim-ok .ew-lead-svg.is-drawn .lineNon {
+  stroke-dashoffset: 0;
+}
+/* stagger: non-AI first, AI after; the lead story's net line trails its areas */
+.ew-cs.anim-ok .ew-lead-svg.is-drawn .lineAi {
+  transition-delay: 0.25s;
+}
+.ew-cs.anim-ok .ew-lead-svg.is-drawn .netLine {
+  transition-delay: 0.3s;
+}
+
+/* gridlines / zero baseline / break-even mark plot first (quick + quiet), so the
+   frame builds before the signed areas fade and the trend line lands. A CSS
+   transform (not stroke-dashoffset) so the grid's `2 5` + xmark's `3 4` dash
+   patterns survive the draw; transform-box: fill-box scopes the scale to each
+   line's own geometry box. Horizontal rules wipe left→right; the vertical
+   break-even mark grows top→bottom. */
+.ew-cs.anim-ok .ew-lead-svg .grid,
+.ew-cs.anim-ok .ew-lead-svg .zero,
+.ew-cs.anim-ok .ew-lead-svg .xmark {
+  transform-box: fill-box;
+  transition: transform 0.5s var(--ease);
+}
+.ew-cs.anim-ok .ew-lead-svg .grid,
+.ew-cs.anim-ok .ew-lead-svg .zero {
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.ew-cs.anim-ok .ew-lead-svg .xmark {
+  transform: scaleY(0);
+  transform-origin: center top;
+}
+.ew-cs.anim-ok .ew-lead-svg.is-drawn .grid,
+.ew-cs.anim-ok .ew-lead-svg.is-drawn .zero,
+.ew-cs.anim-ok .ew-lead-svg.is-drawn .xmark {
+  transform: none;
+}
+
+/* signed fills (lead story) — fade in as the line starts to draw */
+.ew-cs.anim-ok .ew-lead-svg .areaPos,
+.ew-cs.anim-ok .ew-lead-svg .areaNeg {
+  opacity: 0;
+  transition: opacity 0.6s var(--ease);
+}
+.ew-cs.anim-ok .ew-lead-svg.is-drawn .areaPos,
+.ew-cs.anim-ok .ew-lead-svg.is-drawn .areaNeg {
+  opacity: 1;
+  transition-delay: 0.15s;
+}
+
+/* scatter cloud (plate) — settles from a soft blur once the lines land */
+.ew-cs.anim-ok .ew-plate-cloud {
+  opacity: 0;
+  filter: blur(5px);
+  transition:
+    opacity 0.7s var(--ease),
+    filter 0.7s var(--ease);
+}
+.ew-cs.anim-ok .ew-lead-svg.is-drawn .ew-plate-cloud {
+  opacity: 1;
+  filter: blur(0);
+  transition-delay: 0.35s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ew-cs.anim-ok .ew-lead-svg .netLine,
+  .ew-cs.anim-ok .ew-lead-svg .lineAi,
+  .ew-cs.anim-ok .ew-lead-svg .lineNon {
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+    transition: none;
+  }
+  .ew-cs.anim-ok .ew-lead-svg .grid,
+  .ew-cs.anim-ok .ew-lead-svg .zero,
+  .ew-cs.anim-ok .ew-lead-svg .xmark {
+    transform: none;
+    transition: none;
+  }
+  .ew-cs.anim-ok .ew-lead-svg .areaPos,
+  .ew-cs.anim-ok .ew-lead-svg .areaNeg,
+  .ew-cs.anim-ok .ew-plate-cloud {
+    opacity: 1;
+    filter: none;
+    transition: none;
+  }
+}
+
+/* ---- coefficient bars grow from zero (WageLevers) ------------------------- */
+/* Each `.ew-lever-fill` scales out from the zero line (origin = left for a
+   positive coefficient, right for a negative one) as the section reveals,
+   staggered per row via the inherited `--i`. The interaction term lands last and
+   pulses its violet glow. Reduced-motion → bars at full width. */
+.ew-cs.anim-ok .reveal .ew-lever-fill {
+  transform: translateY(-50%) scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.7s var(--ease);
+}
+.ew-cs.anim-ok .reveal .ew-lever-fill.neg {
+  transform-origin: right center;
+}
+.ew-cs.anim-ok .reveal.in .ew-lever-fill {
+  transform: translateY(-50%) scaleX(1);
+  transition-delay: calc(var(--m-step) * var(--i, 0));
+}
+.ew-cs.anim-ok .reveal.in .ew-lever-fill.interest {
+  transition-delay: calc(var(--m-step) * var(--i, 0) + 0.2s);
+  animation: ewLeverLand 0.9s var(--ease) calc(var(--m-step) * var(--i, 0) + 0.85s) both;
+}
+@keyframes ewLeverLand {
+  0%,
+  100% {
+    box-shadow: 0 0 10px -1px color-mix(in oklab, var(--accent) 65%, transparent);
+  }
+  45% {
+    box-shadow: 0 0 24px 2px color-mix(in oklab, var(--accent) 85%, transparent);
+  }
+}
+
+/* ---- theory ledger rows slide in; the verdict seals ----------------------- */
+.ew-cs.anim-ok .reveal .ew-ledger-row {
+  opacity: 0;
+  transform: translateX(-18px);
+  transition:
+    opacity 0.6s var(--ease),
+    transform 0.6s var(--ease);
+}
+.ew-cs.anim-ok .reveal.in .ew-ledger-row {
+  opacity: 1;
+  transform: none;
+}
+.ew-cs.anim-ok .reveal.in .ew-ledger-row:nth-child(2) {
+  transition-delay: 0.12s;
+}
+.ew-cs.anim-ok .reveal.in .ew-ledger-row:nth-child(3) {
+  transition-delay: 0.24s;
+}
+.ew-cs.anim-ok .reveal.in .ew-ledger-row.is-verdict h4 {
+  animation: ewVerdictSeal 0.85s var(--ease) 0.55s both;
+}
+@keyframes ewVerdictSeal {
+  0%,
+  100% {
+    text-shadow: none;
+  }
+  45% {
+    text-shadow: 0 0 20px color-mix(in oklab, var(--accent) 75%, transparent);
+  }
+}
+
+/* ---- bento tiles rise + scale in (glyph cascade already rides on top) ------ */
+.ew-cs.anim-ok .reveal .ew-bento-cell {
+  opacity: 0;
+  transform: translateY(16px) scale(0.985);
+  transition:
+    opacity 0.55s var(--ease),
+    transform 0.55s var(--ease);
+}
+.ew-cs.anim-ok .reveal.in .ew-bento-cell {
+  opacity: 1;
+  transform: none;
+}
+.ew-cs.anim-ok .reveal.in .ew-bento-cell.accent {
+  transition-delay: 0.1s;
+}
+.ew-cs.anim-ok .reveal.in .ew-bento-sampleband > :nth-child(1) {
+  transition-delay: 0.22s;
+}
+.ew-cs.anim-ok .reveal.in .ew-bento-sampleband > :nth-child(2) {
+  transition-delay: 0.29s;
+}
+.ew-cs.anim-ok .reveal.in .ew-bento-sampleband > :nth-child(3) {
+  transition-delay: 0.36s;
+}
+.ew-cs.anim-ok .reveal.in .ew-bento-sampleband > :nth-child(4) {
+  transition-delay: 0.43s;
+}
+.ew-cs.anim-ok .reveal.in .ew-bento-sampleband > :nth-child(5) {
+  transition-delay: 0.5s;
+}
+
+/* ---- combined table rows cascade; binary share meters fill ---------------- */
+/* Opacity only — `transform` on a `display: table-row` element is unreliable
+   across browsers, so the row fade carries the cascade and the strip meter grows
+   the visible motion. */
+.ew-cs.anim-ok .reveal .ew-combtable tbody tr {
+  opacity: 0;
+  transition: opacity 0.5s var(--ease);
+}
+.ew-cs.anim-ok .reveal.in .ew-combtable tbody tr {
+  opacity: 1;
+  transition-delay: calc(var(--m-step) * var(--i, 0));
+}
+.ew-cs.anim-ok .reveal .ew-combtable .ew-tbl-strip .fill {
+  transform: scaleX(0);
+  transform-box: fill-box;
+  transform-origin: left center;
+  transition: transform 0.7s var(--ease);
+}
+.ew-cs.anim-ok .reveal.in .ew-combtable tbody tr .ew-tbl-strip .fill {
+  transform: scaleX(1);
+  transition-delay: calc(var(--m-step) * var(--i, 0) + 0.12s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ew-cs.anim-ok .reveal .ew-lever-fill {
+    transform: translateY(-50%) scaleX(1);
+    transition: none;
+    animation: none;
+  }
+  .ew-cs.anim-ok .reveal .ew-ledger-row,
+  .ew-cs.anim-ok .reveal .ew-bento-cell,
+  .ew-cs.anim-ok .reveal .ew-combtable tbody tr {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .ew-cs.anim-ok .reveal .ew-ledger-row.is-verdict h4 {
+    animation: none;
+  }
+  .ew-cs.anim-ok .reveal .ew-combtable .ew-tbl-strip .fill {
+    transform: scaleX(1);
     transition: none;
   }
 }
