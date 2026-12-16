@@ -114,26 +114,6 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: 'spring-landscape',
-    title: 'Spring Landscape',
-    tagline:
-      'An animated Java spring scene in progress — bouncing balls, trees, and a drifting motivating quote.',
-    year: 2023,
-    tier: 'supporting',
-    tech: ['Java', 'AWT'],
-    accent: '#2dd4bf',
-    hue: 186,
-    role: 'Graphics · animation',
-    highlights: [
-      'Java AWT render loop',
-      'Bouncing-ball motion',
-      'Drifting quote overlay',
-    ],
-    links: {
-      repo: 'https://github.com/EduardoRebollar/Spring-Landscape',
-    },
-  },
-  {
     slug: 'pac-mania',
     title: 'Pac-Mania',
     tagline:
