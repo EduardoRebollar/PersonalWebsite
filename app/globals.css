@@ -2485,6 +2485,31 @@
   margin: 0 1px;
 }
 
+/* send failed — inline fallback under the submit row (mailto draft + address) */
+.contact-console .cc8-error {
+  margin: 14px 0 0;
+  max-width: 46ch;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 12px;
+  line-height: 1.55;
+  color: color-mix(in oklab, var(--destructive) 85%, var(--fg));
+  text-wrap: pretty;
+}
+.contact-console .cc8-error a {
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in oklab, var(--accent) 70%, transparent);
+}
+.contact-console .cc8-error a:hover {
+  color: var(--accent);
+}
+.contact-console .cc8-error b {
+  font-weight: 500;
+  color: var(--fg);
+}
+
 /* ---- success state ---- */
 .contact-console .cc8-success {
   flex: 1;

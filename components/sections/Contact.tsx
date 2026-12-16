@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useInView } from 'motion/react';
 import {
   ArrowRight,
@@ -39,6 +39,7 @@ import { Container } from '@/components/ui/primitives/Container';
 import { WaveText } from '@/components/ui/wave-text';
 import { site } from '@/content/data/site';
 import { cn } from '@/lib/cn';
+import { CONTACT_ENDPOINT, CONTACT_HONEYPOT, CONTACT_LIMITS } from '@/lib/contact';
 
 const TZ = 'America/Los_Angeles';
 const RESPONSE = '48 hrs';
@@ -141,6 +142,19 @@ function useClock() {
   }
 }
 
+/** True on Apple platforms, where the submit shortcut is ⌘↵ rather than Ctrl↵.
+ *  `useSyncExternalStore` renders the server snapshot (false → "Ctrl") during
+ *  hydration, then re-renders with the real value — no hydration mismatch and
+ *  no setState-in-effect. The platform never changes, so subscribe is a no-op. */
+const subscribeNoop = () => () => {};
+function useIsApple() {
+  return useSyncExternalStore(
+    subscribeNoop,
+    () => /Mac|iPhone|iPad|iPod/.test(navigator.userAgent),
+    () => false,
+  );
+}
+
 /** Splits text into word spans (each fades in separately during the boot
  *  sequence). A trailing non-breaking space keeps natural word spacing while the
  *  spans stay inline. */
@@ -161,11 +175,13 @@ function Words({ text }: { text: string | undefined }) {
 
 export function Contact() {
   const [form, setForm] = useState({ name: '', email: '', subject: '', msg: '' });
-  const [sent, setSent] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [copied, setCopied] = useState<string | null>(null);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const formRef = useRef<HTMLFormElement>(null);
+  const trapRef = useRef<HTMLInputElement>(null);
   const clock = useClock();
+  const isApple = useIsApple();
 
   // In-view toggle drives the CSS "boot sequence" entrance (same plain
   // IntersectionObserver pattern as About; the motion itself lives in globals.css,
@@ -179,43 +195,56 @@ export function Contact() {
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((s) => ({ ...s, [key]: e.target.value }));
 
-  const send = (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
+  // Pre-filled draft for the error fallback: if the send fails, the visitor can
+  // still open the same message in their own email app.
+  const mailtoDraft = `mailto:${site.email.primary}?subject=${encodeURIComponent(
+    form.subject.trim() || `Hello from ${form.name || 'your site'}`,
+  )}&body=${encodeURIComponent(form.msg + (form.email ? `\n\n— ${form.name} (${form.email})` : ''))}`;
+
+  const send = async () => {
+    if (status === 'sending') return;
     // The submit is driven via onClick/⌘↵ (not a native form submit), so trigger
-    // the browser's built-in required/email validation ourselves before drafting.
+    // the browser's built-in required/email validation ourselves before sending.
     if (formRef.current && !formRef.current.reportValidity()) return;
-    const subject = form.subject.trim() || `Hello from ${form.name || 'your site'}`;
-    const body = form.msg + (form.email ? `\n\n— ${form.name} (${form.email})` : '');
-    const url = `mailto:${site.email.primary}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    setStatus('sending');
     try {
-      window.open(url, '_blank');
+      const res = await fetch(CONTACT_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...form, [CONTACT_HONEYPOT]: trapRef.current?.value ?? '' }),
+      });
+      setStatus(res.ok ? 'sent' : 'error');
     } catch {
-      /* popup blocked — success state still confirms the draft is ready */
+      setStatus('error');
     }
-    setSent(true);
   };
 
   const reset = () => {
-    setSent(false);
+    setStatus('idle');
     setForm({ name: '', email: '', subject: '', msg: '' });
   };
 
   const onKey = (e: React.KeyboardEvent) => {
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
       e.preventDefault();
-      send();
+      void send();
     }
   };
 
-  const copy = (id: string, text: string) => {
-    try {
-      navigator.clipboard?.writeText(text);
-    } catch {
-      /* clipboard unavailable — silently ignore */
-    }
-    setCopied(id);
-    clearTimeout(copyTimer.current);
-    copyTimer.current = setTimeout(() => setCopied(null), 1500);
+  // Copy an email address. Only confirms "Copied" once the clipboard write
+  // actually succeeds; if it's refused, fall back to what the row's mailto link
+  // would have done natively (open the email app).
+  const copy = (id: string, text: string, href: string) => {
+    navigator.clipboard.writeText(text).then(
+      () => {
+        setCopied(id);
+        clearTimeout(copyTimer.current);
+        copyTimer.current = setTimeout(() => setCopied(null), 1500);
+      },
+      () => {
+        window.location.href = href;
+      },
+    );
   };
 
   return (
@@ -270,26 +299,34 @@ export function Contact() {
           <div className="cc8-body">
             {/* left — form / success */}
             <div className="cc8-left">
-              {sent ? (
-                <div className="cc8-success">
+              {status === 'sent' ? (
+                <div className="cc8-success" role="status">
                   <span className="ring" aria-hidden="true">
                     <Check strokeWidth={2} />
                   </span>
                   <p className="t">
                     Your message
                     <br />
-                    is ready.
+                    is on its way.
                   </p>
                   <p className="s">
-                    I&apos;ve opened your mail client with everything filled in — just hit send. I&apos;ll
-                    get back to you within {RESPONSE}.
+                    Thanks for reaching out — it&apos;s landed in my inbox. I&apos;ll get back to you
+                    within {RESPONSE}.
                   </p>
                   <button type="button" className="cc8-again" onClick={reset}>
                     <ArrowRight strokeWidth={2} aria-hidden="true" /> Write another
                   </button>
                 </div>
               ) : (
-                <form ref={formRef} onSubmit={send} className="cc8-form">
+                <form
+                  ref={formRef}
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void send();
+                  }}
+                  aria-busy={status === 'sending'}
+                  className="cc8-form"
+                >
                   <div className="cc8-fhead">
                     <p className="t">Send a message</p>
                   </div>
@@ -303,6 +340,7 @@ export function Contact() {
                         placeholder="John Doe"
                         autoComplete="name"
                         required
+                        maxLength={CONTACT_LIMITS.name}
                         value={form.name}
                         onChange={set('name')}
                         onKeyDown={onKey}
@@ -317,6 +355,7 @@ export function Contact() {
                         placeholder="john@company.com"
                         autoComplete="email"
                         required
+                        maxLength={CONTACT_LIMITS.email}
                         value={form.email}
                         onChange={set('email')}
                         onKeyDown={onKey}
@@ -328,6 +367,7 @@ export function Contact() {
                         id="cc-subject"
                         className="cc8-input"
                         placeholder="Work Opportunity, Collaboration"
+                        maxLength={CONTACT_LIMITS.subject}
                         value={form.subject}
                         onChange={set('subject')}
                         onKeyDown={onKey}
@@ -340,6 +380,7 @@ export function Contact() {
                         className="cc8-input"
                         placeholder="Tell me about the role, project, or idea…"
                         required
+                        maxLength={CONTACT_LIMITS.msg}
                         value={form.msg}
                         onChange={set('msg')}
                         onKeyDown={onKey}
@@ -347,17 +388,35 @@ export function Contact() {
                     </div>
                   </div>
 
+                  {/* Honeypot: off-screen, aria-hidden and untabbable, so people
+                      never fill it; bots that fill every field get a silent
+                      fake-success from the route. Absolutely positioned, so it
+                      takes no part in the form's flex layout. */}
+                  <div aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">
+                    <label htmlFor="cc-website">Website</label>
+                    <input
+                      ref={trapRef}
+                      id="cc-website"
+                      name={CONTACT_HONEYPOT}
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      defaultValue=""
+                    />
+                  </div>
+
                   <div className="cc8-submit">
                     <ShinyButton
                       href="#contact"
                       aria-keyshortcuts="Meta+Enter Control+Enter"
+                      aria-disabled={status === 'sending'}
                       onClick={(e) => {
                         e.preventDefault();
-                        send();
+                        void send();
                       }}
-                      className="group inline-flex items-center gap-1.5 rounded-full border border-hairline bg-surface/50 px-3.5 py-2 font-mono text-[9.5px] tracking-[0.18em] text-fg uppercase backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-accent/60 hover:bg-surface hover:text-accent focus-visible:border-accent focus-visible:text-accent"
+                      className="group inline-flex items-center gap-1.5 rounded-full border border-hairline bg-surface/50 px-3.5 py-2 font-mono text-[9.5px] tracking-[0.18em] text-fg uppercase backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-accent/60 hover:bg-surface hover:text-accent focus-visible:border-accent focus-visible:text-accent aria-disabled:cursor-wait aria-disabled:opacity-70"
                     >
-                      Send message
+                      {status === 'sending' ? 'Sending…' : 'Send message'}
                       <span
                         aria-hidden="true"
                         className="inline-block transition-transform duration-300 group-hover:translate-x-1"
@@ -366,10 +425,18 @@ export function Contact() {
                       </span>
                     </ShinyButton>
                     <span className="cc8-hint" aria-hidden="true">
-                      or press <kbd>⌘</kbd>
+                      or press <kbd>{isApple ? '⌘' : 'Ctrl'}</kbd>
                       <kbd>↵</kbd>
                     </span>
                   </div>
+
+                  {status === 'error' && (
+                    <p className="cc8-error" role="alert">
+                      Couldn&apos;t send that just now.{' '}
+                      <a href={mailtoDraft}>Open it in your email app</a> instead, or write to{' '}
+                      <b>{site.email.primary}</b>.
+                    </p>
+                  )}
                 </form>
               )}
             </div>
@@ -378,9 +445,15 @@ export function Contact() {
 
             {/* right — status + channels */}
             <div className="cc8-right">
-              <p className="cc8-rlabel">Reach me directly</p>
+              <p className="cc8-rlabel" id="cc-channels-label">
+                Reach me directly
+              </p>
 
-              <div className="cc8-list" role="list" aria-label="Contact channels">
+              {/* A labelled group of plain links, not a list: the rows' stagger
+                  CSS keys off `.cc8-row:nth-child`, which wrapping each link in
+                  an <li> would break. role="listitem" on the <a> (the old
+                  markup) hid the link role from screen readers. */}
+              <div className="cc8-list" role="group" aria-labelledby="cc-channels-label">
                 {CHANNELS.map((c) => {
                   const done = copied === c.id;
                   const ActionIcon = c.kind === 'copy' ? Copy : c.kind === 'download' ? Download : ArrowUpRight;
@@ -393,7 +466,6 @@ export function Contact() {
                   return (
                     <a
                       key={c.id}
-                      role="listitem"
                       aria-label={rowLabel}
                       className="cc8-row"
                       data-kind={c.kind}
@@ -403,8 +475,11 @@ export function Contact() {
                       onClick={
                         c.kind === 'copy'
                           ? (e) => {
+                              // No clipboard API (insecure context / old
+                              // browser): let the mailto link work natively.
+                              if (!navigator.clipboard) return;
                               e.preventDefault();
-                              copy(c.id, c.value);
+                              copy(c.id, c.value, c.href);
                             }
                           : undefined
                       }
