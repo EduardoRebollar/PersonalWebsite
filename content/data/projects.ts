@@ -136,7 +136,8 @@ export const projects: Project[] = [
   {
     slug: 'pac-mania',
     title: 'Pac-Mania',
-    tagline: 'A Java Pac-Man clone with maze rendering, ghost AI, and full game-state screens.',
+    tagline:
+      'A Space Invaders–style Java arcade game: feed oranges to a descending ghost fleet, dodge the strawberries they drop.',
     year: 2023,
     tier: 'supporting',
     tech: ['Java', 'Swing/AWT'],
@@ -144,10 +145,12 @@ export const projects: Project[] = [
     hue: 47,
     role: 'Game dev',
     highlights: [
-      'Maze rendering engine',
-      'Ghost chase AI',
-      'Full game-state screens',
+      'Hand-coded pixel-art sprites',
+      'Three escalating levels',
+      'Projectile + hitbox collision system',
+      'Ported to TypeScript, playable in-browser',
     ],
+    game: 'pac-mania',
     links: {
       repo: 'https://github.com/EduardoRebollar/Pac-Mania',
     },

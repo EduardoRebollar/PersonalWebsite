@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, type ComponentType, type CSSProperties, type KeyboardEvent } from 'react';
+import { useCallback, useRef, useState, type ComponentType, type CSSProperties, type KeyboardEvent } from 'react';
 import { useInView } from 'motion/react';
 import Link from 'next/link';
 import {
@@ -10,11 +10,14 @@ import {
   ChevronRight,
   ExternalLink,
   FileText,
+  Gamepad2,
 } from 'lucide-react';
 import { Container } from '@/components/ui/primitives/Container';
 import { Heading } from '@/components/ui/primitives/Heading';
 import { WaveText } from '@/components/ui/wave-text';
 import { RippleLink } from '@/components/ui/cta/RippleLink';
+import { RippleButton } from '@/components/ui/cta/RippleButton';
+import { GameModal } from '@/components/games/GameModal';
 import { projects } from '@/content/data/projects';
 import { hasMDX } from '@/lib/mdx';
 import { cn } from '@/lib/cn';
@@ -93,12 +96,15 @@ type IconLink = {
 // Primary CTA destination + the secondary repo/live/paper icon links, derived
 // from the project's links + MDX presence. The repo icon is skipped when the
 // repo *is* the primary destination (supporting builds with no case study), so
-// it isn't duplicated.
+// it isn't duplicated. Playable builds (`p.game`) have no primary href — their
+// CTA opens the GameModal instead — so their repo stays as an icon.
 function deriveLinks(p: Project) {
   const isCase = hasMDX(p.slug);
   const primaryHref = isCase
     ? `/work/${p.slug}`
-    : (p.links?.repo ?? p.links?.demo ?? '#');
+    : p.game
+      ? ''
+      : (p.links?.repo ?? p.links?.demo ?? '#');
   const primaryLabel = p.tier === 'hero' ? 'Read case study' : 'View project';
   const primaryInternal = primaryHref.startsWith('/');
 
@@ -163,6 +169,8 @@ function useFeatured() {
 
 export function Projects() {
   const { filter, pick, selSlug, setSelSlug, sel, list, step, onKeyDown } = useFeatured();
+  const [gameOpen, setGameOpen] = useState(false);
+  const closeGame = useCallback(() => setGameOpen(false), []);
   // In-view toggle drives the "archive indexing" entrance — same scaffold as
   // Skills/Contact: `useInView` is a plain IntersectionObserver wrapper; the
   // motion itself lives in globals.css under `.work-reveal.is-on`, gated on
@@ -250,16 +258,28 @@ export function Projects() {
                   ))}
                 </div>
                 <div className="bf-ctas">
-                  <RippleLink
-                    href={primaryHref}
-                    internal={primaryInternal}
-                    className="bf-cta-primary"
-                    style={{ '--c-accent': sel.accent } as CSSProperties}
-                    {...(primaryInternal ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
-                  >
-                    {primaryLabel}
-                    <ArrowUpRight className="h-[15px] w-[15px]" strokeWidth={1.7} />
-                  </RippleLink>
+                  {sel.game ? (
+                    <RippleButton
+                      className="bf-cta-primary"
+                      style={{ '--c-accent': sel.accent } as CSSProperties}
+                      aria-haspopup="dialog"
+                      onClick={() => setGameOpen(true)}
+                    >
+                      Play game
+                      <Gamepad2 className="h-[15px] w-[15px]" strokeWidth={1.7} />
+                    </RippleButton>
+                  ) : (
+                    <RippleLink
+                      href={primaryHref}
+                      internal={primaryInternal}
+                      className="bf-cta-primary"
+                      style={{ '--c-accent': sel.accent } as CSSProperties}
+                      {...(primaryInternal ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+                    >
+                      {primaryLabel}
+                      <ArrowUpRight className="h-[15px] w-[15px]" strokeWidth={1.7} />
+                    </RippleLink>
+                  )}
                   {icons.length > 0 && (
                     <div className="bf-cta-links">
                       {icons.map(({ key, href, label, Icon, internal }) =>
@@ -378,6 +398,8 @@ export function Projects() {
           </div>
         </div>
       </Container>
+
+      <GameModal open={gameOpen} onClose={closeGame} />
     </section>
   );
 }

@@ -83,6 +83,11 @@ export type Project = {
   };
   challenges?: string[];
   featured?: boolean;
+  /**
+   * In-browser playable port. When set, the Work panel's primary CTA becomes
+   * "Play game" and opens it in a modal (components/games/GameModal.tsx).
+   */
+  game?: 'pac-mania';
 };
 
 export type ExperienceItem = {
