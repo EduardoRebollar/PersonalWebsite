@@ -301,14 +301,12 @@ export function Contact() {
             <div className="cc8-left">
               {status === 'sent' ? (
                 <div className="cc8-success" role="status">
-                  <span className="ring" aria-hidden="true">
-                    <Check strokeWidth={2} />
-                  </span>
-                  <p className="t">
-                    Your message
-                    <br />
-                    is on its way.
-                  </p>
+                  <div className="head">
+                    <span className="ring" aria-hidden="true">
+                      <Check strokeWidth={2} />
+                    </span>
+                    <p className="t">Your message is on its way!</p>
+                  </div>
                   <p className="s">
                     Thanks for reaching out — it&apos;s landed in my inbox. I&apos;ll get back to you
                     within {RESPONSE}.

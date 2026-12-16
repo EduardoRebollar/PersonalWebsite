@@ -287,6 +287,9 @@
 }
 
 .lah-root .badge-empty {
+  /* Span the whole 4-col .badge-grid; in one 1fr column the message wrapped
+     one word per line. */
+  grid-column: 1 / -1;
   font-size: 0.78rem;
   color: var(--text-muted);
   font-style: italic;

@@ -36,7 +36,7 @@ type SettingsStore = LaSettings & {
 
 const INITIAL: LaSettings = {
   theme: 'light',
-  mapTile: 'voyager',
+  mapTile: 'dark_matter',
   animations: 'normal',
   fontSize: 15,
   markerSize: 32,
@@ -62,7 +62,17 @@ export const useLaHistorySettings = create<SettingsStore>()(
     }),
     {
       name: 'la-history:settings',
-      version: 1,
+      // v2: the default map became Dark Gray when the tiles moved off CARTO
+      // (whose keyless basemaps broke). Saved 'voyager' values were the old
+      // default, not a deliberate pick, so move them to the new default.
+      version: 2,
+      migrate: (persisted, version) => {
+        const s = persisted as Partial<LaSettings>;
+        if (version < 2 && s.mapTile === 'voyager') {
+          return { ...s, mapTile: 'dark_matter' };
+        }
+        return s;
+      },
       storage: createJSONStorage(() => localStorage),
       partialize: (s): LaSettings => ({
         theme: s.theme,

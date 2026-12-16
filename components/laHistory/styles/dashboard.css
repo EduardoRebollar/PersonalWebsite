@@ -291,14 +291,18 @@
 }
 
 /* ---- Badge showcase ---- */
+/* Cards show icon + name (+ earned date); the description is a tooltip
+   revealed on hover / keyboard focus, or pinned by a tap (.is-open) on touch.
+   Uniform grid now that the variable-length descriptions are out of flow. */
 .lah-root .badge-showcase {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 16px;
   margin-bottom: 40px;
 }
 
 .lah-root .badge-card {
+  position: relative;
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -307,13 +311,24 @@
   align-items: center;
   gap: 15px;
   box-shadow: var(--shadow);
-  min-width: 200px;
-  transition: transform 0.2s, box-shadow 0.2s;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
 }
-.lah-root .badge-card:hover {
+.lah-root .badge-card:hover,
+.lah-root .badge-card.is-open {
   transform: translateY(-2px);
   box-shadow: var(--shadow-lg);
+  z-index: 5;
 }
+.lah-root .badge-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  z-index: 5;
+}
+.lah-root .badge-card.is-open { border-color: var(--accent); }
 
 .lah-root .badge-card-icon {
   font-size: 1.9rem;
@@ -329,26 +344,75 @@
   box-shadow: 0 2px 8px rgba(184,115,26,0.18);
 }
 
-.lah-root .badge-card-info h4 {
+.lah-root .badge-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.lah-root .badge-card-name {
   font-size: 0.88rem;
-  margin-bottom: 3px;
   font-weight: 600;
   color: var(--text);
-}
-.lah-root .badge-card-info p {
-  font-size: 0.76rem;
-  color: var(--text-muted);
-  margin-bottom: 5px;
-  line-height: 1.45;
 }
 .lah-root .badge-card-date {
   font-size: 0.68rem;
   color: #bdb0a0;
   letter-spacing: 0.03em;
 }
-.lah-root .badge-card-locked {
+
+/* Dim the contents, not the card, so the tooltip stays fully legible. */
+.lah-root .badge-card-locked > .badge-card-icon,
+.lah-root .badge-card-locked > .badge-card-info {
   opacity: 0.45;
   filter: grayscale(60%);
+}
+
+.lah-root .badge-card-tip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  width: max-content;
+  max-width: min(260px, 80vw);
+  padding: 9px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  box-shadow: var(--shadow-lg);
+  color: var(--text);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 4px);
+  transition: opacity 0.15s, transform 0.15s, visibility 0.15s;
+}
+.lah-root .badge-card-tip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  background: var(--bg-card);
+  border-right: 1px solid var(--accent);
+  border-bottom: 1px solid var(--accent);
+  transform: translate(-50%, -4px) rotate(45deg);
+}
+@media (hover: hover) {
+  .lah-root .badge-card:hover > .badge-card-tip {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+  }
+}
+.lah-root .badge-card:focus-visible > .badge-card-tip,
+.lah-root .badge-card.is-open > .badge-card-tip {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
 }
 
 .lah-root .no-badges {

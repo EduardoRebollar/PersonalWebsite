@@ -2518,29 +2518,39 @@
   align-items: flex-start;
   justify-content: center;
   gap: 0;
+  /* lets the subline size itself to the column (see @container below) */
+  container-type: inline-size;
+  width: 100%;
+}
+/* checkmark + title side by side */
+.contact-console .cc8-success .head {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-bottom: 20px;
 }
 .contact-console .cc8-success .ring {
-  width: 60px;
-  height: 60px;
+  flex: none;
+  width: 84px;
+  height: 84px;
   border-radius: 999px;
   display: grid;
   place-items: center;
   color: var(--secondary);
   border: 1px solid color-mix(in oklab, var(--secondary) 55%, transparent);
   background: color-mix(in oklab, var(--secondary) 12%, transparent);
-  box-shadow: 0 0 30px -6px var(--secondary);
-  margin-bottom: 22px;
+  box-shadow: 0 0 38px -6px var(--secondary);
 }
 .contact-console .cc8-success .ring svg {
-  width: 28px;
-  height: 28px;
+  width: 40px;
+  height: 40px;
 }
 .contact-console .cc8-success .t {
   font-family: var(--font-display);
-  font-size: 23px;
+  font-size: 32px;
   line-height: 1.05;
   color: var(--fg);
-  margin: 0 0 10px;
+  margin: 0;
 }
 .contact-console .cc8-success .s {
   font-family: var(--font-sans);
@@ -2548,9 +2558,36 @@
   font-size: 12px;
   color: var(--fg-mute);
   margin: 0 0 24px;
-  max-width: 38ch;
   line-height: 1.55;
   text-wrap: pretty;
+}
+/* One line whenever the column is wide enough (the desktop two-column layout);
+   on narrow/stacked layouts it wraps normally instead of overflowing. */
+@container (min-width: 540px) {
+  .contact-console .cc8-success .s {
+    white-space: nowrap;
+    font-size: min(13px, 2.3cqi);
+  }
+  /* Title on one line beside the ring: as big as the row allows, capped at
+     40px. The row spends 106px on the ring + gap, and the 27-character title
+     runs about 12× its font size wide in Instrument Serif (13 leaves slack). */
+  .contact-console .cc8-success .t {
+    white-space: nowrap;
+    font-size: clamp(26px, calc((100cqi - 106px) / 13), 40px);
+  }
+}
+@media (max-width: 30rem) {
+  .contact-console .cc8-success .ring {
+    width: 64px;
+    height: 64px;
+  }
+  .contact-console .cc8-success .ring svg {
+    width: 30px;
+    height: 30px;
+  }
+  .contact-console .cc8-success .t {
+    font-size: 26px;
+  }
 }
 .contact-console .cc8-again {
   display: inline-flex;

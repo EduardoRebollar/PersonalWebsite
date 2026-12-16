@@ -2,7 +2,7 @@
 
 // Leaflet integration for the 1:1 replica. Loaded lazily by MapView via a
 // useEffect import (see CLAUDE.md: never next/dynamic({ ssr: false }) under
-// Next 16). Restyled to the original parchment map: Carto Voyager tiles,
+// Next 16). Restyled to the original parchment map: Esri basemap tiles,
 // teardrop `.map-marker` icons with fog-of-war states, rich thumbnail
 // tooltips, an era-filter pill bar, and a location search box.
 
@@ -29,14 +29,31 @@ import {
   locationsInEra,
 } from '@/lib/laHistory/gamification';
 import { useLaHistoryStore } from '@/stores/useLaHistoryStore';
-import { useLaHistorySettings } from '@/stores/useLaHistorySettings';
+import {
+  useLaHistorySettings,
+  type MapTile,
+} from '@/stores/useLaHistorySettings';
 import { ERA_KEYS, type EraKey, type Location } from '@/types/laHistory';
 
-const TILE_URLS = {
-  voyager: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-  positron: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-  dark_matter: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-} as const;
+// CARTO's basemaps started requiring an API key (tiles render an "API KEY
+// REQUIRED" watermark), so the three styles map onto keyless Esri ArcGIS
+// equivalents. The setting keys stay the CARTO names because they're persisted
+// in visitors' localStorage. The gray canvases ship unlabeled, so they pair
+// with Esri's matching label overlay.
+const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services';
+const TILE_LAYERS: Record<MapTile, { base: string; labels?: string }> = {
+  voyager: { base: `${ESRI}/World_Street_Map/MapServer/tile/{z}/{y}/{x}` },
+  positron: {
+    base: `${ESRI}/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}`,
+    labels: `${ESRI}/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}`,
+  },
+  dark_matter: {
+    base: `${ESRI}/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}`,
+    labels: `${ESRI}/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}`,
+  },
+};
+const TILE_ATTRIBUTION =
+  'Tiles &copy; <a href="https://www.esri.com/">Esri</a> &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors, and the GIS user community';
 
 const LA_CENTER: [number, number] = [34.05, -118.25];
 const LA_ZOOM = 11;
@@ -185,11 +202,17 @@ export function MapInner({ selectedLocationId, onSelect }: Props) {
       >
         <TileLayer
           key={mapTile}
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-          url={TILE_URLS[mapTile]}
-          subdomains="abcd"
+          attribution={TILE_ATTRIBUTION}
+          url={TILE_LAYERS[mapTile].base}
           maxZoom={19}
         />
+        {TILE_LAYERS[mapTile].labels && (
+          <TileLayer
+            key={`${mapTile}-labels`}
+            url={TILE_LAYERS[mapTile].labels}
+            maxZoom={19}
+          />
+        )}
         <ResizeInvalidator />
         <ZoomSound />
         <FlyToSelected selectedId={selectedLocationId} />

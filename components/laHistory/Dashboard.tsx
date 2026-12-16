@@ -1,7 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { cn } from '@/lib/cn';
+import { useOutsideClick } from '@/lib/useOutsideClick';
 import { eras } from '@/content/data/laHistory/eras';
 import { locations } from '@/content/data/laHistory/locations';
 import {
@@ -53,6 +54,13 @@ export function Dashboard({ onOpenConceptMap, onGoToMap, onOpenLocation }: Props
   const isDark = useLaHistorySettings((st) => st.theme) !== 'light';
 
   const [badgeSort, setBadgeSort] = useState<BadgeSort>('default');
+  // Badge descriptions are tooltips: hover/focus reveals them via CSS; a tap
+  // (touch has no hover) pins one open here until tapped again, another card
+  // is tapped, Escape, or a tap outside the showcase.
+  const [openBadge, setOpenBadge] = useState<string | null>(null);
+  const showcaseRef = useRef<HTMLDivElement>(null);
+  const closeBadge = useCallback(() => setOpenBadge(null), []);
+  useOutsideClick(showcaseRef, closeBadge);
   const [locSort, setLocSort] = useState<LocSort>('era');
   const [preview, setPreview] = useState<
     { src: string; name: string; x: number; y: number } | null
@@ -321,24 +329,48 @@ export function Dashboard({ onOpenConceptMap, onGoToMap, onOpenLocation }: Props
           <option value="date-old">Date (Oldest)</option>
         </select>
       </div>
-      <div className="badge-showcase">
-        {badgeCards.map((b) => (
-          <div
-            key={b.id}
-            className={cn('badge-card', !b.earned && 'badge-card-locked')}
-          >
-            <div className="badge-card-icon">{badgeIcon(b.id)}</div>
-            <div className="badge-card-info">
-              <h4>{b.earned ? b.name : `🔒 ${b.name}`}</h4>
-              <p>{b.description}</p>
-              {b.earned && b.earnedAt ? (
-                <span className="badge-card-date">
-                  {new Date(b.earnedAt).toISOString().slice(0, 10)}
+      <div
+        ref={showcaseRef}
+        className="badge-showcase"
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') closeBadge();
+        }}
+      >
+        {badgeCards.map((b) => {
+          const open = openBadge === b.id;
+          const tipId = `badge-tip-${b.id}`;
+          return (
+            <button
+              key={b.id}
+              type="button"
+              className={cn(
+                'badge-card',
+                !b.earned && 'badge-card-locked',
+                open && 'is-open',
+              )}
+              aria-expanded={open}
+              aria-describedby={tipId}
+              onClick={() => setOpenBadge(open ? null : b.id)}
+            >
+              <span className="badge-card-icon" aria-hidden="true">
+                {badgeIcon(b.id)}
+              </span>
+              <span className="badge-card-info">
+                <span className="badge-card-name">
+                  {b.earned ? b.name : `🔒 ${b.name}`}
                 </span>
-              ) : null}
-            </div>
-          </div>
-        ))}
+                {b.earned && b.earnedAt ? (
+                  <span className="badge-card-date">
+                    {new Date(b.earnedAt).toISOString().slice(0, 10)}
+                  </span>
+                ) : null}
+              </span>
+              <span id={tipId} role="tooltip" className="badge-card-tip">
+                {b.description}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Location breakdown */}

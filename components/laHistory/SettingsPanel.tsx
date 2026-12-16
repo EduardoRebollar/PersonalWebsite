@@ -131,9 +131,9 @@ export function SettingsPanel({ onClose, onReplayTutorial }: Props) {
                 value={s.mapTile}
                 onChange={(e) => update({ mapTile: e.target.value as typeof s.mapTile })}
               >
-                <option value="voyager">Voyager (default)</option>
-                <option value="positron">Light (Positron)</option>
-                <option value="dark_matter">Dark Matter</option>
+                <option value="voyager">Streets</option>
+                <option value="positron">Light Gray</option>
+                <option value="dark_matter">Dark Gray (default)</option>
               </select>
             </div>
             <div className="settings-row">
