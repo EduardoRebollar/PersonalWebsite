@@ -1,69 +1,104 @@
 'use client';
 
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { netEffect, result } from '@/content/data/econWages/caseStudy';
+import { returnLines, netEffect, result } from '@/content/data/econWages/caseStudy';
 import { useDrawOnView } from './useDrawOnView';
 
 /* =============================================================================
-   Fig. 1 · "Wages & the Machine" — interactive lead story.
-   A drag-to-set-experience widget: the slider on the left sets years of
-   professional experience; the headline and the chart's marker update live to
-   the total AI wage effect at that tenure, net(x) = β₁ + β₃·Exp = -0.148 +
-   0.013·Exp (zero at 11.38 yrs). Exact port of the design artifact of the same
-   name. Client component (the only interactive island in the broadsheet).
+   Lead Story · "Two Returns to Experience" — the case study's single interactive
+   figure. Drag across the chart (or use the slider / presets) to set years of
+   professional experience; both trend lines are read off live — AI users
+   (−0.148 + 0.033·Exp) and non-AI (0.020·Exp) — along with the gap between
+   them, which IS the total AI effect, netEffect(x) = β₁ + β₃·Exp, zero at the
+   11.38-yr break-even. The gap is shaded by sign (red penalty wedge before the
+   crossing, violet premium wedge after). The scatter cloud is illustrative
+   (seeded noise).
+
+   Consolidates the former "Lead Story" net-effect chart and the "Fig. 2"
+   two-line plate, which showed the same relation twice.
    ========================================================================== */
 
-const EXP_MIN = 1;
+const EXP_MIN = 0;
 const EXP_MAX = 40;
 const BE = result.breakeven; // 11.38
-
 /** Break-even as a fraction of the slider track (for the red→violet split). */
 const BE_FRAC = ((BE - EXP_MIN) / (EXP_MAX - EXP_MIN)) * 100;
 
 /* ---- chart geometry (viewBox units) ---- */
-const W = 560;
-const H = 300;
-const PL = 54;
-const PR = 20;
-const PT = 24;
+const W = 640;
+const H = 320;
+const PL = 58;
+const PR = 96;
+const PT = 26;
 const PB = 44;
 const XMAX = 40;
-const YMIN = -0.18;
-const YMAX = 0.4;
+const YMIN = -0.25;
+const YMAX = 1.25;
 
 const sx = (x: number) => PL + (x / XMAX) * (W - PL - PR);
 const sy = (y: number) => PT + (1 - (y - YMIN) / (YMAX - YMIN)) * (H - PT - PB);
 
-/** Years readout: whole years bare, the fractional break-even to two places. */
-const fmtYr = (x: number) => (Number.isInteger(x) ? String(x) : x.toFixed(2));
+const aiAt = (x: number) => -0.148 + 0.033 * x;
+const nonAt = (x: number) => 0.02 * x;
 
-const Y_TICKS = [-0.1, 0, 0.1, 0.2, 0.3];
+const fmtYr = (x: number) => (Number.isInteger(x) ? String(x) : x.toFixed(2));
+const pct = (v: number) => (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(1) + '%';
+
+const Y_TICKS = [0, 0.25, 0.5, 0.75, 1.0];
 const X_TICKS = [0, 10, 20, 30, 40];
 
-/** Quick-jump presets below the slider (Break-even lands on the exact crossing). */
+/* Illustrative regression cloud — ~90 points of seeded noise (deterministic LCG,
+   seed 7) around each group's line, in data space; computed once at module load. */
+const CLOUD: { ai: boolean; cx: number; cy: number }[] = (() => {
+  let seed = 7;
+  const rnd = () => {
+    seed = (seed * 9301 + 49297) % 233280;
+    return seed / 233280;
+  };
+  const out: { ai: boolean; cx: number; cy: number }[] = [];
+  for (let i = 0; i < 90; i++) {
+    const ai = rnd() > 0.3;
+    const x = rnd() * 40;
+    const y = (ai ? aiAt(x) : nonAt(x)) + (rnd() - 0.5) * 0.34;
+    out.push({ ai, cx: sx(x), cy: sy(Math.max(YMIN + 0.02, Math.min(YMAX - 0.02, y))) });
+  }
+  return out;
+})();
+
+/* Static geometry — the relations are linear, so everything below is fixed. */
+const LINES = returnLines(XMAX);
+const linePath = (arr: { x: number; y: number }[]) =>
+  arr.map((p, i) => `${i ? 'L' : 'M'}${sx(p.x).toFixed(1)} ${sy(p.y).toFixed(1)}`).join(' ');
+const PATH_AI = linePath(LINES.ai);
+const PATH_NON = linePath(LINES.nonAi);
+const yBE = nonAt(BE);
+/** Signed gap between the lines: penalty wedge (x ≤ BE) and premium wedge (x ≥ BE). */
+const AREA_NEG = `M${sx(0)} ${sy(aiAt(0)).toFixed(1)} L${sx(BE).toFixed(1)} ${sy(yBE).toFixed(1)} L${sx(0)} ${sy(nonAt(0)).toFixed(1)} Z`;
+const AREA_POS = `M${sx(BE).toFixed(1)} ${sy(yBE).toFixed(1)} L${sx(XMAX)} ${sy(aiAt(XMAX)).toFixed(1)} L${sx(XMAX)} ${sy(nonAt(XMAX)).toFixed(1)} Z`;
+
 type Preset = { label: string; yr: number; hideYr?: boolean };
 const PRESETS: Preset[] = [
-  { label: 'Junior', yr: 1 },
-  { label: 'Early', yr: 3 },
+  { label: 'Junior', yr: 2 },
+  { label: 'Early', yr: 6 },
   { label: 'Break-even', yr: BE, hideYr: true },
   { label: 'Senior', yr: 20 },
   { label: 'Staff', yr: 35 },
 ];
 
 export function LeadStory() {
-  const [exp, setExp] = useState(13);
+  const [exp, setExp] = useState(20);
   const [dragging, setDragging] = useState(false);
   const svgRef = useRef<SVGSVGElement>(null);
-  // Draw the signed areas + net line in when the figure scrolls into view.
+  // Settle the scatter cloud + draw the two trend lines when the figure scrolls in.
   useDrawOnView(svgRef);
 
   /** Map a pointer's clientX to a whole-year experience value, clamped. The SVG
-      fills its box width-for-width (viewBox 0..W ↔ 0..rect.width, no letterbox),
-      so the x fraction across the element is the x fraction across the viewBox. */
+      fills its box width-for-width (viewBox 0..W ↔ 0..rect.width, no letterbox). */
   const expFromClientX = (clientX: number): number => {
     const svg = svgRef.current;
     if (!svg) return exp;
     const rect = svg.getBoundingClientRect();
+    if (rect.width === 0) return exp;
     const vbX = ((clientX - rect.left) / rect.width) * W;
     const xData = ((vbX - PL) / (W - PL - PR)) * XMAX;
     return Math.max(EXP_MIN, Math.min(EXP_MAX, Math.round(xData)));
@@ -87,25 +122,17 @@ export function LeadStory() {
     }
   };
 
-  const net = netEffect(exp); // log-pts ≈ proportional wage effect
-  // Round to the displayed precision first, so the exact crossing reads as a
-  // clean "breaks even" rather than a stray "−0.0% less".
-  const pctRounded = Math.round(net * 1000) / 10; // one decimal place
-  const breakeven = pctRounded === 0;
-  const premium = pctRounded > 0;
-  const negative = pctRounded < 0; // drives the red (penalty) tone
-  const pctStr = (premium ? '+' : '−') + Math.abs(pctRounded).toFixed(1) + '%';
+  const aiY = aiAt(exp);
+  const nonY = nonAt(exp);
+  const gap = netEffect(exp); // = aiY − nonY, the total AI effect
+  const gapPct = Math.round(gap * 1000) / 10; // round to displayed precision first
+  const even = gapPct === 0;
+  const ahead = gapPct > 0;
 
-  // static line endpoints (the relation is linear in x)
-  const net0 = netEffect(0);
-  const net40 = netEffect(XMAX);
-  const line = `M${sx(0)} ${sy(net0).toFixed(1)} L${sx(XMAX)} ${sy(net40).toFixed(1)}`;
-  // signed regions: penalty triangle (x≤BE, below zero) and premium triangle (x≥BE, above)
-  const areaNeg = `M${sx(0)} ${sy(0)} L${sx(0)} ${sy(net0).toFixed(1)} L${sx(BE).toFixed(1)} ${sy(0)} Z`;
-  const areaPos = `M${sx(BE).toFixed(1)} ${sy(0)} L${sx(XMAX)} ${sy(net40).toFixed(1)} L${sx(XMAX)} ${sy(0)} Z`;
-
-  const dotX = sx(exp);
-  const dotY = sy(net);
+  const xx = sx(exp);
+  const aiDotY = sy(aiY);
+  const nonDotY = sy(nonY);
+  const bx = sx(BE);
 
   return (
     <div className="ew-lead">
@@ -121,25 +148,44 @@ export function LeadStory() {
           </div>
 
           <h3 className="ew-lead-head">
-            At <em className={negative ? 'neg' : 'pos'}>{fmtYr(exp)}</em>{' '}
+            At <em className={ahead || even ? 'pos' : 'neg'}>{fmtYr(exp)}</em>{' '}
             {exp === 1 ? 'year' : 'years'},{' '}
-            {breakeven ? (
+            {even ? (
               <>
-                AI use <em className="pos">breaks even</em>.
+                the two paths <em className="pos">draw even</em>.
               </>
             ) : (
               <>
-                AI use is worth <em className={negative ? 'neg' : 'pos'}>{pctStr}</em>{' '}
-                {premium ? 'more' : 'less'}.
+                AI users sit <em className={ahead ? 'pos' : 'neg'}>{pct(gap)}</em>{' '}
+                {ahead ? 'ahead' : 'behind'}.
               </>
             )}
           </h3>
 
           <p className="ew-lead-body">
-            The total AI wage effect bends with tenure. It opens as a <b>14.8% penalty</b> at the
-            start of a career and turns into a premium at <b>11.4 years</b> — the benefit pools among
-            seniors.
+            AI users start their careers earning <b>14.8% less</b> than non-AI users, but their pay
+            grows faster with each year of experience: <b>3.3%</b> a year versus <b>2.0%</b>. They
+            catch up at <b>11.4 years</b> and pull ahead from there, so AI pays off most for senior
+            developers.
           </p>
+
+          {/* live readout: each line + the gap at the current tenure */}
+          <div className="ew-plate-readout">
+            <div className="cell">
+              <div className="k ai">AI users</div>
+              <div className="v">{pct(aiY)}</div>
+            </div>
+            <div className="cell">
+              <div className="k non">Non-AI</div>
+              <div className="v">{pct(nonY)}</div>
+            </div>
+            <div className="cell">
+              <div className="k">Gap · AI effect</div>
+              <div className={`v ${ahead ? 'pos' : even ? '' : 'neg'}`}>
+                {even ? '±0.0%' : pct(gap)}
+              </div>
+            </div>
+          </div>
 
           <div className="ew-lead-slider">
             <div className="ew-lead-sliderhead">
@@ -159,16 +205,16 @@ export function LeadStory() {
               onChange={(e) => setExp(Number(e.target.value))}
               aria-label="Years of professional experience"
               aria-valuetext={
-                breakeven
-                  ? `${fmtYr(exp)} years — AI use roughly breaks even`
-                  : `${fmtYr(exp)} years — AI use worth ${pctStr} ${premium ? 'more' : 'less'}`
+                even
+                  ? `${fmtYr(exp)} years — AI and non-AI users draw even`
+                  : `${fmtYr(exp)} years — AI users ${pct(gap)} ${ahead ? 'ahead of' : 'behind'} non-AI users`
               }
               style={{
                 background: `linear-gradient(90deg, var(--neg) 0%, var(--neg) ${BE_FRAC}%, var(--accent) ${BE_FRAC}%, var(--accent) 100%)`,
               }}
             />
             <div className="ew-lead-ticks">
-              {[1, 10, 20, 30, 40].map((t) => (
+              {X_TICKS.map((t) => (
                 <span key={t}>{t}</span>
               ))}
             </div>
@@ -177,21 +223,27 @@ export function LeadStory() {
 
         {/* ---- right: live chart ---- */}
         <div className="ew-lead-chartwrap">
-          <div className="ew-chart ew-lead-chart">
+          <div className="ew-chart ew-lead-chart ew-plate-chart">
+            {/* className stays static on purpose: useDrawOnView adds `.is-drawn`
+                to this element imperatively, and a re-rendered className would
+                wipe it (the lines/cloud vanished mid-drag). Drag state rides on
+                a data attribute instead. */}
             <svg
               ref={svgRef}
-              className={`ew-lead-svg${dragging ? ' is-dragging' : ''}`}
+              className="ew-lead-svg"
+              data-dragging={dragging ? '' : undefined}
               viewBox={`0 0 ${W} ${H}`}
               role="img"
-              aria-label={`Total AI wage effect by experience. At ${fmtYr(exp)} years the effect is ${breakeven ? 'about zero' : pctStr}; it crosses zero at ${BE} years. Drag left or right to change experience.`}
+              aria-label={`Wage premium versus years of experience, AI users versus non-AI users. At ${fmtYr(exp)} years AI users are at ${pct(aiY)} and non-AI users at ${pct(nonY)}, a gap of ${even ? 'zero' : pct(gap)}; the lines cross at ${BE} years. Drag left or right to change experience.`}
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
               onPointerUp={endDrag}
               onPointerCancel={endDrag}
+              onLostPointerCapture={() => setDragging(false)}
             >
-              {/* signed fills */}
-              <path className="areaNeg" d={areaNeg} />
-              <path className="areaPos" d={areaPos} />
+              {/* signed gap between the lines (= total AI effect) */}
+              <path className="areaNeg" d={AREA_NEG} />
+              <path className="areaPos" d={AREA_POS} />
 
               {/* gridlines + y labels */}
               {Y_TICKS.map((t) => (
@@ -203,14 +255,13 @@ export function LeadStory() {
                     x2={W - PR}
                     y2={sy(t)}
                   />
-                  <text className="tick" x={PL - 9} y={sy(t) + 3} textAnchor="end">
-                    {t > 0 ? '+' : ''}
+                  <text className="tick" x={PL - 9} y={sy(t) + 4} textAnchor="end">
                     {(t * 100).toFixed(0)}%
                   </text>
                 </g>
               ))}
 
-              {/* x ticks + axis label */}
+              {/* x ticks + axis labels */}
               {X_TICKS.map((t) => (
                 <text key={t} className="tick" x={sx(t)} y={H - PB + 18} textAnchor="middle">
                   {t}
@@ -221,82 +272,104 @@ export function LeadStory() {
               </text>
               <text
                 className="axlbl"
-                transform={`translate(8 ${(PT + H - PB) / 2}) rotate(-90)`}
+                transform={`translate(12 ${(PT + H - PB) / 2}) rotate(-90)`}
                 textAnchor="middle"
               >
-                Total AI effect · log pts
+                Wage premium · log pts
               </text>
 
-              {/* region captions — dark-outlined so the net line can't obscure them */}
-              <text
-                className="tick ew-lead-zonelab"
-                x={sx(30)}
-                y={sy(0.33)}
-                fill="var(--accent)"
-                textAnchor="middle"
-              >
-                AI users earn more
-              </text>
-              <text
-                className="tick ew-lead-zonelab"
-                x={sx(6.5)}
-                y={sy(-0.15)}
-                fill="var(--neg)"
-                textAnchor="middle"
-              >
-                AI users earn less
-              </text>
+              {/* illustrative scatter cloud — settles in (fade + focus) on draw */}
+              <g className="ew-plate-cloud">
+                {CLOUD.map((p, i) => (
+                  <circle
+                    key={i}
+                    cx={p.cx}
+                    cy={p.cy}
+                    r={2.1}
+                    fill={p.ai ? 'var(--accent)' : 'var(--fg-dim)'}
+                    opacity={p.ai ? 0.32 : 0.22}
+                  />
+                ))}
+              </g>
 
               {/* break-even marker */}
-              <line className="xmark" x1={sx(BE)} y1={PT - 6} x2={sx(BE)} y2={sy(YMIN)} />
-              <text className="crosslab" x={sx(BE)} y={PT - 10} textAnchor="middle">
-                {BE} yrs
+              <line className="xmark" x1={bx} y1={sy(YMAX)} x2={bx} y2={sy(YMIN)} />
+              <text className="crosslab" x={bx} y={sy(YMAX) - 6} textAnchor="middle">
+                break-even · 11.4 yrs
               </text>
 
-              {/* the relation — draws itself on scroll-in (pathLength=1 lets CSS
-                  animate stroke-dashoffset without measuring the path) */}
-              <path className="netLine" d={line} pathLength={1} />
+              {/* the two relations — draw themselves on scroll-in (pathLength=1) */}
+              <path className="lineNon" d={PATH_NON} pathLength={1} />
+              <path className="lineAi" d={PATH_AI} pathLength={1} />
 
-              {/* live marker (drag-handle) */}
+              {/* endpoint dots + series labels */}
+              <circle className="dot-non" cx={sx(XMAX)} cy={sy(nonAt(XMAX))} r={4} />
+              <circle className="dot-ai" cx={sx(XMAX)} cy={sy(aiAt(XMAX))} r={4.5} />
+              <g transform={`translate(${W - PR + 14}, ${sy(aiAt(XMAX))})`}>
+                <text className="serieslab" x={0} y={-2} fill="var(--accent)" fontWeight="600">
+                  AI users
+                </text>
+                <text className="serieslab" x={0} y={14} fill="var(--fg-dim)" style={{ fontSize: 11 }}>
+                  +3.3% / yr
+                </text>
+              </g>
+              <g transform={`translate(${W - PR + 14}, ${sy(nonAt(XMAX))})`}>
+                <text className="serieslab" x={0} y={-2} fill="var(--fg-mute)">
+                  Non-AI
+                </text>
+                <text className="serieslab" x={0} y={14} fill="var(--fg-dim)" style={{ fontSize: 11 }}>
+                  +2.0% / yr
+                </text>
+              </g>
+
+              {/* ---- live scrubber (drag-handle) ---- */}
+              <line className="ew-plate-scrub" x1={xx} y1={PT - 4} x2={xx} y2={sy(YMIN)} />
+              {/* gap segment between the two lines, tinted by sign */}
               <line
-                className={negative ? 'ew-lead-conn neg' : 'ew-lead-conn pos'}
-                x1={dotX}
-                y1={sy(0)}
-                x2={dotX}
-                y2={dotY}
+                className={`ew-lead-conn ${ahead ? 'pos' : 'neg'}`}
+                x1={xx}
+                y1={nonDotY}
+                x2={xx}
+                y2={aiDotY}
               />
+              {/* non-AI marker (grey) */}
+              <circle className="ew-lead-halo non" cx={xx} cy={nonDotY} r={dragging ? 12 : 9} />
+              <circle className="ew-lead-dot non" cx={xx} cy={nonDotY} r={5} />
+              {/* AI marker (violet above break-even, red below) */}
               <circle
-                className={`ew-lead-halo${negative ? ' neg' : ''}`}
-                cx={dotX}
-                cy={dotY}
+                className={`ew-lead-halo${ahead || even ? '' : ' neg'}`}
+                cx={xx}
+                cy={aiDotY}
                 r={dragging ? 13 : 10}
               />
               <circle
-                className={negative ? 'ew-lead-dot neg' : 'ew-lead-dot'}
-                cx={dotX}
-                cy={dotY}
+                className={`ew-lead-dot${ahead || even ? '' : ' neg'}`}
+                cx={xx}
+                cy={aiDotY}
                 r={5.5}
               />
             </svg>
           </div>
-          <p className="ew-lead-eq">Total AI effect = β₁ + β₃·Exp</p>
-        </div>
-      </div>
-
-      <div className="ew-lead-jump">
-        <span className="ew-lead-jumplbl">Jump</span>
-        <div className="ew-lead-jumprow">
-          {PRESETS.map((p) => (
-            <button
-              key={p.label}
-              type="button"
-              className={`ew-lead-chip${exp === p.yr ? ' is-active' : ''}`}
-              aria-pressed={exp === p.yr}
-              onClick={() => setExp(p.yr)}
-            >
-              {p.hideYr ? p.label : `${p.label} · ${p.yr}yr`}
-            </button>
-          ))}
+          <p className="ew-lead-eq">
+            AI = −0.148 + 0.033·Exp · Non-AI = 0.020·Exp · Gap = β₁ + β₃·Exp
+          </p>
+          {/* quick-jump presets, centered under the chart */}
+          <div className="ew-lead-jump">
+            <span className="ew-lead-jumplbl">Jump</span>
+            <div className="ew-lead-jumprow">
+              {PRESETS.map((p) => (
+                <button
+                  key={p.label}
+                  type="button"
+                  className={`ew-lead-chip${exp === p.yr ? ' is-active' : ''}`}
+                  aria-pressed={exp === p.yr}
+                  onClick={() => setExp(p.yr)}
+                >
+                  {p.hideYr ? p.label : `${p.label} · ${p.yr}yr`}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </div>

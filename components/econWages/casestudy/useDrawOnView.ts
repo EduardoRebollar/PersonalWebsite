@@ -3,6 +3,7 @@
 import { useEffect, type RefObject } from 'react';
 import { usePathname } from 'next/navigation';
 import { prefersReducedMotion } from '@/lib/motion';
+import { TRIGGER_ROOT_MARGIN, pastTrigger } from './scrollTrigger';
 
 /**
  * Adds `.is-drawn` to the referenced SVG once it scrolls into view, which drives
@@ -33,11 +34,11 @@ export function useDrawOnView(ref: RefObject<SVGSVGElement | null>) {
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) draw();
       },
-      { threshold: 0.25, rootMargin: '0px 0px -22% 0px' },
+      { threshold: 0.25, rootMargin: TRIGGER_ROOT_MARGIN },
     );
     io.observe(el);
     const failsafe = window.setInterval(() => {
-      if (el.getBoundingClientRect().top < window.innerHeight * 0.78) draw();
+      if (pastTrigger(el)) draw();
     }, 1500);
     return () => {
       io.disconnect();

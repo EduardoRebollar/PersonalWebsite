@@ -2,6 +2,7 @@ import '@/components/econWages/styles/casestudy.css';
 import { meta, sample, result, fmt } from '@/content/data/econWages/caseStudy';
 import { CaseStudyShell } from './CaseStudyShell';
 import { Reveal } from './Reveal';
+import { RevealEach } from './RevealEach';
 import { SplitText } from './SplitText';
 import { PressLabel } from './PressLabel';
 import { LinkCluster, EwFooter } from './LinkCluster';
@@ -18,7 +19,6 @@ import {
   SealCheckIcon,
   TurnArrow,
 } from './icons';
-import { ExperiencePlate } from './ExperiencePlate';
 import { LeadStory } from './LeadStory';
 import { NumberTicker } from './NumberTicker';
 import { RegressionSummaryTable } from './RegressionSummaryTable';
@@ -30,7 +30,7 @@ import { EconRail } from './EconRail';
  * AI & Developer Wages — bespoke "broadsheet" case study for /work/econometrics-final.
  * A front-page newspaper treatment of the regression on a black canvas with a
  * violet accent. Ported from design_handoff_ai_wages_broadsheet/. Structure,
- * copy, and figures are 1:1 with the handoff; the scatter cloud behind Fig. 1 is
+ * copy, and figures are 1:1 with the handoff; the scatter cloud behind the lead story is
  * illustrative (seeded noise), everything else is the paper's real numbers.
  */
 export function EconWagesCaseStudy() {
@@ -110,8 +110,10 @@ export function EconWagesCaseStudy() {
             className="bs-head"
             text="A result that runs backwards from the hypothesis"
           />
-          <Reveal stagger className="ew-finding">
-            <div className="ew-finding-setup">
+          {/* two scroll beats: the upper half (prior + hero claim) reveals as one
+              group, the lower half (turn + mechanism + stakes) on its own later */}
+          <RevealEach className="ew-finding">
+            <div className="ew-finding-setup" data-reveal="finding-top">
               <span className="ew-finding-cap">The prior</span>
               <p>
                 Every recent study of AI and productivity points the same way: the tools help the
@@ -121,7 +123,7 @@ export function EconWagesCaseStudy() {
               </p>
             </div>
 
-            <div className="ew-finding-hero">
+            <div className="ew-finding-hero" data-reveal="finding-top">
               <p>
                 It landed positive, and significantly so. In this sample AI <em>complements</em>{' '}
                 experience: a year on the job is worth about <strong className="pct">2.0%</strong>{' '}
@@ -132,7 +134,12 @@ export function EconWagesCaseStudy() {
               </p>
             </div>
 
-            <div className="ew-finding-turn" role="separator" aria-label="The turn">
+            <div
+              className="ew-finding-turn"
+              role="separator"
+              aria-label="The turn"
+              data-reveal="finding-bottom"
+            >
               <span className="r s" aria-hidden="true" />
               <span className="tag">
                 <TurnArrow />
@@ -141,7 +148,7 @@ export function EconWagesCaseStudy() {
               <span className="r l" aria-hidden="true" />
             </div>
 
-            <div className="ew-finding-mech">
+            <div className="ew-finding-mech" data-reveal="finding-bottom">
               <span className="ew-finding-cap">The mechanism</span>
               <p>
                 Because the AI level effect is negative (<span className="ew-num neg">−14.8%</span>{' '}
@@ -152,19 +159,19 @@ export function EconWagesCaseStudy() {
               </p>
             </div>
 
-            <div className="ew-finding-stakes">
+            <div className="ew-finding-stakes" data-reveal="finding-bottom">
               <p>
                 If AI is the <em>great equalizer</em>, the wage data hasn&rsquo;t caught up: on pay,
                 the technology currently rewards the workers who need it least.
               </p>
             </div>
-          </Reveal>
+          </RevealEach>
         </div>
 
-        {/* ---- 4 · theory ledger ---- */}
-        <Reveal className="wide">
+        {/* ---- 4 · theory ledger — each story reveals on its own scroll beat ---- */}
+        <RevealEach className="wide">
           <div className="ew-ledger">
-            <div className="ew-ledger-row is-hypothesis">
+            <div className="ew-ledger-row is-hypothesis" data-reveal="">
               <div className="lead">
                 <span className="cn">Story A</span>
                 <div className="title">
@@ -180,7 +187,7 @@ export function EconWagesCaseStudy() {
                 Brynjolfsson, Peng, and Cui all report exactly this pattern in productivity data.
               </p>
             </div>
-            <div className="ew-ledger-row">
+            <div className="ew-ledger-row" data-reveal="">
               <div className="lead">
                 <span className="cn">Story B</span>
                 <div className="title">
@@ -198,7 +205,7 @@ export function EconWagesCaseStudy() {
                 legacy systems — so seniors pull further ahead while juniors never catch up.
               </p>
             </div>
-            <div className="ew-ledger-row is-verdict">
+            <div className="ew-ledger-row is-verdict" data-reveal="">
               <div className="lead">
                 <span className="cn">The verdict</span>
                 <div className="title">
@@ -215,9 +222,9 @@ export function EconWagesCaseStudy() {
               </p>
             </div>
           </div>
-        </Reveal>
+        </RevealEach>
 
-        {/* ---- 5 · the numbers (two plates) ---- */}
+        {/* ---- 5 · the numbers ---- */}
         <Reveal className="wide" id="numbers">
           <div className="bs-divider">
             <PressLabel>The Numbers</PressLabel>
@@ -337,10 +344,6 @@ export function EconWagesCaseStudy() {
             </div>
           </div>
 
-          {/* interactive two-line plate — drag to set experience */}
-          <div className="ew-plate-block">
-            <ExperiencePlate />
-          </div>
         </Reveal>
 
         {/* ---- 6 · the combined table (regression + sample descriptives) ---- */}
@@ -370,8 +373,11 @@ export function EconWagesCaseStudy() {
               significant, <b>hollow</b> are not. <b>Country</b> dwarfs the rest; the interaction
               (β₃) is tiny but holds up.
             </p>
-            <WageLevers />
           </Reveal>
+          {/* each lever row reveals (and grows its bar) on its own scroll beat */}
+          <RevealEach>
+            <WageLevers />
+          </RevealEach>
         </div>
 
         {/* ---- 10 · dispatches from the literature (chronological time spine) ---- */}

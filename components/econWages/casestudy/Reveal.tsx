@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/cn';
+import { TRIGGER_ROOT_MARGIN, pastTrigger } from './scrollTrigger';
 
 type RevealProps = {
   as?: ElementType;
@@ -53,11 +54,11 @@ export function Reveal({ as, className, stagger, id, style, children }: RevealPr
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) reveal();
       },
-      { threshold: 0.12, rootMargin: '0px 0px -22% 0px' },
+      { threshold: 0.12, rootMargin: TRIGGER_ROOT_MARGIN },
     );
     io.observe(el);
     const failsafe = window.setInterval(() => {
-      if (el.getBoundingClientRect().top < window.innerHeight * 0.78) reveal();
+      if (pastTrigger(el)) reveal();
     }, 1500);
     return () => {
       io.disconnect();

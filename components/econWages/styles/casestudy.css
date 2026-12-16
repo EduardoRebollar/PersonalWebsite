@@ -1128,24 +1128,14 @@
   color: var(--accent);
 }
 
-/* motion — per-row cascade keyed to --i (scales past reveal-stagger's 6) ---- */
+/* motion — per-row reveals ------------------------------------------------- */
 .ew-cs .ew-tl-item,
 .ew-cs .ew-tl-era {
   opacity: 1;
   transform: none;
 }
-.ew-cs.anim-ok .ew-tl-item,
-.ew-cs.anim-ok .ew-tl-era {
-  opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
-}
-.ew-cs.anim-ok .ew-tl.in .ew-tl-item,
-.ew-cs.anim-ok .ew-tl.in .ew-tl-era {
-  opacity: 1;
-  transform: none;
-  transition-delay: calc(var(--m-step) * var(--i, 0));
-}
+/* each era label + entry reveals on its own scroll beat via the shared
+   `[data-reveal]` rule (useRevealEach adds `.in` per <li>) */
 
 @media (max-width: 720px) {
   .ew-cs .ew-tl {
@@ -1549,7 +1539,7 @@
   letter-spacing: 0.28em;
   text-transform: uppercase;
   color: var(--fg-mute);
-  margin: 0 0 clamp(10px, 1.4vw, 15px);
+  margin: clamp(48px, 6vw, 80px) 0 clamp(10px, 1.4vw, 15px);
 }
 .ew-cs .ew-levers-eyebrow .dot {
   width: 7px;
@@ -2025,6 +2015,42 @@
   }
 }
 
+/* ---- per-element reveal (RevealEach / useRevealEach) ---------------------- */
+/* Each `[data-reveal]` element gains `.in` on its own scroll beat (or with its
+   named group). `--d` sets a within-group cascade delay. Sections that want a
+   different entrance (ledger rows slide, table rows fade only) override below. */
+.ew-cs.anim-ok [data-reveal] {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.6s var(--ease),
+    transform 0.6s var(--ease);
+}
+.ew-cs.anim-ok [data-reveal].in {
+  opacity: 1;
+  transform: none;
+  transition-delay: var(--d, 0s);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ew-cs.anim-ok [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* The Finding — two beats. Upper half: prior, then the hero claim. Lower half:
+   the turn, then mechanism, then stakes. */
+.ew-cs .ew-finding-hero {
+  --d: 0.14s;
+}
+.ew-cs .ew-finding-mech {
+  --d: 0.16s;
+}
+.ew-cs .ew-finding-stakes {
+  --d: 0.3s;
+}
+
 /* ---- masthead rules draw across (typeset assembly) ------------------------ */
 /* The nameplate's hairlines don't just fade with their Reveal block — they draw
    left-to-right, so the masthead reads as it's being set. `.anim-ok`-gated, so
@@ -2043,11 +2069,10 @@
 
 /* ---- "The turn" separator draws in + tag stamps -------------------------- */
 /* The pivot rules grow outward from the centered tag, and the tag itself lands
-   with a small stamp — timed after the turn's own reveal-stagger slot (it's the
-   3rd child of `.ew-finding`). */
+   with a small stamp — the lead beat of the finding's lower half. */
 .ew-cs.anim-ok .ew-finding .ew-finding-turn .r {
   transform: scaleX(0);
-  transition: transform 0.8s var(--ease) calc(var(--m-step) * 2 + 0.15s);
+  transition: transform 0.8s var(--ease) 0.15s;
 }
 .ew-cs.anim-ok .ew-finding .ew-finding-turn .r.s {
   transform-origin: right center; /* left of the tag → draws away leftward */
@@ -2055,14 +2080,14 @@
 .ew-cs.anim-ok .ew-finding .ew-finding-turn .r.l {
   transform-origin: left center; /* right of the tag → draws away rightward */
 }
-.ew-cs.anim-ok .ew-finding.in .ew-finding-turn .r {
+.ew-cs.anim-ok .ew-finding .ew-finding-turn.in .r {
   transform: scaleX(1);
 }
 .ew-cs.anim-ok .ew-finding .ew-finding-turn .tag {
   transform: scale(0.86);
-  transition: transform 0.5s var(--ease) calc(var(--m-step) * 2 + 0.1s);
+  transition: transform 0.5s var(--ease) 0.1s;
 }
-.ew-cs.anim-ok .ew-finding.in .ew-finding-turn .tag {
+.ew-cs.anim-ok .ew-finding .ew-finding-turn.in .tag {
   transform: scale(1);
 }
 
@@ -2070,11 +2095,11 @@
 /* The headline percentages + the mechanism's signed figures punch in with a
    brief scale + accent glow once the finding block reveals — drawing the eye to
    the numbers that carry the argument. */
-.ew-cs.anim-ok .ew-finding.in .ew-finding-hero strong.pct {
-  animation: ewNumStamp 0.7s var(--ease) 0.35s both;
+.ew-cs.anim-ok .ew-finding .ew-finding-hero.in strong.pct {
+  animation: ewNumStamp 0.7s var(--ease) 0.45s both;
 }
-.ew-cs.anim-ok .ew-finding.in .ew-finding-mech .ew-num {
-  animation: ewNumStamp 0.7s var(--ease) calc(var(--m-step) * 3 + 0.3s) both;
+.ew-cs.anim-ok .ew-finding .ew-finding-mech.in .ew-num {
+  animation: ewNumStamp 0.7s var(--ease) 0.5s both;
 }
 /* text-shadow only (the figures are inline, where transforms wouldn't apply) —
    a brief accent glow that flares then settles, mirroring ewVerdictSeal. */
@@ -2187,7 +2212,7 @@
 .ew-cs.anim-ok .reveal .bs-tablebox::before {
   transform: scaleX(0);
   transform-origin: left center;
-  transition: transform 0.9s var(--ease);
+  transition: transform 1.6s var(--ease);
 }
 .ew-cs.anim-ok .reveal.in .bs-tablebox::before {
   transform: scaleX(1);
@@ -2196,7 +2221,7 @@
 /* caption rules — frame the centered title inward, just after the seam */
 .ew-cs.anim-ok .reveal .bs-tablebox > .cap .r {
   transform: scaleX(0);
-  transition: transform 0.7s var(--ease) 0.18s;
+  transition: transform 1.2s var(--ease) 0.35s;
 }
 .ew-cs.anim-ok .reveal .bs-tablebox > .cap .r:first-of-type {
   transform-origin: right center;
@@ -2214,9 +2239,9 @@
   transform-origin: left center;
   transition: transform 0.7s var(--ease);
 }
-.ew-cs.anim-ok .ew-tl.in .ew-tl-era .lbl::after {
+.ew-cs.anim-ok .ew-tl .ew-tl-era.in .lbl::after {
   transform: scaleX(1);
-  transition-delay: calc(var(--m-step) * var(--i, 0));
+  transition-delay: 0.15s;
 }
 
 /* footer rule — draws out from the center */
@@ -2346,24 +2371,24 @@
 
 /* ---- coefficient bars grow from zero (WageLevers) ------------------------- */
 /* Each `.ew-lever-fill` scales out from the zero line (origin = left for a
-   positive coefficient, right for a negative one) as the section reveals,
-   staggered per row via the inherited `--i`. The interaction term lands last and
-   pulses its violet glow. Reduced-motion → bars at full width. */
-.ew-cs.anim-ok .reveal .ew-lever-fill {
+   positive coefficient, right for a negative one) once its own row reveals
+   (RevealEach adds `.in` per `.ew-lever`). The interaction term pulses its
+   violet glow as it lands. Reduced-motion → bars at full width. */
+.ew-cs.anim-ok .ew-lever .ew-lever-fill {
   transform: translateY(-50%) scaleX(0);
   transform-origin: left center;
-  transition: transform 0.7s var(--ease);
+  transition: transform 0.8s var(--ease);
 }
-.ew-cs.anim-ok .reveal .ew-lever-fill.neg {
+.ew-cs.anim-ok .ew-lever .ew-lever-fill.neg {
   transform-origin: right center;
 }
-.ew-cs.anim-ok .reveal.in .ew-lever-fill {
+.ew-cs.anim-ok .ew-lever.in .ew-lever-fill {
   transform: translateY(-50%) scaleX(1);
-  transition-delay: calc(var(--m-step) * var(--i, 0));
+  transition-delay: 0.2s;
 }
-.ew-cs.anim-ok .reveal.in .ew-lever-fill.interest {
-  transition-delay: calc(var(--m-step) * var(--i, 0) + 0.2s);
-  animation: ewLeverLand 0.9s var(--ease) calc(var(--m-step) * var(--i, 0) + 0.85s) both;
+.ew-cs.anim-ok .ew-lever.in .ew-lever-fill.interest {
+  transition-delay: 0.3s;
+  animation: ewLeverLand 0.9s var(--ease) 0.95s both;
 }
 @keyframes ewLeverLand {
   0%,
@@ -2376,24 +2401,16 @@
 }
 
 /* ---- theory ledger rows slide in; the verdict seals ----------------------- */
-.ew-cs.anim-ok .reveal .ew-ledger-row {
-  opacity: 0;
+.ew-cs.anim-ok .ew-ledger-row[data-reveal] {
   transform: translateX(-18px);
   transition:
-    opacity 0.6s var(--ease),
-    transform 0.6s var(--ease);
+    opacity 0.7s var(--ease),
+    transform 0.7s var(--ease);
 }
-.ew-cs.anim-ok .reveal.in .ew-ledger-row {
-  opacity: 1;
+.ew-cs.anim-ok .ew-ledger-row[data-reveal].in {
   transform: none;
 }
-.ew-cs.anim-ok .reveal.in .ew-ledger-row:nth-child(2) {
-  transition-delay: 0.12s;
-}
-.ew-cs.anim-ok .reveal.in .ew-ledger-row:nth-child(3) {
-  transition-delay: 0.24s;
-}
-.ew-cs.anim-ok .reveal.in .ew-ledger-row.is-verdict h4 {
+.ew-cs.anim-ok .ew-ledger-row.is-verdict.in h4 {
   animation: ewVerdictSeal 0.85s var(--ease) 0.55s both;
 }
 @keyframes ewVerdictSeal {
@@ -2441,39 +2458,41 @@
 /* Opacity only — `transform` on a `display: table-row` element is unreliable
    across browsers, so the row fade carries the cascade and the strip meter grows
    the visible motion. */
+/* Paced slowly on purpose: rows step in ~0.16s apart over a 0.9s fade, and the
+   meters fill over 1.2s, so the table reads as being set line by line. */
 .ew-cs.anim-ok .reveal .ew-combtable tbody tr {
   opacity: 0;
-  transition: opacity 0.5s var(--ease);
+  transition: opacity 0.9s var(--ease);
 }
 .ew-cs.anim-ok .reveal.in .ew-combtable tbody tr {
   opacity: 1;
-  transition-delay: calc(var(--m-step) * var(--i, 0));
+  transition-delay: calc(0.3s + 0.16s * var(--i, 0));
 }
 .ew-cs.anim-ok .reveal .ew-combtable .ew-tbl-strip .fill {
   transform: scaleX(0);
   transform-box: fill-box;
   transform-origin: left center;
-  transition: transform 0.7s var(--ease);
+  transition: transform 1.2s var(--ease);
 }
 .ew-cs.anim-ok .reveal.in .ew-combtable tbody tr .ew-tbl-strip .fill {
   transform: scaleX(1);
-  transition-delay: calc(var(--m-step) * var(--i, 0) + 0.12s);
+  transition-delay: calc(0.5s + 0.16s * var(--i, 0));
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ew-cs.anim-ok .reveal .ew-lever-fill {
+  .ew-cs.anim-ok .ew-lever .ew-lever-fill {
     transform: translateY(-50%) scaleX(1);
     transition: none;
     animation: none;
   }
-  .ew-cs.anim-ok .reveal .ew-ledger-row,
+  .ew-cs.anim-ok .ew-ledger-row[data-reveal],
   .ew-cs.anim-ok .reveal .ew-bento-cell,
   .ew-cs.anim-ok .reveal .ew-combtable tbody tr {
     opacity: 1;
     transform: none;
     transition: none;
   }
-  .ew-cs.anim-ok .reveal .ew-ledger-row.is-verdict h4 {
+  .ew-cs.anim-ok .ew-ledger-row.is-verdict h4 {
     animation: none;
   }
   .ew-cs.anim-ok .reveal .ew-combtable .ew-tbl-strip .fill {
@@ -2679,7 +2698,7 @@
   user-select: none;
   -webkit-user-select: none;
 }
-.ew-cs .ew-lead-svg.is-dragging {
+.ew-cs .ew-lead-svg[data-dragging] {
   cursor: grabbing;
 }
 .ew-cs .ew-lead-eq {
@@ -2744,8 +2763,9 @@
   flex-direction: row;
   align-items: center;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 6px 11px;
-  margin-top: clamp(18px, 2.6vw, 28px);
+  margin-top: clamp(64px, 8vw, 104px);
 }
 .ew-cs .ew-lead-jumplbl {
   font-family: var(--font-mono);
@@ -2788,14 +2808,9 @@
 }
 
 /* =============================================================================
-   Fig. 2 · "Two Returns to Experience" — interactive two-line plate.
-   Reuses the .ew-lead-* island layout + the shared .ew-chart line/dot styles;
-   only the dual-line readout, the drag scrubber, and the grey non-AI marker are
-   new here. Lives in "The Numbers" section.
+   Lead story two-line extras — the dual-line readout, the drag scrubber, and the
+   grey non-AI marker layered on the .ew-lead-* island + shared .ew-chart styles.
    ========================================================================== */
-.ew-cs .ew-plate-block {
-  margin-top: clamp(28px, 3.4vw, 44px);
-}
 
 /* live readout: AI premium · Non-AI premium · gap */
 .ew-cs .ew-plate-readout {
@@ -2842,8 +2857,7 @@
   color: var(--neg);
 }
 
-/* larger in-chart type for this plate only (the viewBox is wider than the lead
-   story's, so its text rendered smaller at the same column width) */
+/* larger in-chart type (the wide 640-unit viewBox renders text small) */
 .ew-cs .ew-plate-chart .tick {
   font-size: 13px;
 }

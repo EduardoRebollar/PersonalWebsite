@@ -13,6 +13,7 @@ import {
 import { usePathname } from 'next/navigation';
 import { gsap } from 'gsap';
 import { prefersReducedMotion } from '@/lib/motion';
+import { TRIGGER_ROOT_MARGIN, pastTrigger } from './scrollTrigger';
 
 // useLayoutEffect warns on the server; fall back to useEffect there (mirrors the
 // other case-study clients — Reveal, NumberTicker).
@@ -132,7 +133,7 @@ export function SplitText({
         (entries) => {
           if (entries.some((e) => e.isIntersecting)) reveal();
         },
-        { threshold: 0.1, rootMargin: '0px 0px -22% 0px' },
+        { threshold: 0.1, rootMargin: TRIGGER_ROOT_MARGIN },
       );
       io.observe(el);
 
@@ -149,7 +150,7 @@ export function SplitText({
       };
       window.addEventListener('scroll', onScroll, { passive: true });
       const failsafe = window.setInterval(() => {
-        if (el.getBoundingClientRect().top < window.innerHeight * 0.78) reveal();
+        if (pastTrigger(el)) reveal();
         else if (atPageBottom() && onScreen()) reveal();
       }, 1500);
 

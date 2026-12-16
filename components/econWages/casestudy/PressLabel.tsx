@@ -11,6 +11,7 @@ import {
 import { usePathname } from 'next/navigation';
 import { prefersReducedMotion } from '@/lib/motion';
 import { cn } from '@/lib/cn';
+import { TRIGGER_ROOT_MARGIN } from './scrollTrigger';
 
 // useLayoutEffect warns on the server; fall back to useEffect there.
 const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
@@ -65,7 +66,7 @@ export function PressLabel({ children, as, className }: PressLabelProps) {
           el.classList.remove('is-in');
         }
       },
-      { threshold: 0.2 },
+      { threshold: 0.2, rootMargin: TRIGGER_ROOT_MARGIN },
     );
     io.observe(el);
 

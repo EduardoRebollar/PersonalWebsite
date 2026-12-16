@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useInView, useMotionValue, useSpring } from 'motion/react';
+import { TRIGGER_ROOT_MARGIN } from './scrollTrigger';
 
 // useLayoutEffect warns on the server; fall back to useEffect there.
 const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
@@ -32,7 +33,7 @@ export function NumberTicker({
   const ref = useRef<HTMLSpanElement>(null);
   const motionValue = useMotionValue(0);
   const springValue = useSpring(motionValue, { damping: 60, stiffness: 100 });
-  const isInView = useInView(ref, { once: true, margin: '0px 0px -22% 0px' });
+  const isInView = useInView(ref, { once: true, margin: TRIGGER_ROOT_MARGIN });
   const [motionOk, setMotionOk] = useState(false);
 
   const format = useCallback(

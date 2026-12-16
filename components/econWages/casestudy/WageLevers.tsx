@@ -7,7 +7,6 @@
    levers visible. Color follows sign/role (interaction violet, the AI penalty
    coral, structural controls grey); significance is carried by solid-vs-hollow +
    an "n.s." tag, so it never rides on color alone. */
-import type { CSSProperties } from 'react';
 import { main, signed } from '@/content/data/econWages/caseStudy';
 
 /* shared coefficient scale — Country dwarfs the rest by design, so the small
@@ -43,7 +42,7 @@ function LeverBar({ b, sig, interest }: { b: number; sig: boolean; interest: boo
 export function WageLevers() {
   return (
     <div className="ew-levers">
-      <div className="ew-lever ew-lever-head" aria-hidden="true">
+      <div className="ew-lever ew-lever-head" aria-hidden="true" data-reveal="">
         <span className="hlbl">Lever</span>
         <div className="ew-lever-track axis">
           {TICKS.map((t) => (
@@ -56,11 +55,11 @@ export function WageLevers() {
         <span className="hlbl r">Coef.</span>
       </div>
 
-      {main.rows.map((r, i) => (
+      {main.rows.map((r) => (
         <div
           key={r.key}
           className={`ew-lever${r.interest ? ' interest' : ''}${r.sig ? '' : ' ns'}`}
-          style={{ '--i': i } as CSSProperties}
+          data-reveal=""
         >
           <div className="ew-lever-text">
             <div className="ew-lever-name">

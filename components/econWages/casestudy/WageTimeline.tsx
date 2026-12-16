@@ -1,8 +1,10 @@
 'use client';
 
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { literature, meta, fmt, type LiteratureBrief } from '@/content/data/econWages/caseStudy';
+import { TRIGGER_ROOT_MARGIN, pastTrigger } from './scrollTrigger';
+import { useRevealEach } from './RevealEach';
 
 /**
  * "Dispatches from the Literature" as a chronological time spine. The six sources
@@ -12,9 +14,10 @@ import { literature, meta, fmt, type LiteratureBrief } from '@/content/data/econ
  * backwards from every dispatch above.
  *
  * Motion follows the case study's `.anim-ok` + `.in` contract: rows are visible by
- * default and only get the hidden pre-state under `.anim-ok`. A local observer adds
- * `.in` on scroll-in, which draws the spine and cascades the rows via a per-row
- * `--i` index (the shared `reveal-stagger` helper caps at 6 children; this scales).
+ * default and only get the hidden pre-state under `.anim-ok`. A list-level
+ * observer adds `.in` to the <ol> on scroll-in, which draws the spine; each era
+ * label and entry then reveals on its own as it crosses the trigger line
+ * (useRevealEach adds `.in` per <li>).
  */
 
 const ERA_ORDER: LiteratureBrief['kind'][] = ['wage', 'theory', 'ai'];
@@ -25,11 +28,12 @@ const ERA: Record<LiteratureBrief['kind'], { label: string; sub?: string }> = {
   ai: { label: 'The AI productivity wave', sub: 'three field studies in three years' },
 };
 
-const iVar = (i: number): CSSProperties => ({ '--i': i }) as CSSProperties;
-
 export function WageTimeline() {
   const ref = useRef<HTMLOListElement | null>(null);
   const pathname = usePathname();
+  // each era label + entry reveals on its own scroll beat (`.in` per <li>);
+  // the list-level `.in` below only draws the spine
+  useRevealEach(ref);
 
   useEffect(() => {
     const el = ref.current;
@@ -48,11 +52,11 @@ export function WageTimeline() {
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) reveal();
       },
-      { threshold: 0.08, rootMargin: '0px 0px -20% 0px' },
+      { threshold: 0.08, rootMargin: TRIGGER_ROOT_MARGIN },
     );
     io.observe(el);
     const failsafe = window.setInterval(() => {
-      if (el.getBoundingClientRect().top < window.innerHeight * 0.8) reveal();
+      if (pastTrigger(el)) reveal();
     }, 1500);
     return () => {
       io.disconnect();
@@ -63,7 +67,6 @@ export function WageTimeline() {
   const sorted = [...literature].sort((a, b) => a.year - b.year);
 
   const rows: ReactNode[] = [];
-  let i = 0;
   for (const kind of ERA_ORDER) {
     const items = sorted.filter((l) => l.kind === kind);
     if (items.length === 0) continue;
@@ -72,7 +75,7 @@ export function WageTimeline() {
     rows.push(
       <li
         className={`ew-tl-era${wave ? ' is-wave' : ''}`}
-        style={iVar(i++)}
+        data-reveal=""
         key={`era-${kind}`}
       >
         <span className="lbl">{era.label}</span>
@@ -83,7 +86,7 @@ export function WageTimeline() {
       rows.push(
         <li
           className={`ew-tl-item${wave ? ' is-wave' : ''}`}
-          style={iVar(i++)}
+          data-reveal=""
           key={l.authors}
         >
           <div className="ew-tl-year">{l.year}</div>
@@ -100,7 +103,7 @@ export function WageTimeline() {
   }
 
   rows.push(
-    <li className="ew-tl-item is-capstone" style={iVar(i++)} key="capstone">
+    <li className="ew-tl-item is-capstone" data-reveal="" key="capstone">
       <div className="ew-tl-year">2026</div>
       <div className="ew-tl-body">
         <div className="ew-tl-head">
