@@ -3208,6 +3208,42 @@
   -webkit-mask-image: radial-gradient(120% 100% at 50% 40%, #000, transparent 80%);
   mask-image: radial-gradient(120% 100% at 50% 40%, #000, transparent 80%);
 }
+/* Plate background image (Project.cardImage). All builds' images are stacked
+   and only the selected one is shown, crossfading on selection. Light charts
+   get `.invert` (invert + 180° hue-rotate: white plot → near-black, hues kept
+   roughly). The shade above them tints with the build's hue and darkens toward
+   the bottom edge so the figure tag + ghost number stay legible. */
+.work-featured .prod-vis-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+.work-featured .prod-vis-img.on {
+  opacity: 0.5;
+}
+.work-featured .prod-vis-img.contain {
+  /* Whole image at the strip's height, centred. Its left/right edges fade to
+     transparent in the image file itself (alpha baked into the webp), so it
+     melts into the plate at any strip width (Project.cardImage.fit). */
+  object-fit: contain;
+}
+.work-featured .prod-vis-img.invert {
+  filter: invert(1) hue-rotate(180deg) saturate(1.2);
+}
+.work-featured .prod-vis-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, #06070a 0%, color-mix(in oklab, #06070a 55%, transparent) 45%, transparent 100%),
+    linear-gradient(90deg, color-mix(in oklab, var(--f-base) 70%, transparent) 0%, transparent 60%),
+    radial-gradient(120% 100% at 25% 0%, var(--f-glow), transparent 62%);
+}
 .work-featured .prod-vis-no {
   position: absolute;
   right: 20px;
@@ -3362,6 +3398,21 @@
   border-radius: 999px;
   padding: 4px 10px;
   white-space: nowrap;
+}
+/* Tags stretch to fill the footer up to the CTAs, so every card's tag row
+   reaches the button instead of stopping short. The row takes the free width
+   (basis 0, so it never pushes the CTAs onto their own line; if space runs
+   out the tags wrap within it instead), and each tag grows evenly with its
+   label centred. Skipped ≤560px, where the footer stacks into a column. */
+@media (min-width: 561px) {
+  .work-featured .prod-feat-foot .bf-tagrow {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .work-featured .prod-feat-foot .wk-tag {
+    flex: 1 0 auto;
+    text-align: center;
+  }
 }
 
 /* CTAs: accent pill (RippleLink) + circular icon links */
@@ -3649,6 +3700,21 @@
 }
 
 /* ---- responsive ---- */
+/* Two-column layout: the index column stretches to the featured card's
+   height, so the list splits whatever height is left between the filters and
+   the footer into one equal row per build (--rows, set inline to the total
+   count). Rows spread out to fill the column instead of leaving a gap under
+   the last one, and a filtered list keeps the same spacing (top-aligned). */
+@media (min-width: 981px) {
+  .work-featured .prod-list {
+    display: grid;
+    grid-template-rows: repeat(var(--rows, 6), 1fr);
+    align-items: center;
+  }
+  .work-featured .prod-item + .prod-item {
+    margin-top: 0;
+  }
+}
 @media (max-width: 980px) {
   .work-featured .prod-grid {
     grid-template-columns: 1fr;
@@ -3826,6 +3892,21 @@
      row fires its one-shot dot, the selected dot is already on screen. */
   .work-reveal.is-on .prod-item.sel .prod-item-dot {
     animation: wk-dot-on 650ms ease 1450ms forwards;
+  }
+
+  /* After the entrance (`.is-settled`, set when the index foot finishes), rows
+     mounted by a filter change print in quickly with a short --row stagger
+     instead of replaying the 1.6s+ first-reveal delays, and the dots drop
+     their entrance animations so selection changes light them instantly.
+     Declared last so it wins over the per-row nth-child delays above
+     (equal specificity, later in source). */
+  .work-reveal.is-on.is-settled .prod-item {
+    animation: wk-row-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--row, 0) * 35ms);
+  }
+  .work-reveal.is-on.is-settled .prod-item .prod-item-dot,
+  .work-reveal.is-on.is-settled .prod-item.sel .prod-item-dot {
+    animation: none;
   }
 }
 

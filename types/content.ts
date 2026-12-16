@@ -65,7 +65,7 @@ export type Project = {
   hue: number;
   /** Short role/meta line shown beside the year, e.g. 'Full-stack · game design'. */
   role: string;
-  /** Three honest highlight bullets shown in the featured panel. */
+  /** Four honest highlight bullets shown in the featured panel. */
   highlights: string[];
   /** Abbreviated display name for the index list when `title` is long. */
   short?: string;
@@ -73,6 +73,22 @@ export type Project = {
     src: string;
     alt: string;
     aspect?: number;
+  };
+  /**
+   * Background image for the Work panel's top plate (the "Fig · NN" strip),
+   * shown tinted + darkened behind the figure tag and ghost number. Lives at
+   * /public/projects/<slug>/card.webp. `invert` flips a light-background chart
+   * (white plot area) to dark while roughly keeping its hues, so it sits in the
+   * dark card; `position` is the object-position for the strip's cover crop.
+   * `fit: 'contain'` shows the whole image at the strip's height instead of
+   * filling its width (for a subject that must stay fully in frame), with the
+   * left/right edges faded into the card.
+   */
+  cardImage?: {
+    src: string;
+    invert?: boolean;
+    position?: string;
+    fit?: 'cover' | 'contain';
   };
   links?: {
     live?: string;

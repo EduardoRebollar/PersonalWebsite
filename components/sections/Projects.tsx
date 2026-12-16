@@ -179,6 +179,10 @@ export function Projects() {
   // other sections), so the slow develop/print plays in front of the visitor.
   const revealRef = useRef<HTMLDivElement>(null);
   const inView = useInView(revealRef, { once: true, margin: '0px 0px -45% 0px' });
+  // Flips once the entrance's last beat (the index foot) finishes, switching
+  // rows shown by a later filter change to a quick print-in instead of
+  // replaying the slow first-reveal stagger (see `.is-settled` in globals.css).
+  const [settled, setSettled] = useState(false);
   // `sel` only falls through to undefined if the active filter matches nothing
   // (can't happen with the current data, but keeps the indexing type-safe).
   if (!sel) return null;
@@ -213,11 +217,36 @@ export function Projects() {
         <div
           id="work-controls"
           ref={revealRef}
-          className={cn('prod-grid work-reveal', inView && 'is-on')}
+          className={cn('prod-grid work-reveal', inView && 'is-on', settled && 'is-settled')}
         >
           {/* ---- featured panel ---- */}
           <div className="prod-feat" style={featStyle}>
             <div className="prod-vis">
+              {/* Every build's plate image is stacked here and the selected one
+                  crossfades in, so switching never waits on a fresh load.
+                  Decorative (alt=""), and lazy so React 19 Float doesn't
+                  preload them at startup (see CLAUDE.md). */}
+              {projects.map((p) =>
+                p.cardImage ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- small pre-optimized webp in a CSS-cropped strip; next/image adds nothing here
+                  <img
+                    key={p.slug}
+                    src={p.cardImage.src}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    decoding="async"
+                    className={cn(
+                      'prod-vis-img',
+                      p.cardImage.invert && 'invert',
+                      p.cardImage.fit === 'contain' && 'contain',
+                      p.slug === sel.slug && 'on',
+                    )}
+                    style={{ objectPosition: p.cardImage.position ?? 'center' }}
+                  />
+                ) : null,
+              )}
+              <span className="prod-vis-shade" aria-hidden="true" />
               <span className="prod-vis-no" aria-hidden="true">
                 {selNo}
               </span>
@@ -333,13 +362,14 @@ export function Projects() {
             <div
               id="prod-list"
               className="prod-list"
+              style={{ '--rows': projects.length } as CSSProperties}
               role="listbox"
               aria-label="Projects"
               tabIndex={0}
               aria-activedescendant={`prod-opt-${sel.slug}`}
               onKeyDown={onKeyDown}
             >
-              {list.map((p) => (
+              {list.map((p, i) => (
                 <button
                   key={p.slug}
                   id={`prod-opt-${p.slug}`}
@@ -349,7 +379,11 @@ export function Projects() {
                   aria-selected={p.slug === selSlug}
                   className={cn('prod-item', p.slug === selSlug && 'sel')}
                   style={
-                    { '--i-accent': p.accent, '--i-tint': tint(p.hue, 0.17, 0.045) } as CSSProperties
+                    {
+                      '--i-accent': p.accent,
+                      '--i-tint': tint(p.hue, 0.17, 0.045),
+                      '--row': i,
+                    } as CSSProperties
                   }
                   onMouseEnter={() => setSelSlug(p.slug)}
                   onClick={() => setSelSlug(p.slug)}
@@ -370,6 +404,9 @@ export function Projects() {
             <div
               className="prod-index-foot"
               style={{ '--foot-accent': sel.accent } as CSSProperties}
+              onAnimationEnd={(e) => {
+                if (e.target === e.currentTarget) setSettled(true);
+              }}
             >
               <span className="bf-count">
                 <span className="bf-count-cur">{String(pos + 1).padStart(2, '0')}</span>
