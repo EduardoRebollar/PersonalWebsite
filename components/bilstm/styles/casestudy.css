@@ -22,6 +22,15 @@
   initial-value: 140%;
 }
 
+/* Freshly shown text settles in (see `.bl-swap`). Top level, not in @theme,
+   so Tailwind can't tree-shake it. */
+@keyframes bl-swap {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
 /* ---- Root and tokens ------------------------------------------------------ */
 .bl-cs {
   /* Distance from the window edge to each thread. */
@@ -409,6 +418,148 @@
 }
 .bl-cs .bl-word:active {
   transform: scale(0.97);
+}
+
+/* ---- Edge threads past the controls (with their needles) ---------------------- */
+.bl-cs .bl-run {
+  position: relative;
+  padding: 0 var(--e);
+}
+/* Each edge thread carries a small needle that rides along as you scroll.
+   Sticky needs `overflow-x: clip` (not `hidden`) on the root. */
+.bl-cs .bl-edge svg {
+  position: sticky;
+  top: 400px;
+  display: block;
+  width: 24px;
+  height: 118px;
+  margin-left: -8px;
+}
+
+/* ---- 3. Stage controls --------------------------------------------------------- */
+.bl-cs .bl-trio {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr) minmax(0, 1fr);
+  gap: 32px 34px;
+  align-items: start;
+  padding: 26px clamp(26px, 3.6vw, 52px) 44px;
+}
+.bl-cs .bl-trio__side {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.bl-cs .bl-trio__side--end {
+  justify-self: end;
+  align-items: flex-end;
+  text-align: right;
+}
+.bl-cs .bl-trio__name {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.bl-cs .bl-trio__count {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.4;
+}
+.bl-cs .bl-trio__count > span {
+  display: inline-block;
+}
+.bl-cs .bl-ffnn-text {
+  color: var(--ffnn-text);
+}
+.bl-cs .bl-bilstm-text {
+  color: var(--bilstm);
+}
+/* min-height so a longer sentence never pushes the page around. */
+.bl-cs .bl-trio__say {
+  margin: 0;
+  max-width: 34ch;
+  min-height: 6.4em;
+  color: var(--t-2);
+}
+.bl-cs .bl-trio__mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+.bl-cs .bl-trio__tools {
+  width: 100%;
+  min-height: 104px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.bl-cs .bl-trio__hint {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.4;
+}
+.bl-cs .bl-trio__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.bl-cs .bl-trio__scrub {
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.bl-cs .bl-trio__scrub input[type='range'] {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--bilstm);
+  cursor: ew-resize;
+  background: transparent;
+}
+.bl-cs .bl-trio__scrub .bl-pill {
+  flex: none;
+}
+.bl-cs .bl-trio__caption {
+  margin: 0;
+  max-width: 56ch;
+  min-height: 3em;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--t-4);
+  text-wrap: balance;
+}
+/* The smaller action buttons inside a control panel. */
+.bl-cs .bl-pill--sm {
+  min-height: 44px;
+  font-size: 16px;
+}
+
+/* Freshly shown text settles in. */
+.bl-cs .bl-swap {
+  animation: bl-swap 0.3s var(--out) backwards;
+}
+
+@media (max-width: 860px) {
+  .bl-cs .bl-trio {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+  .bl-cs .bl-trio__mid {
+    order: -1;
+  }
+  .bl-cs .bl-edge svg {
+    width: 18px;
+    height: 88px;
+    margin-left: -6px;
+  }
 }
 
 @media (max-width: 860px) {

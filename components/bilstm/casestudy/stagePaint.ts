@@ -18,6 +18,7 @@ import {
   blend,
   mixRgb,
   passes,
+  spot,
   threadPoints,
   yarn,
   type Rgb,
@@ -108,6 +109,19 @@ export function restFrame(mode: Mode, covered: readonly WordId[], order: readonl
   };
 }
 
+/**
+ * The BiLSTM's replay progress in words. `pos` runs 0 to 7; a word is done
+ * when both needles (one from each end) have passed it.
+ */
+export function headSay(pos: number): string {
+  if (pos >= 6.99) return 'Read from both ends';
+  const ends = Math.min(7, Math.floor(pos + 0.5));
+  const both = HOME.filter((i) => pos >= i + 0.5 && pos >= 6.5 - i).length;
+  if (ends === 0) return 'Nothing read yet';
+  if (both === 0) return `${ends} ${ends === 1 ? 'word' : 'words'} in from each end`;
+  return `${both} of 7 read from both sides`;
+}
+
 /* ---- Painter ------------------------------------------------------------- */
 
 // Base strand shadow → yarn color as a word rushes; white when patched.
@@ -127,7 +141,12 @@ const WHITE: [Rgb, Rgb] = [
 ];
 
 type Strand = { base: SVGPathElement; plies: SVGPathElement };
-type WordDom = { row: HTMLElement; word: HTMLElement; strand: Record<Side, Strand> };
+type WordDom = {
+  row: HTMLElement;
+  word: HTMLElement;
+  strand: Record<Side, Strand>;
+  bead: Record<Side, SVGCircleElement>;
+};
 
 const one = <T extends Element>(root: ParentNode, sel: string): T | null => root.querySelector<T>(sel);
 
@@ -141,6 +160,7 @@ export class StagePainter {
   private half: number[] = HOME.map(() => 40);
   private kept = new Map<string, string>();
   private thin = new Map<SVGPathElement, boolean>();
+  private rowAt = new Map<HTMLElement, string>();
 
   private constructor(
     private readonly section: HTMLElement,
@@ -167,8 +187,15 @@ export class StagePainter {
       const lt = one<SVGPathElement>(svg, `[data-lt="${b}"]`);
       const rb = one<SVGPathElement>(svg, `[data-r="${b}"]`);
       const rt = one<SVGPathElement>(svg, `[data-rt="${b}"]`);
-      if (!row || !word || !lb || !lt || !rb || !rt) return null;
-      words.push({ row, word, strand: { l: { base: lb, plies: lt }, r: { base: rb, plies: rt } } });
+      const sl = one<SVGCircleElement>(svg, `[data-sl="${b}"]`);
+      const sr = one<SVGCircleElement>(svg, `[data-sr="${b}"]`);
+      if (!row || !word || !lb || !lt || !rb || !rt || !sl || !sr) return null;
+      words.push({
+        row,
+        word,
+        strand: { l: { base: lb, plies: lt }, r: { base: rb, plies: rt } },
+        bead: { l: sl, r: sr },
+      });
     }
     const sl = one<SVGGElement>(svg, '[data-spool="l"]');
     const sr = one<SVGGElement>(svg, '[data-spool="r"]');
@@ -216,6 +243,30 @@ export class StagePainter {
     return true;
   }
 
+  /**
+   * Moves a white bead `k` (0 to 1) of the way along a word's thread, from the
+   * word to its spool. It fades out as it lands. Pass null to hide it.
+   */
+  bead(side: Side, b: WordId, at: { slot: number; dx: number; k: number } | null): void {
+    const dot = this.words[b]?.bead[side];
+    if (!dot) return;
+    if (!at || !this.box) {
+      dot.setAttribute('opacity', '0');
+      return;
+    }
+    const pts = threadPoints(this.box, this.half[b] ?? 40, at.slot, at.dx, side);
+    const [x, y] = spot(pts, pts[pts.length - 1]![2] * at.k);
+    dot.setAttribute('cx', x.toFixed(1));
+    dot.setAttribute('cy', y.toFixed(1));
+    dot.setAttribute('opacity', Math.min(1, (1 - at.k) / 0.08).toFixed(2));
+  }
+
+  /** Stacks a moving word: longer trips pass over shorter ones. */
+  raise(b: WordId, z: number): void {
+    const row = this.words[b]?.row;
+    if (row) row.style.zIndex = String(z);
+  }
+
   paint(f: StageFrame): void {
     const box = this.box;
     if (!box) return;
@@ -260,7 +311,11 @@ export class StagePainter {
         base.style.opacity = String(op);
         plies.style.opacity = String(op * (1 - v.rush));
       }
-      d.row.style.transform = `translate3d(${v.x.toFixed(1)}px,${(v.y * 100).toFixed(2)}%,0)`;
+      const at = `translate3d(${v.x.toFixed(1)}px,${(v.y * 100).toFixed(2)}%,0)`;
+      if (this.rowAt.get(d.row) !== at) {
+        this.rowAt.set(d.row, at);
+        d.row.style.transform = at;
+      }
     });
 
     (['l', 'r'] as const).forEach((z) => {
