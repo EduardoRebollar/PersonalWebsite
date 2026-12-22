@@ -1,9 +1,12 @@
 import '@/components/bilstm/styles/casestudy.css';
+import { AnswerPatch } from './AnswerPatch';
+import { BilstmFooter } from './BilstmFooter';
 import { CareLabel } from './CareLabel';
 import { CaseStudyShell } from './CaseStudyShell';
 import { Cord } from './Cord';
 import { EdgeRun } from './EdgeRun';
 import { Hoop } from './Hoop';
+import { LooseEnds } from './LooseEnds';
 import { Reveal } from './Reveal';
 import { Scarves } from './Scarves';
 import { ScoreTables } from './ScoreTables';
@@ -145,6 +148,13 @@ export function BilstmCaseStudy() {
           <ScoreTables />
         </section>
       </EdgeRun>
+
+      {/* 11. The threads tie on a button: the answer patch. */}
+      <AnswerPatch />
+
+      {/* 12. Four open questions, then the way out. */}
+      <LooseEnds />
+      <BilstmFooter />
     </CaseStudyShell>
   );
 }

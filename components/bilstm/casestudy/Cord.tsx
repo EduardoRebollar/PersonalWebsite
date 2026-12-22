@@ -30,20 +30,24 @@ function paint(paths: Map<Strand, SVGPathElement>, c: CordPaths, thick: number) 
 }
 
 type CordProps = {
-  kind: Exclude<CordKind, 'join'>;
+  kind: CordKind;
   /** Box height, px. */
   height: number;
   /** Draw time once it arrives, seconds. */
   duration: number;
+  /** Called once the cord has finished drawing (the join cord ties its button on here). */
+  onDrawn?: () => void;
 };
 
 /**
  * The two edge threads between sections, drawn once when the cord reaches
- * the 72% line (1.7 s in, 1.1 s out). Path data is computed from the measured
+ * the 72% line (1.7 s in, 1.1 s out, 1.2 s join). Once drawn, the wrapper
+ * gets `.is-drawn` (CSS keys the answer patch's button on it) and
+ * `onDrawn` runs. Path data is computed from the measured
  * box and written straight to the DOM; a resize redraws at the current
  * progress. Reduced motion draws it finished.
  */
-export function Cord({ kind, height, duration }: CordProps) {
+export function Cord({ kind, height, duration, onDrawn }: CordProps) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const boxRef = useRef<HTMLDivElement | null>(null);
 
@@ -57,7 +61,12 @@ export function Cord({ kind, height, duration }: CordProps) {
       if (el) paths.set(k, el);
     });
 
+    wrap.classList.remove('is-drawn');
     const calm = prefersReducedMotion();
+    const drawn = () => {
+      wrap.classList.add('is-drawn');
+      onDrawn?.();
+    };
     const at = { q: calm ? 1 : 0 };
     const draw = () => {
       const w = box.offsetWidth;
@@ -67,6 +76,7 @@ export function Cord({ kind, height, duration }: CordProps) {
       paint(paths, cordPaths(kind, w, box.offsetHeight, thick, at.q), thick);
     };
     draw();
+    if (calm) drawn();
 
     const ro = new ResizeObserver(draw);
     ro.observe(wrap);
@@ -75,7 +85,7 @@ export function Cord({ kind, height, duration }: CordProps) {
       ? () => {}
       : playOnce(box, 'draw', () => {
           ctx.add(() => {
-            gsap.to(at, { q: 1, duration, ease: EASE.io, onUpdate: draw });
+            gsap.to(at, { q: 1, duration, ease: EASE.io, onUpdate: draw, onComplete: drawn });
           });
         });
 
@@ -84,7 +94,7 @@ export function Cord({ kind, height, duration }: CordProps) {
       ro.disconnect();
       ctx.revert();
     };
-  }, [kind, duration]);
+  }, [kind, duration, onDrawn]);
 
   return (
     <div className="bl-cord" ref={wrapRef}>
