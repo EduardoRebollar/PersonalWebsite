@@ -5,8 +5,8 @@ import { Container } from '@/components/ui/primitives/Container';
 import { Pill } from '@/components/ui/primitives/Pill';
 import { LaHistoryCaseStudy } from '@/components/laHistory/casestudy/LaHistoryCaseStudy';
 import { EconWagesCaseStudy } from '@/components/econWages/casestudy/EconWagesCaseStudy';
+import { BilstmCaseStudy } from '@/components/bilstm/casestudy/BilstmCaseStudy';
 import { SparklesCore } from '@/components/ui/backgrounds/sparkles';
-import { StarfieldBackground } from '@/components/ui/backgrounds/StarfieldBackground';
 import { BackgroundBeams } from '@/components/ui/backgrounds/BackgroundBeams';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { projects } from '@/content/data/projects';
@@ -94,6 +94,18 @@ export default async function ProjectPage({
     );
   }
 
+  // BiLSTM vs FFNN is a bespoke, full-bleed "sewn" case study (two threads,
+  // one per model, run the length of the page) rather than the standard MDX
+  // article. The MDX loader is still required above so the route resolves.
+  if (slug === 'bilstm-vs-ffnn') {
+    return (
+      <>
+        {project && <JsonLd data={projectArticleSchema(project)} />}
+        <BilstmCaseStudy />
+      </>
+    );
+  }
+
   const { default: MDXContent } = await loader();
 
   return (
@@ -115,17 +127,6 @@ export default async function ProjectPage({
             particleColor="#ffffff"
             className="h-full w-full"
           />
-        </div>
-      )}
-      {slug === 'bilstm-vs-ffnn' && (
-        // Same starfield as the Contact section, fixed full-bleed behind the
-        // case study. Negative-z keeps it behind the article's prose; masked
-        // top/bottom so it fades into the page edges.
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-0 -z-10 mx-auto max-w-[calc(var(--container-shell)*1.5)] overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_12%,black_88%,transparent)]"
-        >
-          <StarfieldBackground />
         </div>
       )}
       {slug === 'reddit-sentiment' && (

@@ -24,7 +24,6 @@ const nextConfig = {
       'lucide-react',
       '@nivo/bar',
       '@nivo/line',
-      '@nivo/heatmap',
     ],
   },
   images: {

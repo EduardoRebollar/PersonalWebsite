@@ -62,18 +62,18 @@ export const projects: Project[] = [
     title: 'BiLSTM vs FFNN for Toxicity Detection',
     short: 'BiLSTM vs FFNN',
     tagline:
-      'Two neural architectures, six toxicity labels, one question: does attention earn its keep?',
+      'Two AI models learn to spot toxic comments from the same examples. Does reading words in context help?',
     year: 2025,
     tier: 'hero',
-    tech: ['Python', 'PyTorch', 'NLTK', 'ML'],
+    tech: ['Python', 'PyTorch', 'scikit-learn', 'ML'],
     accent: '#fb923c',
     hue: 28,
     role: 'ML · model evaluation',
-    cardImage: { src: '/projects/bilstm-vs-ffnn/card.webp', invert: true },
+    cardImage: { src: '/projects/bilstm-vs-ffnn/card.webp' },
     highlights: [
       'BiLSTM vs. feed-forward baseline',
       'Six-label toxicity classification',
-      'Attention curbs over-flagging on rare labels',
+      '529 fewer false alarms on common types',
       'Jigsaw dataset, one shared pipeline',
     ],
     links: {

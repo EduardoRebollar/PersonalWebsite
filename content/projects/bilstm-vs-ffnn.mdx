@@ -1,55 +1,32 @@
-import vizData from '@/content/data/bilstm-predictions.json';
-
 ## The question
 
-Manually moderating online toxicity is expensive and inconsistent, so social platforms increasingly lean on automated classifiers. But how much does the model's architecture really matter once you fix the data, the preprocessing, and the training budget?
+Checking online comments by hand is expensive, and people don't always agree. So social platforms lean on AI to help. I wanted to test one thing fairly: if two AI models learn from the same comments, how much does the way they're built matter?
 
-I built two multi-label toxicity classifiers on the [Jigsaw Toxic Comment Classification](https://www.kaggle.com/c/jigsaw-toxic-comment-classification-challenge) dataset — a feedforward baseline and a bidirectional LSTM with attention — and held *everything else* constant: the same 20k-token vocabulary, the same 75-token sequence length, the same `BCEWithLogitsLoss`, the same six toxicity labels (`toxic`, `severe_toxic`, `obscene`, `threat`, `insult`, `identity_hate`). The only thing varying was the network in the middle.
+## What I built
 
-## Approach
+Two models that look for six types of toxic comment, trained on 39,892 Wikipedia comments from the [Jigsaw Toxic Comment Classification](https://www.kaggle.com/c/jigsaw-toxic-comment-classification-challenge) dataset.
 
-**The baseline** is a feedforward network — an embedding layer, two dense ReLU layers with dropout, and a six-headed sigmoid output. No recurrence, no attention. It reads the input as a bag of tokens.
+**The FFNN** looks at each word on its own, counts them all equally, then decides. Word order makes no difference to it.
 
-**The advanced model** is a bidirectional LSTM with attention — embeddings flow through a BiLSTM, an attention layer scores the timesteps, and the weighted hidden states feed a six-headed sigmoid output. The architecture has access to *order* and *context*, which a feedforward bag-of-tokens model has thrown away.
+**The BiLSTM** reads the words forwards and backwards, so each word is read together with its neighbors, and it learns how much attention to give each one.
+
+Everything else was the same: the same 20,000-word list, the same 75-word limit, the same 25 rounds of training and the same cutoff for flagging a comment.
 
 <TechStack items={['Python', 'PyTorch', 'pandas', 'NumPy', 'scikit-learn', 'Matplotlib', 'Seaborn']} />
 
-The training pipeline was the careful part. Tokenization, vocabulary capping at 20k, sequence padding/truncation at 75, label re-balancing, train/val/test splits — all factored so a single `train.py` produces both models from the same data path. That's the part of the project I want to point to: the *experiment*, not the leaderboard.
+## What I found
 
-## What the comparison surfaced
+**The BiLSTM wins when it has plenty of examples to learn from.** I tested both models on 7,979 comments they had never seen. On the three most common types, the BiLSTM raised 529 fewer false alarms and got the better score every time. It got everything right on 82.7% of comments, against 78.3% for the FFNN.
 
-<SignedGapPanel data={vizData} />
+The simple model did a little better on all three rare types, and on average it caught slightly more, about 89% against 87%.
 
-Across the six labels, the BiLSTM and FFNN agreed strongly on the easy categories (`toxic`, `obscene`) and disagreed most on the rarer, context-heavy ones (`threat`, `identity_hate`). The feedforward model tended to over-predict — louder confidence on more comments — while the BiLSTM held back unless the surrounding tokens lined up.
+## What I can't settle
 
-The underlying distributions back this up. Where the FFNN's mass sits well to the right of zero on the rare labels, the BiLSTM keeps a heavier left tail — fewer high-confidence predictions on the categories where over-flagging would be costly.
+- **Not enough rare examples.** Only 13 of the test comments were threats, so a single mistake changes the result a lot.
+- **Three changes at once.** The BiLSTM reads in order, uses attention, and is much bigger. I can't tell which one helped.
+- **Starting from zero.** Both models began with no idea what any word means. Next, I'd start with GloVe or fastText.
+- **One cutoff for everything.** Next, I'd set a separate cutoff for each type.
 
-<HistogramsGrid data={vizData} />
+[Read the paper (PDF) ↗](/projects/bilstm-vs-ffnn/paper.pdf)
 
-<MeansBar data={vizData} />
-
-<MetricsDashboard data={vizData} />
-
-Subtracting the BiLSTM's prediction from the FFNN's, per comment per label, makes the asymmetry direct: positive differences (blue tint) dominate exactly the labels where the BiLSTM's restraint is the desirable behavior.
-
-<DiffDistGrid data={vizData} />
-
-<ScatterDensityGrid data={vizData} />
-
-The headline: **the attention layer earns its keep on the labels that matter most for safety** — the ones where over-flagging would be costly, and where the BiLSTM's restraint is the desirable behavior. On the bulk classes, the architecture difference is marginal.
-
-## What I'd do next
-
-A few directions I'd take the project in:
-
-- **Pretrained embeddings** (GloVe, fastText) instead of training from scratch — most of the FFNN's deficit is probably representation-quality, not architecture.
-- **Transformer fine-tune** as a third arm — a 4M-parameter BiLSTM was the right scope for a coursework project, but the conversation has clearly moved on from custom RNNs.
-- **Per-class threshold calibration** — the multi-label setup means a single decision threshold isn't optimal for all six labels simultaneously.
-
-## Read the paper
-
-The full write-up — methodology, hyperparameters, ablations, discussion — lives in the project's research report:
-
-[Download paper (PDF, ~4 MB) ↗](/projects/bilstm-vs-ffnn/paper.pdf)
-
-Source on [GitHub](https://github.com/EduardoRebollar/BiLSTM-vs-Feedforward-Neural-Networks-for-Toxicity-Detection).
+[View the code on GitHub ↗](https://github.com/EduardoRebollar/BiLSTM-vs-Feedforward-Neural-Networks-for-Toxicity-Detection)
