@@ -32,7 +32,6 @@
     "@next/mdx": "^16.2.6",
     "@nivo/bar": "0.87.0",
     "@nivo/core": "0.87.0",
-    "@nivo/heatmap": "0.87.0",
     "@nivo/line": "0.87.0",
     "@splinetool/react-spline": "^4.1.0",
     "@splinetool/runtime": "^1.12.94",

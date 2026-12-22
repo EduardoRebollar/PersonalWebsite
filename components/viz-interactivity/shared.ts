@@ -1,7 +1,7 @@
 // Subject-specific palette + data-shape types for the InteractivityViz
 // dashboard. Generic chart chrome (fontStack, nivoTheme, chartNeutrals)
-// is imported from lib/nivo-theme so this directory stays in sync with
-// viz-bilstm.
+// is imported from lib/nivo-theme, shared with any other Nivo chart on
+// the site.
 
 import { chartNeutrals, fontStack, nivoTheme } from "@/lib/nivo-theme";
 

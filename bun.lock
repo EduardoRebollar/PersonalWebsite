@@ -11,7 +11,6 @@
         "@next/mdx": "^16.2.6",
         "@nivo/bar": "0.87.0",
         "@nivo/core": "0.87.0",
-        "@nivo/heatmap": "0.87.0",
         "@nivo/line": "0.87.0",
         "@splinetool/react-spline": "^4.1.0",
         "@splinetool/runtime": "^1.12.94",
@@ -234,8 +233,6 @@
     "@nivo/colors": ["@nivo/colors@0.87.0", "", { "dependencies": { "@nivo/core": "0.87.0", "@types/d3-color": "^3.0.0", "@types/d3-scale": "^4.0.8", "@types/d3-scale-chromatic": "^3.0.0", "@types/prop-types": "^15.7.2", "d3-color": "^3.1.0", "d3-scale": "^4.0.2", "d3-scale-chromatic": "^3.0.0", "lodash": "^4.17.21", "prop-types": "^15.7.2" }, "peerDependencies": { "react": ">= 16.14.0 < 19.0.0" } }, "sha512-S4pZzRGKK23t8XAjQMhML6wwsfKO9nH03xuyN4SvCodNA/Dmdys9xV+9Dg/VILTzvzsBTBGTX0dFBg65WoKfVg=="],
 
     "@nivo/core": ["@nivo/core@0.87.0", "", { "dependencies": { "@nivo/tooltip": "0.87.0", "@react-spring/web": "9.4.5 || ^9.7.2", "@types/d3-shape": "^3.1.6", "d3-color": "^3.1.0", "d3-format": "^1.4.4", "d3-interpolate": "^3.0.1", "d3-scale": "^4.0.2", "d3-scale-chromatic": "^3.0.0", "d3-shape": "^3.2.0", "d3-time-format": "^3.0.0", "lodash": "^4.17.21", "prop-types": "^15.7.2" }, "peerDependencies": { "react": ">= 16.14.0 < 19.0.0" } }, "sha512-yEQWJn7QjWnbmCZccBCo4dligNyNyz3kgyV9vEtcaB1iGeKhg55RJEAlCOul+IDgSCSPFci2SxTmipE6LZEZCg=="],
-
-    "@nivo/heatmap": ["@nivo/heatmap@0.87.0", "", { "dependencies": { "@nivo/annotations": "0.87.0", "@nivo/axes": "0.87.0", "@nivo/colors": "0.87.0", "@nivo/core": "0.87.0", "@nivo/legends": "0.87.0", "@nivo/scales": "0.87.0", "@nivo/tooltip": "0.87.0", "@react-spring/web": "9.4.5 || ^9.7.2", "@types/d3-scale": "^4.0.8", "d3-scale": "^4.0.2" }, "peerDependencies": { "react": ">= 16.14.0 < 19.0.0" } }, "sha512-tWNfk6S2g72vutQTKG67MqfbCnE1w9mdrf9FoWvE4FFg9dzwNGDhMHTNXFz5+r4cANh6W9bLNMWrvPLJBAoXhQ=="],
 
     "@nivo/legends": ["@nivo/legends@0.87.0", "", { "dependencies": { "@nivo/colors": "0.87.0", "@nivo/core": "0.87.0", "@types/d3-scale": "^4.0.8", "d3-scale": "^4.0.2" }, "peerDependencies": { "react": ">= 16.14.0 < 19.0.0" } }, "sha512-bVJCeqEmK4qHrxNaPU/+hXUd/yaKlcQ0yrsR18ewoknVX+pgvbe/+tRKJ+835JXlvRijYIuqwK1sUJQIxyB7oA=="],
 
