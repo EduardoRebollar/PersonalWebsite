@@ -180,7 +180,7 @@ export function LeadStory() {
               <div className="v">{pct(nonY)}</div>
             </div>
             <div className="cell">
-              <div className="k">Gap · AI effect</div>
+              <div className="k">Difference</div>
               <div className={`v ${ahead ? 'pos' : even ? '' : 'neg'}`}>
                 {even ? '±0.0%' : pct(gap)}
               </div>
@@ -196,7 +196,7 @@ export function LeadStory() {
               </span>
             </div>
             <input
-              className="ew-lead-range"
+              className={`ew-lead-range${ahead || even ? '' : ' is-neg'}`}
               type="range"
               min={EXP_MIN}
               max={EXP_MAX}
@@ -275,7 +275,7 @@ export function LeadStory() {
                 transform={`translate(12 ${(PT + H - PB) / 2}) rotate(-90)`}
                 textAnchor="middle"
               >
-                Wage premium · log pts
+                Pay gain vs. year zero
               </text>
 
               {/* illustrative scatter cloud — settles in (fade + focus) on draw */}

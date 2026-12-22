@@ -20,10 +20,17 @@ import { useRevealEach } from './RevealEach';
  * (useRevealEach adds `.in` per <li>).
  */
 
+/* Spark geometry — must match `.ew-tl-spark` in casestudy.css: the track starts
+   TRACK_TOP px below the list top and ends (TRACK_INSET − TRACK_TOP) px above its
+   bottom; the spark band is SPARK_LEN px tall. */
+const TRACK_TOP = 10;
+const TRACK_INSET = 22;
+const SPARK_LEN = 80;
+
 const ERA_ORDER: LiteratureBrief['kind'][] = ['wage', 'theory', 'ai'];
 
 const ERA: Record<LiteratureBrief['kind'], { label: string; sub?: string }> = {
-  wage: { label: 'Wage structure · the priors' },
+  wage: { label: 'What already shapes pay' },
   theory: { label: 'The question' },
   ai: { label: 'The AI productivity wave', sub: 'three field studies in three years' },
 };
@@ -61,6 +68,39 @@ export function WageTimeline() {
     return () => {
       io.disconnect();
       window.clearInterval(failsafe);
+    };
+  }, [pathname]);
+
+  // "Alive" loop: a spark travels down the spine and each node flashes as it
+  // passes. The spark's travel distance (`--tl-track`, px) and each row's
+  // arrival fraction (`--tl-at`, 0–1 of the cycle) are measured here and written
+  // straight to the DOM, so the CSS keyframes stay in sync with the real layout
+  // (re-measured on resize). A live observer toggles `.is-live` so the loop
+  // pauses while the timeline is offscreen (the site's offscreen-pause rule).
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => {
+      const track = Math.max(1, el.clientHeight - TRACK_INSET);
+      el.style.setProperty('--tl-track', `${track}px`);
+      el.querySelectorAll<HTMLLIElement>('.ew-tl-item').forEach((li) => {
+        const node = getComputedStyle(li, '::before');
+        const y =
+          li.offsetTop + parseFloat(node.top) + parseFloat(node.height) / 2 - TRACK_TOP;
+        const at = (y + SPARK_LEN / 2) / (track + SPARK_LEN);
+        li.style.setProperty('--tl-at', Math.min(1, Math.max(0, at)).toFixed(4));
+      });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    const live = new IntersectionObserver((entries) => {
+      el.classList.toggle('is-live', entries.some((e) => e.isIntersecting));
+    });
+    live.observe(el);
+    return () => {
+      ro.disconnect();
+      live.disconnect();
     };
   }, [pathname]);
 
@@ -106,13 +146,14 @@ export function WageTimeline() {
     <li className="ew-tl-item is-capstone" data-reveal="" key="capstone">
       <div className="ew-tl-year">2026</div>
       <div className="ew-tl-body">
+        <span className="ew-tl-kicker">Front page</span>
         <div className="ew-tl-head">
           <span className="ew-tl-who">This paper · Rebollar</span>
           <span className="ew-tl-method">SO 2025 · N&nbsp;=&nbsp;{fmt(meta.n)}</span>
         </div>
         <p>
-          Every study above finds AI lifting juniors most. The wage data runs backwards — AI&rsquo;s
-          payoff <em>compounds</em> with experience, widening the gap it was meant to close.
+          Every study above finds AI helps beginners most. The salary data shows the reverse:
+          AI&rsquo;s payoff <em>grows</em> with experience, widening the gap it was supposed to close.
         </p>
       </div>
     </li>,
@@ -120,6 +161,7 @@ export function WageTimeline() {
 
   return (
     <ol className="ew-tl" ref={ref}>
+      <li className="ew-tl-spark" aria-hidden="true" />
       {rows}
     </ol>
   );

@@ -43,7 +43,7 @@ export function WageLevers() {
   return (
     <div className="ew-levers">
       <div className="ew-lever ew-lever-head" aria-hidden="true" data-reveal="">
-        <span className="hlbl">Lever</span>
+        <span className="hlbl">Factor</span>
         <div className="ew-lever-track axis">
           {TICKS.map((t) => (
             <span key={t} className="ew-lever-tick" style={{ left: `${pct(t)}%` }}>
@@ -52,7 +52,7 @@ export function WageLevers() {
             </span>
           ))}
         </div>
-        <span className="hlbl r">Coef.</span>
+        <span className="hlbl r">Effect</span>
       </div>
 
       {main.rows.map((r) => (

@@ -70,11 +70,11 @@ export function EconWagesCaseStudy() {
             as="p"
             className="bs-standfirst"
             segments={[
-              { text: 'Productivity research expects AI to' },
+              { text: 'Studies say AI should help beginners' },
               { text: 'close', className: 'sf-close' },
-              { text: 'the experience gap. The salary data tells a different story — it' },
+              { text: 'the gap with experienced developers. Salary data shows the opposite: AI' },
               { text: 'widens', className: 'sf-widen' },
-              { text: 'them.' },
+              { text: 'it.' },
             ]}
           />
           <Reveal>
@@ -108,29 +108,28 @@ export function EconWagesCaseStudy() {
           <SplitText
             as="h2"
             className="bs-head"
-            text="A result that runs backwards from the hypothesis"
+            text="The result was the opposite of what I expected"
           />
           {/* two scroll beats: the upper half (prior + hero claim) reveals as one
               group, the lower half (turn + mechanism + stakes) on its own later */}
           <RevealEach className="ew-finding">
             <div className="ew-finding-setup" data-reveal="finding-top">
-              <span className="ew-finding-cap">The prior</span>
+              <span className="ew-finding-cap">The expectation</span>
               <p>
-                Every recent study of AI and productivity points the same way: the tools help the
-                least-experienced workers most, handing novices the know-how that seniors spent
-                years acquiring. So the prior was clean — AI should <strong>substitute</strong> for
-                experience and the interaction term should land <strong>negative</strong>.
+                Recent studies of AI at work all point the same way: the tools help beginners the
+                most, giving them know-how that senior workers took years to build. So I expected AI
+                to <strong>replace</strong> experience and <strong>shrink</strong> the pay gap
+                between junior and senior developers.
               </p>
             </div>
 
             <div className="ew-finding-hero" data-reveal="finding-top">
               <p>
-                It landed positive, and significantly so. In this sample AI <em>complements</em>{' '}
-                experience: a year on the job is worth about <strong className="pct">2.0%</strong>{' '}
-                to a developer who doesn&rsquo;t use AI and <strong className="pct">3.3%</strong> to
-                one who does — a return roughly{' '}
-                <strong>{R.gapPct}% larger</strong>. The benefit isn&rsquo;t spread evenly. It pools
-                at the senior end.
+                The data showed the reverse. AI <em>adds to</em> experience instead of replacing it:
+                each extra year on the job raises pay about{' '}
+                <strong className="pct">2.0%</strong> for developers who don&rsquo;t use AI and{' '}
+                <strong className="pct">3.3%</strong> for those who do. That&rsquo;s a yearly raise
+                about <strong>{R.gapPct}% bigger</strong>, and it goes mostly to senior developers.
               </p>
             </div>
 
@@ -149,20 +148,19 @@ export function EconWagesCaseStudy() {
             </div>
 
             <div className="ew-finding-mech" data-reveal="finding-bottom">
-              <span className="ew-finding-cap">The mechanism</span>
+              <span className="ew-finding-cap">How it works</span>
               <p>
-                Because the AI level effect is negative (<span className="ew-num neg">−14.8%</span>{' '}
-                at zero experience) while the interaction is positive, the total AI effect{' '}
-                <em>flips sign</em> with tenure. Solve it for zero and the break-even sits at{' '}
-                <span className="ew-num">11.38 yrs</span>: below it, AI users earn less than
-                non-users; above it, more.
+                AI users just starting out earn <span className="ew-num neg">14.8% less</span> than
+                non-users. But their pay grows faster every year, so they <em>catch up</em> at about{' '}
+                <span className="ew-num">11.4 years</span>. Before that, AI users earn less than
+                non-users; after it, they earn more.
               </p>
             </div>
 
             <div className="ew-finding-stakes" data-reveal="finding-bottom">
               <p>
-                If AI is the <em>great equalizer</em>, the wage data hasn&rsquo;t caught up: on pay,
-                the technology currently rewards the workers who need it least.
+                AI is often called a <em>great equalizer</em>. On pay, so far, it does the opposite:
+                it rewards the developers who need the help least.
               </p>
             </div>
           </RevealEach>
@@ -180,11 +178,11 @@ export function EconWagesCaseStudy() {
                     <SwapIcon s={22} />
                   </span>
                 </div>
-                <p className="gl">β₃ &lt; 0 · hypothesized</p>
+                <p className="gl">AI replaces experience · what I expected</p>
               </div>
               <p className="desc">
-                AI replicates senior know-how and hands it to juniors, closing the wage gap.
-                Brynjolfsson, Peng, and Cui all report exactly this pattern in productivity data.
+                AI gives beginners the know-how seniors spent years learning, so the pay gap
+                shrinks. Brynjolfsson, Peng, and Cui all found this pattern in productivity studies.
               </p>
             </div>
             <div className="ew-ledger-row" data-reveal="">
@@ -198,27 +196,27 @@ export function EconWagesCaseStudy() {
                     <PlusIcon s={22} />
                   </span>
                 </div>
-                <p className="gl">β₃ &gt; 0 · what the data shows</p>
+                <p className="gl">AI boosts experience · what the data shows</p>
               </div>
               <p className="desc">
-                AI multiplies what experience already brings — architecture, review, debugging
-                legacy systems — so seniors pull further ahead while juniors never catch up.
+                AI makes experience worth more. Seniors use it to get even better at the hard parts
+                (system design, code review, fixing old code), so they pull further ahead.
               </p>
             </div>
             <div className="ew-ledger-row is-verdict" data-reveal="">
               <div className="lead">
                 <span className="cn">The verdict</span>
                 <div className="title">
-                  <h4>+0.013</h4>
+                  <h4>+1.3 pts</h4>
                   <span className="ico" aria-hidden="true">
                     <SealCheckIcon s={22} />
                   </span>
                 </div>
-                <p className="gl">t = 7.06 · significant</p>
+                <p className="gl">Extra yearly raise for AI users · statistically significant</p>
               </div>
               <p className="desc">
-                The interaction is positive and survives both robust standard errors and the Mincer
-                correction, so on wages the data hands Story B the win — and it isn&rsquo;t close.
+                The data backs Story B, and it isn&rsquo;t close. The result holds up under the
+                standard statistical checks, so it&rsquo;s very unlikely to be a fluke.
               </p>
             </div>
           </div>
@@ -251,7 +249,7 @@ export function EconWagesCaseStudy() {
                     <span className="sgn">+</span>
                     <NumberTicker value={result.ai} decimalPlaces={1} />%<span className="u">/yr</span>
                   </div>
-                  <div className="k">AI returns</div>
+                  <div className="k">AI users</div>
                 </div>
                 <div className="ew-bento-vs" aria-hidden="true">
                   vs
@@ -261,19 +259,19 @@ export function EconWagesCaseStudy() {
                     <span className="sgn">+</span>
                     <NumberTicker value={result.nonAi} decimalPlaces={1} />%<span className="u">/yr</span>
                   </div>
-                  <div className="k">Non-AI returns</div>
+                  <div className="k">Non-AI users</div>
                 </div>
               </div>
               <div className="ew-bento-crossover">
                 <span className="xo-text">
-                  AI returns clear non-AI &mdash; break-even ·{' '}
+                  AI users catch up at{' '}
                   <span className="v pos inline">
                     <NumberTicker value={result.breakeven} decimalPlaces={1} />
                     <span className="u">yr</span>
                   </span>
                 </span>
                 <span className="ew-bento-note">
-                  Percentages are effects on <b>annual salary</b>.
+                  All percentages are changes in <b>yearly salary</b>.
                 </span>
               </div>
             </div>
@@ -286,7 +284,7 @@ export function EconWagesCaseStudy() {
                 <span className="sgn">&minus;</span>
                 <NumberTicker value={Math.abs(result.beta1 * 100)} decimalPlaces={1} />%
               </div>
-              <div className="k">AI at zero exp</div>
+              <div className="k">AI users&rsquo; starting pay</div>
             </div>
 
             {/* sample band ----------------------------------------------- */}
@@ -330,7 +328,7 @@ export function EconWagesCaseStudy() {
                 <div className="v">
                   <NumberTicker value={sample.medianExpYrs} decimalPlaces={1} />
                 </div>
-                <div className="k">Median yrs exp</div>
+                <div className="k">Median years coding</div>
               </div>
               <div className="ew-bento-cell sample">
                 <span className="ew-bento-ico" aria-hidden="true">
@@ -351,7 +349,7 @@ export function EconWagesCaseStudy() {
           <div className="bs-tablebox">
             <p className="cap">
               <span className="r" aria-hidden="true" />
-              <span className="t">Regression &amp; summary statistics · N = {fmt(meta.n)}</span>
+              <span className="t">Full results · N = {fmt(meta.n)}</span>
               <span className="r" aria-hidden="true" />
             </p>
             <RegressionSummaryTable />
@@ -361,17 +359,17 @@ export function EconWagesCaseStudy() {
         {/* ---- 8 · every lever in the model ---- */}
         <div className="wide" id="model">
           <Reveal>
-            <p className="ew-levers-eyebrow">
-              <span className="dot" aria-hidden="true" />
-              Every lever in the model
-            </p>
+            <div className="bs-divider">
+              <PressLabel>Everything that affects pay</PressLabel>
+            </div>
           </Reveal>
           <SplitText as="h2" className="ew-levers-title" text="What moves a developer’s wage" />
           <Reveal>
             <p className="ew-levers-sub">
-              Every coefficient on log annual salary, on one shared scale — <b>solid</b> bars are
-              significant, <b>hollow</b> are not. <b>Country</b> dwarfs the rest; the interaction
-              (β₃) is tiny but holds up.
+              How much each factor changes yearly salary, all on the same scale. <b>Solid</b> bars
+              are statistically significant; <b>hollow</b> ones are not. Living in a high-income{' '}
+              <b>country</b>{' '}matters far more than anything else. The AI × experience effect is
+              small, but it&rsquo;s real.
             </p>
           </Reveal>
           {/* each lever row reveals (and grows its bar) on its own scroll beat */}
@@ -393,13 +391,14 @@ export function EconWagesCaseStudy() {
           <div className="bs-note">
             <span className="lbl">Editor&rsquo;s note · limitations</span>
             <p>
-              This is a cross-section of self-selected respondents, not a treatment effect — the
-              developers who answer &ldquo;daily&rdquo; are the ones who opted into a long survey
-              about AI. Ability and firm quality bias the AI coefficient up; manager-vs-IC role
-              biases it down.{' '}
+              This is a one-time snapshot of people who chose to answer a long survey about AI,
+              not a controlled experiment. It shows a link, not cause and effect. Developers who use
+              AI daily may also be more skilled or work at better companies, which would make AI
+              look better than it is. Managers, who often earn more but code less, push the other
+              way.{' '}
               <em>
-                The honest headline is narrower: the lab&rsquo;s AI productivity effect does not show
-                up in these salaries.
+                The honest takeaway is narrower: the big productivity gains seen in AI experiments
+                don&rsquo;t show up in these salaries.
               </em>
             </p>
           </div>

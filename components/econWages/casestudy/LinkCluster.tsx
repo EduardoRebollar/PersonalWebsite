@@ -27,7 +27,7 @@ export function EwFooter() {
           <div className="ew-foot-rule" />
         </Reveal>
         <div className="ew-foot-meta">
-          <span className="ew-foot-tag">Cross-section · Not causal</span>
+          <span className="ew-foot-tag">Survey snapshot · A link, not a cause</span>
           <span className="ew-foot-src">
             <em>{meta.dataset}</em>
           </span>

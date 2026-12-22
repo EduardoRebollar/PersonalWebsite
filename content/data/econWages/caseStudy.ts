@@ -76,37 +76,37 @@ export const main = {
     {
       key: 'ai', sym: 'β₁', label: 'Uses AI tools',
       b: -0.148, se: 0.032, t: -4.7, sig: false,
-      note: 'At zero years of experience, AI users earn 14.8% less. Signed against the hypothesis, so n.s. one-sided.',
+      note: 'At the start of a career, AI users earn 14.8% less than non-users. This points the opposite way from the prediction, so the one-sided test doesn’t count it.',
     },
     {
       key: 'exp', sym: 'β₂', label: 'Years of experience',
       b: 0.02, se: 0.002, t: 12.8, sig: true,
-      note: 'Each year of experience pays ~2.0% for a non-AI developer.',
+      note: 'For developers who don’t use AI, each year of experience adds about 2.0% to pay.',
     },
     {
       key: 'ai_exp', sym: 'β₃', label: 'AI × Experience',
       b: 0.013, se: 0.002, t: 7.06, sig: true, interest: true,
-      note: 'The coefficient of interest. Each year is worth 1.3pp MORE for AI users — 3.3% vs 2.0%.',
+      note: 'The key result. For AI users, each year adds 1.3 points more: 3.3% a year instead of 2.0%.',
     },
     {
       key: 'edu', sym: 'β₄', label: "Bachelor's degree or higher",
       b: 0.184, se: 0.018, t: 10.33, sig: true,
-      note: 'A degree is associated with ~18.4% higher pay.',
+      note: 'Having a degree goes with about 18.4% higher pay.',
     },
     {
-      key: 'size', sym: 'β₅', label: 'Firm has 1,000+ employees',
+      key: 'size', sym: 'β₅', label: 'Company has 1,000+ employees',
       b: 0.274, se: 0.015, t: 18.7, sig: true,
-      note: 'Large firms pay ~27.4% more — echoes Brown & Medoff (1989).',
+      note: 'Big companies pay about 27.4% more, matching Brown & Medoff (1989).',
     },
     {
-      key: 'industry', sym: 'β₆', label: 'Software-development firm',
+      key: 'industry', sym: 'β₆', label: 'Works at a software company',
       b: 0.011, se: 0.014, t: 0.8, sig: false,
-      note: 'The only insignificant control. Country and Size absorb its variation.',
+      note: 'No clear effect once country and company size are taken into account.',
     },
     {
-      key: 'country', sym: 'β₇', label: 'High-income country',
+      key: 'country', sym: 'β₇', label: 'Lives in a high-income country',
       b: 1.318, se: 0.018, t: 74.74, sig: true,
-      note: 'The single biggest predictor — ~131.8% higher. Echoes Freeman & Oostendorp (2000).',
+      note: 'The biggest factor by far: about 131.8% higher pay, matching Freeman & Oostendorp (2000).',
     },
   ] satisfies RegressionRow[],
 } as const;
@@ -166,32 +166,32 @@ export const literature: LiteratureBrief[] = [
   {
     authors: 'Acemoglu & Restrepo', year: 2018, kind: 'theory', method: 'Theory',
     finding:
-      'Automation can substitute for labor on routine tasks OR complement experienced workers on the complex ones. Theory alone can’t say which force dominates — it has to be tested.',
+      'Automation can either replace workers on routine tasks or help experienced workers do the hard ones better. Theory can’t say which wins; you have to check the data.',
   },
   {
-    authors: 'Brynjolfsson, Li & Raymond', year: 2025, kind: 'ai', method: 'Field · 5,000+ agents',
+    authors: 'Brynjolfsson, Li & Raymond', year: 2025, kind: 'ai', method: 'Field study · 5,000+ agents',
     finding:
-      'Across 5,000+ support agents, an AI assistant lifted productivity 14% overall — but 34% for novices and near zero for veterans, passing senior know-how down to juniors.',
+      'Among 5,000+ customer-support agents, an AI assistant raised productivity 14% overall: 34% for new agents and almost nothing for veterans. It passed senior know-how down to juniors.',
   },
   {
-    authors: 'Peng et al.', year: 2023, kind: 'ai', method: 'RCT · 95 devs',
+    authors: 'Peng et al.', year: 2023, kind: 'ai', method: 'Randomized trial · 95 devs',
     finding:
-      'In a randomized trial, 95 developers given GitHub Copilot built an HTTP server 55.8% faster than the control group — and the least-experienced coders gained the most.',
+      'Researchers split 95 developers at random. The ones given GitHub Copilot built a web server 55.8% faster than the rest, and the least-experienced coders gained the most.',
   },
   {
-    authors: 'Cui et al.', year: 2024, kind: 'ai', method: 'Field · ~2,000 devs',
+    authors: 'Cui et al.', year: 2024, kind: 'ai', method: 'Field study · ~2,000 devs',
     finding:
-      'In a field experiment across ~2,000 developers at Microsoft and Accenture, Copilot raised weekly pull requests by 13–22% — and junior engineers benefited the most.',
+      'Across about 2,000 developers at Microsoft and Accenture, Copilot raised weekly output (pull requests) by 13–22%, and junior engineers gained the most.',
   },
   {
-    authors: 'Brown & Medoff', year: 1989, kind: 'wage', method: 'Cross-section · US wages',
+    authors: 'Brown & Medoff', year: 1989, kind: 'wage', method: 'US wage data',
     finding:
-      'Larger employers pay systematically higher wages, even for otherwise-identical workers doing the same job — a persistent size premium that motivates the firm-size control.',
+      'Big employers pay more than small ones, even for the same kind of worker doing the same job. That’s why the model accounts for company size.',
   },
   {
-    authors: 'Freeman & Oostendorp', year: 2000, kind: 'wage', method: 'Panel · cross-country',
+    authors: 'Freeman & Oostendorp', year: 2000, kind: 'wage', method: 'Pay across countries',
     finding:
-      'Comparing occupational pay across a broad panel of countries, they find national location dominates wage variation — the gap that motivates the country control.',
+      'Comparing the same jobs across many countries, where you work matters more for pay than almost anything else. That’s why the model accounts for country.',
   },
 ];
 

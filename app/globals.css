@@ -3399,19 +3399,33 @@
   padding: 4px 10px;
   white-space: nowrap;
 }
-/* Tags stretch to fill the footer up to the CTAs, so every card's tag row
-   reaches the button instead of stopping short. The row takes the free width
-   (basis 0, so it never pushes the CTAs onto their own line; if space runs
-   out the tags wrap within it instead), and each tag grows evenly with its
-   label centred. Skipped ≤560px, where the footer stacks into a column. */
+/* Tags sit on ONE row and stretch to fill the footer up to the CTAs, each
+   growing evenly with its label centred. The row never wraps: its natural
+   (nowrap) width is its flex basis, so when tags + CTAs can't share a line the
+   footer wraps the CTAs underneath instead of breaking the tags onto a second
+   row. Spacing is trimmed (tag padding, gaps, pill padding) so the longest set
+   (BiLSTM: four tags) still fits beside the CTAs at a 1280px-wide desktop.
+   Skipped ≤560px, where the footer stacks into a column. */
 @media (min-width: 561px) {
+  .work-featured .prod-feat-foot {
+    gap: 12px 14px;
+  }
   .work-featured .prod-feat-foot .bf-tagrow {
-    flex: 1 1 0;
-    min-width: 0;
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    gap: 5px;
   }
   .work-featured .prod-feat-foot .wk-tag {
     flex: 1 0 auto;
     text-align: center;
+    padding: 4px 7px;
+    letter-spacing: 0.06em;
+  }
+  .work-featured .prod-feat-foot .bf-ctas {
+    gap: 10px;
+  }
+  .work-featured .prod-feat-foot .bf-cta-primary {
+    padding: 13px 16px;
   }
 }
 
