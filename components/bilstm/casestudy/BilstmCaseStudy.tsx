@@ -2,6 +2,7 @@ import '@/components/bilstm/styles/casestudy.css';
 import { CaseStudyShell } from './CaseStudyShell';
 import { Reveal } from './Reveal';
 import { Sewn } from './Sewn';
+import { Stage } from './Stage';
 
 /**
  * BiLSTM vs FFNN: bespoke "sewn" case study for /work/bilstm-vs-ffnn.
@@ -26,6 +27,9 @@ export function BilstmCaseStudy() {
           The BiLSTM reads words in context. Does that help?
         </Reveal>
       </section>
+
+      {/* 2. The stage: seven words, two readers. */}
+      <Stage />
     </CaseStudyShell>
   );
 }
