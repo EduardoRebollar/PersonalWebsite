@@ -29,7 +29,7 @@ export function CaseStudyShell({ children }: { children: ReactNode }) {
 
   return (
     <div className={cn('bl-cs', animOk && 'anim-ok')}>
-      <svg className="bl-cloth" aria-hidden="true" focusable="false">
+      <svg className="bl-cloth bl-cloth--tweed" aria-hidden="true" focusable="false">
         <defs>
           <pattern id="bl-tweed" width="28" height="14" patternUnits="userSpaceOnUse">
             <path
@@ -65,6 +65,15 @@ export function CaseStudyShell({ children }: { children: ReactNode }) {
         </defs>
         <rect width="100%" height="100%" fill="url(#bl-tweed)" />
       </svg>
+      {/* Lamplight on the tweed: a viewport-sized layer that color-dodges onto
+          the cloth beneath, so only the threads light up (black stays black). */}
+      <div className="bl-loom" aria-hidden="true">
+        <div className="bl-loom__light">
+          <div className="bl-loom__glow bl-loom__glow--ffnn" />
+          <div className="bl-loom__glow bl-loom__glow--bilstm" />
+          <div className="bl-loom__sheen" />
+        </div>
+      </div>
       <div className="bl-body">{children}</div>
     </div>
   );

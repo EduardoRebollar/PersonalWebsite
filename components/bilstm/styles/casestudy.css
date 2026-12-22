@@ -55,6 +55,45 @@
   }
 }
 
+/* The tweed travels one pattern tile (28px) per loop (see `.bl-cloth--tweed`). */
+@keyframes bl-weave {
+  to {
+    transform: translateX(28px);
+  }
+}
+/* Lamplight on the cloth (see `.bl-loom`): a sheen crosses the screen, then
+   rests off the right edge before the next pass. */
+@keyframes bl-sheen {
+  0% {
+    transform: translateX(-60vw);
+  }
+  62%,
+  100% {
+    transform: translateX(100vw);
+  }
+}
+/* The two thread glows breathe and drift, out of step with each other. */
+@keyframes bl-glow-ffnn {
+  from {
+    opacity: 0.45;
+    transform: translate3d(-4vmax, -6vmax, 0) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(3vmax, 5vmax, 0) scale(1.06);
+  }
+}
+@keyframes bl-glow-bilstm {
+  from {
+    opacity: 0.45;
+    transform: translate3d(4vmax, 6vmax, 0) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(-3vmax, -5vmax, 0) scale(1.06);
+  }
+}
+
 /* ---- Root and tokens ------------------------------------------------------ */
 .bl-cs {
   /* Distance from the window edge to each thread. */
@@ -145,8 +184,90 @@
   display: block;
   pointer-events: none;
 }
+/* The page tweed travels: it is one tile (28px) wider on the left and slides
+   right by exactly one tile on a loop, so the zigzags ripple sideways with no
+   visible seam. A transform on one layer: compositor work, no repaints. The
+   extra width is clipped by `.bl-cs`'s `overflow-x: clip`. */
+.bl-cs .bl-cloth--tweed {
+  left: -28px;
+  width: calc(100% + 28px);
+}
+.bl-cs.anim-ok .bl-cloth--tweed {
+  will-change: transform;
+  animation: bl-weave 5.6s linear infinite;
+}
 .bl-cs .bl-body {
   position: relative;
+}
+
+/* ---- Lamplight on the cloth -------------------------------------------------
+   The tweed scrolls with the page; the light stays with the viewport, so the
+   cloth slides under a lamp. `.bl-loom` spans the whole page and its sticky
+   child is one screen tall, so the light never leaves the case study.
+   The sticky layer is one isolated group that color-dodges onto the tweed:
+   dodge leaves black at black, so only the threads catch the light. Text and
+   the denim / label / patch cloths sit above it in `.bl-body`, untouched.
+   Only transform and opacity animate (compositor work, no repaints). Without
+   `.anim-ok` (reduced motion / no JS) the glows hold still and the sweeping
+   sheen is off. */
+.bl-cs {
+  isolation: isolate;
+}
+.bl-cs .bl-loom {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.bl-cs .bl-loom__light {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  mix-blend-mode: color-dodge;
+}
+.bl-cs .bl-loom__glow {
+  position: absolute;
+  top: 50%;
+  width: 90vmax;
+  height: 90vmax;
+  margin-top: -45vmax;
+  border-radius: 50%;
+}
+/* FFNN indigo on the left, BiLSTM orange on the right. */
+.bl-cs .bl-loom__glow--ffnn {
+  left: -45vmax;
+  background: radial-gradient(closest-side, rgba(120, 124, 175, 0.6), rgba(120, 124, 175, 0));
+}
+.bl-cs .bl-loom__glow--bilstm {
+  right: -45vmax;
+  background: radial-gradient(closest-side, rgba(185, 140, 40, 0.6), rgba(185, 140, 40, 0));
+}
+.bl-cs .bl-loom__sheen {
+  position: absolute;
+  top: -10%;
+  left: 0;
+  width: 60vw;
+  height: 120%;
+  background: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0) 20%,
+    rgba(255, 255, 255, 0.3) 50%,
+    rgba(255, 255, 255, 0) 80%
+  );
+  opacity: 0;
+}
+.bl-cs.anim-ok .bl-loom__sheen {
+  opacity: 1;
+  will-change: transform;
+  animation: bl-sheen 10s var(--io) infinite;
+}
+.bl-cs.anim-ok .bl-loom__glow--ffnn {
+  will-change: transform, opacity;
+  animation: bl-glow-ffnn 13s ease-in-out infinite alternate;
+}
+.bl-cs.anim-ok .bl-loom__glow--bilstm {
+  will-change: transform, opacity;
+  animation: bl-glow-bilstm 11s ease-in-out -5s infinite alternate;
 }
 
 /* ---- Satin text ------------------------------------------------------------ */
