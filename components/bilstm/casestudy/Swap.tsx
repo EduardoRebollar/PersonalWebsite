@@ -22,6 +22,8 @@ type SwapProps = {
   style?: CSSProperties;
   id?: string;
   htmlFor?: string;
+  /** Announce the new text to screen readers. */
+  live?: 'polite';
   children: ReactNode;
 };
 
@@ -31,7 +33,7 @@ type SwapProps = {
  * the new words. Freshly mounted text uses the CSS `.bl-swap` entrance
  * instead. Nothing moves under reduced motion.
  */
-export function Swap({ as, watch, className, style, id, htmlFor, children }: SwapProps) {
+export function Swap({ as, watch, className, style, id, htmlFor, live, children }: SwapProps) {
   const ref = useRef<HTMLElement | null>(null);
   const seen = useRef(watch);
 
@@ -51,7 +53,14 @@ export function Swap({ as, watch, className, style, id, htmlFor, children }: Swa
 
   const Tag = (as ?? 'p') as ElementType;
   return (
-    <Tag ref={ref as Ref<HTMLElement>} id={id} htmlFor={htmlFor} className={className} style={style}>
+    <Tag
+      ref={ref as Ref<HTMLElement>}
+      id={id}
+      htmlFor={htmlFor}
+      className={className}
+      style={style}
+      aria-live={live}
+    >
       {children}
     </Tag>
   );

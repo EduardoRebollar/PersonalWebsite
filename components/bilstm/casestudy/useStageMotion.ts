@@ -6,6 +6,7 @@ import { prefersReducedMotion } from '@/lib/motion';
 import { routeState } from '@/lib/routeState';
 import { useInViewport } from '@/lib/useInViewport';
 import { HOME, ORDER_RESULTS, findOrder, type WordId } from '@/content/data/bilstm/demo';
+import { EASE } from './ease';
 import { StagePainter, aimWords, headSay, type Mode, type StageFrame } from './stagePaint';
 import type { Side } from './yarn';
 
@@ -14,32 +15,6 @@ const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : use
 
 /** What the stage is showing. */
 export type StageTarget = { mode: Mode; covered: readonly WordId[]; order: readonly WordId[] };
-
-/** A cubic-bezier easing, same as CSS (solved by bisection, as in the design). */
-function bezier(x1: number, y1: number, x2: number, y2: number): (x: number) => number {
-  const at = (a: number, b: number, t: number) => ((1 - 3 * b + 3 * a) * t + (3 * b - 6 * a)) * t * t + 3 * a * t;
-  return (x) => {
-    if (x <= 0) return 0;
-    if (x >= 1) return 1;
-    let lo = 0;
-    let hi = 1;
-    let t = x;
-    for (let i = 0; i < 22; i++) {
-      const v = at(x1, x2, t);
-      if (Math.abs(v - x) < 1e-5) break;
-      if (v < x) lo = t;
-      else hi = t;
-      t = (lo + hi) / 2;
-    }
-    return at(y1, y2, t);
-  };
-}
-
-const EASE = {
-  io: bezier(0.65, 0, 0.35, 1),
-  go: bezier(0.45, 0, 0.2, 1),
-  flat: (k: number) => k,
-};
 
 /**
  * A critically damped spring: it keeps its speed when the target changes and

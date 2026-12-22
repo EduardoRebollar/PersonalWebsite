@@ -1,8 +1,32 @@
 import '@/components/bilstm/styles/casestudy.css';
+import { CareLabel } from './CareLabel';
 import { CaseStudyShell } from './CaseStudyShell';
+import { Cord } from './Cord';
+import { EdgeRun } from './EdgeRun';
+import { Hoop } from './Hoop';
 import { Reveal } from './Reveal';
 import { Sewn } from './Sewn';
 import { Stage } from './Stage';
+import { Stitches } from './Stitches';
+import { WordCleaner, YarnLength } from './WordCleaner';
+
+/** A copper rivet for a corner of the denim. */
+function Rivet({ at }: { at: 'tl' | 'tr' | 'bl' | 'br' }) {
+  return (
+    <svg
+      className={`bl-rivet bl-rivet--${at}`}
+      viewBox="-12 -12 24 24"
+      width="24"
+      height="24"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <circle r="11" fill="#7a3a12" />
+      <circle r="8.5" fill="#d97a35" />
+      <circle r="4" fill="#fbbf85" />
+    </svg>
+  );
+}
 
 /**
  * BiLSTM vs FFNN: bespoke "sewn" case study for /work/bilstm-vs-ffnn.
@@ -28,8 +52,69 @@ export function BilstmCaseStudy() {
         </Reveal>
       </section>
 
-      {/* 2. The stage: seven words, two readers. */}
-      <Stage />
+      {/* 2–5. The stage and its controls; the edge threads run on down past
+          the question and the denim. */}
+      <Stage>
+        {/* 4. The question */}
+        <section className="bl-ask" aria-label="The question">
+          <div className="bl-ask__words">
+            <Sewn as="p" className="bl-ask__lead">
+              Checking online comments by hand is expensive, and people don&rsquo;t always agree.
+              So social platforms lean on AI to help.
+            </Sewn>
+            <Reveal wait={3} className="bl-ask__sub">
+              I wanted to test one thing fairly.
+            </Reveal>
+          </div>
+          <Hoop />
+        </section>
+
+        {/* 5. What the models really see (denim) */}
+        <section className="bl-denim" aria-labelledby="bl-intake">
+          <svg className="bl-cloth" aria-hidden="true" focusable="false">
+            <rect width="100%" height="100%" fill="url(#bl-denim)" />
+          </svg>
+          <svg className="bl-denim__stitch bl-denim__stitch--outer" aria-hidden="true" focusable="false">
+            <rect width="100%" height="100%" rx="4" />
+          </svg>
+          <svg className="bl-denim__stitch bl-denim__stitch--inner" aria-hidden="true" focusable="false">
+            <rect width="100%" height="100%" rx="3" />
+          </svg>
+          <Rivet at="tl" />
+          <Rivet at="tr" />
+          <Rivet at="bl" />
+          <Rivet at="br" />
+          <div className="bl-denim__body">
+            <div className="bl-denim__head">
+              <Sewn id="bl-intake" className="bl-h2">
+                What the models really see
+              </Sewn>
+              <Reveal wait={2} className="bl-denim__lede">
+                My code cleans up every comment before the models read it. Here it is doing that to
+                a short description of this project. Go through it step by step.
+              </Reveal>
+            </div>
+            <WordCleaner />
+            <div className="bl-len-wrap">
+              <YarnLength />
+              <Reveal className="bl-len__say">
+                Three out of four comments fit. I cut the longer ones so my laptop could keep up,
+                which means the models never see how those end.
+              </Reveal>
+            </div>
+          </div>
+        </section>
+      </Stage>
+
+      {/* 6. The threads twist into one: same care for both. */}
+      <Cord kind="in" height={184} duration={1.7} />
+      <CareLabel />
+
+      {/* 7. They split again: how each model is built. */}
+      <Cord kind="out" height={122} duration={1.1} />
+      <EdgeRun>
+        <Stitches />
+      </EdgeRun>
     </CaseStudyShell>
   );
 }

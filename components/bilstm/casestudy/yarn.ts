@@ -149,3 +149,132 @@ export function passes(pos: number, slot: number): [number, number] {
   };
   return [r(pos - slot), r(pos - (6 - slot))];
 }
+
+/* ---- Cords between sections ------------------------------------------------- */
+
+/**
+ * `in`: the two edge threads leave the edges, meet in the middle and twist
+ * into one (the models are treated the same). `out`: from the middle back out
+ * to the edges. `join`: from the edges to a button in the middle.
+ */
+export type CordKind = 'in' | 'out' | 'join';
+
+/** Path data for one cord frame. `o*` is the indigo strand laid back on top
+    at every other crossing of the twist. */
+export type CordPaths = {
+  lb: string;
+  lt: string;
+  rb: string;
+  rt: string;
+  ob: string;
+  ot: string;
+  /** Ply stroke width (the base strand is `thick`). */
+  ply: number;
+  /** Thin yarn: plies drawn as a dashed line. */
+  thin: boolean;
+};
+
+/** Cord yarn weight: thinner when the `--e` margin is narrow (phones). */
+export const cordThickness = (s: number): number => (s < 0.7 ? 6 : 8.5);
+
+/**
+ * One frame of a cord `w` × `h` px, drawn to fraction `q`. Port of the
+ * design's `cord()`; x = 0 and x = w are the edge threads' centers.
+ */
+export function cordPaths(kind: CordKind, w: number, h: number, thick: number, q: number): CordPaths {
+  const c = w / 2;
+  const amp = thick * 0.62;
+  const half = thick * 2.7;
+  const meet = kind === 'in' ? h * 0.56 : 0;
+  type P = [number, number];
+  type Curve = (t: number) => P;
+
+  const make = (fn: Curve, n: number): [number, number, number][] => {
+    const pts: [number, number, number][] = [];
+    let far = 0;
+    for (let i = 0; i <= n; i++) {
+      const [x, y] = fn(i / n);
+      const p = pts[pts.length - 1];
+      if (p) far += Math.hypot(x - p[0], y - p[1]);
+      pts.push([x, y, far]);
+    }
+    return pts;
+  };
+  const bez =
+    (a: P, b: P, d: P, e: P): Curve =>
+    (t) => {
+      const u = 1 - t;
+      const at = (i: 0 | 1) => u * u * u * a[i] + 3 * u * u * t * b[i] + 3 * u * t * t * d[i] + t * t * t * e[i];
+      return [at(0), at(1)];
+    };
+
+  const strand = (sg: 1 | -1): [number, number, number][] => {
+    const f = (x: number) => c + sg * x;
+    const x0 = -c;
+    const near = -amp;
+    if (kind === 'in') {
+      const a = bez([x0, 0], [x0, meet * 0.92], [near, meet * 0.12], [near, meet]);
+      const twist: Curve = (t) => [near * Math.cos((Math.PI * (h - meet) * t) / half), meet + (h - meet) * t];
+      const A = make((t) => {
+        const p = a(t);
+        return [f(p[0]), p[1]];
+      }, 40);
+      let prev = A[40]!;
+      let run = prev[2];
+      make((t) => {
+        const p = twist(t);
+        return [f(p[0]), p[1]];
+      }, 60)
+        .slice(1)
+        .forEach((p) => {
+          run += Math.hypot(p[0] - prev[0], p[1] - prev[1]);
+          prev = p;
+          A.push([p[0], p[1], run]);
+        });
+      return A;
+    }
+    const a =
+      kind === 'out'
+        ? bez([near, 0], [near, h * 0.86], [x0, h * 0.1], [x0, h])
+        : bez([x0, 0], [x0, h * 0.9], [near, h * 0.1], [near, h]);
+    return make((t) => {
+      const p = a(t);
+      return [f(p[0]), p[1]];
+    }, 44);
+  };
+
+  const L = strand(1);
+  const R = strand(-1);
+  const l = yarn(L, q, thick);
+  const r = yarn(R, q, thick);
+  let ob = '';
+  let ot = '';
+  if (kind === 'in') {
+    // Every other crossing, the left thread goes over.
+    const end = L[L.length - 1]![2] * q;
+    for (let j = 0; meet + half * j < h; j += 2) {
+      const part = L.filter((p) => p[1] >= meet + half * j && p[1] <= meet + half * (j + 1) && p[2] <= end);
+      if (part.length > 1) {
+        const o = part[0]![2];
+        const y = yarn(
+          part.map((p): Pt => [p[0], p[1], p[2] - o]),
+          1,
+          thick,
+        );
+        ob += y.base;
+        ot += y.plies;
+      }
+    }
+  }
+  const none = 'M0 0';
+  return {
+    lb: q > 0 ? l.base : none,
+    lt: q > 0 ? l.plies : none,
+    rb: q > 0 ? r.base : none,
+    rt: q > 0 ? r.plies : none,
+    ob: ob || none,
+    ot: ot || none,
+    ply: l.ply,
+    thin: l.thin,
+  };
+}
