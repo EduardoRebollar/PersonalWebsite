@@ -1139,6 +1139,430 @@
   }
 }
 
+/* ---- Charts: shared ---------------------------------------------------------------- */
+.bl-cs .bl-chart-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 0 clamp(26px, 7vw, 100px);
+  text-align: center;
+}
+.bl-cs .bl-chart-head--tight {
+  gap: 14px;
+  padding: 0;
+}
+/* Model names over the two halves of a chart. */
+.bl-cs .bl-sides {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 clamp(20px, 2.6vw, 38px);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+/* The better number in a row is white and bold; the other is grey. */
+.bl-cs .bl-win {
+  color: #fff;
+  font-weight: 600;
+}
+.bl-cs .bl-lose {
+  color: var(--t-5);
+  font-weight: 400;
+}
+
+/* ---- 8. Cross-stitch bars ------------------------------------------------------------ */
+.bl-cs .bl-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 0 0 62px;
+}
+.bl-cs .bl-bars__head {
+  display: grid;
+  align-items: end;
+  font-size: clamp(36px, 5vw, 76px);
+}
+.bl-cs .bl-bars__title {
+  font-size: 1em;
+}
+.bl-cs .bl-bars__note {
+  margin: 0;
+  max-width: 72ch;
+  min-height: 3.2em;
+  color: var(--t-2);
+  text-wrap: balance;
+}
+.bl-cs .bl-bars__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.bl-cs .bl-bars__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(104px, 14vw, 200px) minmax(0, 1fr);
+  align-items: center;
+  font-size: clamp(15px, 1.5vw, 21px);
+}
+/* A gap between the three common types and the three rare ones. */
+.bl-cs .bl-bars__row--rare {
+  margin-top: 24px;
+}
+.bl-cs .bl-bars__label {
+  font-size: clamp(16px, 1.5vw, 21px);
+  line-height: 1.25;
+  text-align: center;
+}
+.bl-cs .bl-lane {
+  position: relative;
+  height: 32px;
+  min-width: 0;
+}
+.bl-cs .bl-lane > * {
+  position: absolute;
+}
+/* The thin yarn from the page edge to the bar, with a gap for the number. */
+.bl-cs .bl-lane__yarn {
+  left: 0;
+  right: 0;
+  top: 14px;
+  height: 4px;
+  border-radius: 2px;
+}
+/* A solid color behind a mask of 14 px crosses. */
+.bl-cs .bl-lane__bar {
+  --x1: linear-gradient(45deg, transparent 40%, #000 41% 59%, transparent 60%);
+  --x2: linear-gradient(-45deg, transparent 40%, #000 41% 59%, transparent 60%);
+  inset: 2px 0;
+  transition: background-color 0.35s;
+}
+.bl-cs .bl-lane__num {
+  inset: 0;
+  display: flex;
+  align-items: center;
+}
+.bl-cs .bl-lane__num > [data-num] {
+  padding: 0 10px;
+  transition: color 0.3s;
+}
+.bl-cs .bl-lane--l .bl-lane__yarn {
+  clip-path: inset(0 calc(var(--p) + var(--n, 50px)) 0 0);
+  background: repeating-linear-gradient(115deg, #8f99fb 0 4px, #3f38b8 4px 6px);
+}
+.bl-cs .bl-lane--l .bl-lane__bar {
+  clip-path: inset(0 0 0 calc(100% - var(--p)));
+  -webkit-mask:
+    var(--x1) right top / 14px 14px,
+    var(--x2) right top / 14px 14px;
+  mask:
+    var(--x1) right top / 14px 14px,
+    var(--x2) right top / 14px 14px;
+}
+.bl-cs .bl-lane--l .bl-lane__num {
+  justify-content: flex-end;
+  transform: translateX(calc(var(--p) * -1));
+}
+.bl-cs .bl-lane--r .bl-lane__yarn {
+  clip-path: inset(0 0 0 calc(var(--p) + var(--n, 50px)));
+  background: repeating-linear-gradient(115deg, #fd9d4d 0 4px, #a8430c 4px 6px);
+}
+.bl-cs .bl-lane--r .bl-lane__bar {
+  clip-path: inset(0 calc(100% - var(--p)) 0 0);
+  -webkit-mask:
+    var(--x1) left top / 14px 14px,
+    var(--x2) left top / 14px 14px;
+  mask:
+    var(--x1) left top / 14px 14px,
+    var(--x2) left top / 14px 14px;
+}
+.bl-cs .bl-lane--r .bl-lane__num {
+  justify-content: flex-start;
+  transform: translateX(var(--p));
+}
+
+/* ---- 9. Knitted scarves ---------------------------------------------------------------- */
+.bl-cs .bl-scarves {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 0 clamp(20px, 3.4vw, 48px) 62px;
+}
+.bl-cs .bl-scarves__lede {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--t-2);
+  text-wrap: balance;
+}
+.bl-cs .bl-pill--type {
+  flex: 1 1 128px;
+  max-width: 158px;
+  min-height: 54px;
+  padding: 4px 14px;
+  font-size: 17px;
+  line-height: 1.2;
+}
+.bl-cs .bl-type__rare {
+  font-size: 14px;
+  opacity: 0.88;
+}
+.bl-cs .bl-scarves__pair {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.bl-cs .bl-scarf--r {
+  padding-top: 14px;
+}
+.bl-cs .bl-scarf__key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 30px;
+  padding: 0 0 12px;
+}
+.bl-cs .bl-scarf--r .bl-scarf__key {
+  flex-direction: row-reverse;
+}
+.bl-cs .bl-scarf__name {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.bl-cs .bl-scarf__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 18px;
+  line-height: 1.4;
+}
+.bl-cs .bl-scarf__legend li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.bl-cs .bl-scarf__legend strong {
+  font-weight: 600;
+}
+.bl-cs .bl-swatch {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 4px;
+}
+.bl-cs .bl-scarf__knit {
+  position: relative;
+  padding: 0 26px;
+}
+.bl-cs .bl-scarf__knit svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* A 26 px fringe at both ends. */
+.bl-cs .bl-fringe {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 26px;
+  background: repeating-linear-gradient(1.5deg, var(--c) 0 4px, transparent 4px 8.5px);
+  -webkit-mask: repeating-linear-gradient(0deg, #000 0 9px, rgba(0, 0, 0, 0.55) 9px 17px);
+  mask: repeating-linear-gradient(0deg, #000 0 9px, rgba(0, 0, 0, 0.55) 9px 17px);
+}
+.bl-cs .bl-fringe--l {
+  left: 0;
+}
+.bl-cs .bl-fringe--r {
+  right: 0;
+}
+.bl-cs .bl-scarves__say {
+  margin: 6px auto 0;
+  max-width: 70ch;
+  font-family: var(--serif);
+  font-size: clamp(28px, 2.9vw, 42px);
+  line-height: 1.1;
+  letter-spacing: -0.012em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* ---- 10. Tug of war -------------------------------------------------------------------- */
+.bl-cs .bl-pull {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0 0 26px;
+}
+.bl-cs .bl-pull .bl-chart-head {
+  gap: 14px;
+}
+.bl-cs .bl-pull__lede {
+  margin: 0;
+  max-width: 84ch;
+  color: var(--t-2);
+  text-wrap: balance;
+}
+.bl-cs .bl-tug {
+  position: relative;
+}
+.bl-cs .bl-tug__mid {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 3px dashed var(--rule);
+}
+.bl-cs .bl-tug__row {
+  position: relative;
+  height: 67px;
+}
+.bl-cs .bl-tug__row--avg {
+  margin-top: 26px;
+}
+/* Two rope halves meet at the flag; their plies slide with it (`--s`). */
+.bl-cs .bl-tug__rope {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 34px;
+  height: 14px;
+  border-radius: 7px;
+}
+.bl-cs .bl-tug__rope--l {
+  clip-path: inset(-4px calc(100% - var(--x)) -4px 0);
+  background: repeating-linear-gradient(118deg, #8f99fb 0 7px, #3f38b8 7px 10px) var(--s, 0px) 0;
+}
+.bl-cs .bl-tug__rope--r {
+  clip-path: inset(-4px 0 -4px var(--x));
+  background: repeating-linear-gradient(118deg, #fd9d4d 0 7px, #a8430c 7px 10px) var(--s, 0px) 0;
+}
+.bl-cs .bl-tug__knot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  transform: translateX(var(--x));
+  pointer-events: none;
+}
+.bl-cs .bl-tug__knot svg {
+  position: absolute;
+  left: -22px;
+  top: 22px;
+  overflow: visible;
+}
+.bl-cs .bl-tug__label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translateX(-50%);
+  padding: 0 8px;
+  text-shadow:
+    0 0 5px #000,
+    0 0 5px #000,
+    0 0 9px #000;
+  white-space: nowrap;
+  font-size: clamp(16px, 1.5vw, 21px);
+  line-height: 1.4;
+}
+.bl-cs .bl-tug__row--avg .bl-tug__label {
+  font-weight: 600;
+}
+.bl-cs .bl-tug__score {
+  position: absolute;
+  top: 49px;
+  font-size: 17px;
+  line-height: 1.3;
+}
+.bl-cs .bl-tug__score--l {
+  left: clamp(20px, 2.6vw, 38px);
+}
+.bl-cs .bl-tug__score--r {
+  right: clamp(20px, 2.6vw, 38px);
+}
+
+/* ---- Fold-out tables ----------------------------------------------------------------- */
+.bl-cs .bl-tables {
+  padding: 0 clamp(20px, 5vw, 72px);
+}
+.bl-cs .bl-fold {
+  max-width: 1080px;
+  margin: 0 auto;
+  border-bottom: 3px dashed var(--rule-2);
+}
+.bl-cs .bl-fold--first {
+  border-top: 3px dashed var(--rule-2);
+}
+.bl-cs .bl-fold summary {
+  padding: 16px 4px;
+  font-size: 18px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+/* Each table scrolls sideways inside its own box on small screens. */
+.bl-cs .bl-fold__scroll {
+  overflow-x: auto;
+  padding-bottom: 18px;
+}
+.bl-cs .bl-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: clip;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.bl-cs .bl-table th,
+.bl-cs .bl-table td {
+  padding: 11px 10px;
+  border-bottom: 1px dashed var(--rule-2);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+}
+.bl-cs .bl-th-mute {
+  color: var(--t-5);
+}
+.bl-cs .bl-table--scores {
+  min-width: 760px;
+}
+.bl-cs .bl-table--scores td,
+.bl-cs .bl-table--scores th.bl-num {
+  text-align: right;
+}
+.bl-cs .bl-table--scores thead th {
+  width: 11.5%;
+}
+.bl-cs .bl-table--scores thead th:first-child {
+  width: 19%;
+}
+.bl-cs .bl-table--scores thead th:nth-child(2) {
+  width: 12%;
+}
+.bl-cs .bl-table__avg th {
+  font-weight: 500;
+}
+.bl-cs .bl-table--build {
+  min-width: 680px;
+  line-height: 1.45;
+}
+.bl-cs .bl-table--build thead th {
+  width: 37%;
+}
+.bl-cs .bl-table--build thead th:first-child {
+  width: 26%;
+}
+
+@media (max-width: 860px) {
+  .bl-cs .bl-tug__tail {
+    display: none;
+  }
+}
+
 /* ---- Reduced motion --------------------------------------------------------- */
 /* `.anim-ok` is never added under reduced motion, so the pre-states above never
    apply; this also stills the interaction transitions (patches, pills, hovers). */

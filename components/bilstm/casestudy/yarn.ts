@@ -278,3 +278,40 @@ export function cordPaths(kind: CordKind, w: number, h: number, thick: number, q
     thin: l.thin,
   };
 }
+
+/* ---- Knitted scarves ------------------------------------------------------------ */
+
+/** Stitches in a scarf: one per test comment. */
+export const SCARF_STITCHES = 7979;
+/** One stitch is 8 × 6 viewBox units. */
+const KNIT_W = 8;
+const KNIT_H = 6;
+
+/** Scarf rows: 42 on wide screens, 114 when the page is under 640 px wide. */
+export const scarfRows = (width: number): number => (width < 640 ? 114 : 42);
+
+/** The scarf's viewBox for `rows` rows. */
+export const scarfViewBox = (rows: number): string =>
+  `0 0 ${Math.ceil(SCARF_STITCHES / rows) * KNIT_W} ${rows * KNIT_H}`;
+
+/**
+ * Stitches `a` to `b` as one stepped outline, filled column by column, top to
+ * bottom, from the model's own side (`mirror` fills from the right). A single
+ * path per group, so a frame costs a few numbers, not 7,979 shapes. Port of
+ * the design's `block()`; the last column can be part full.
+ */
+export function scarfBlock(a: number, b: number, mirror: boolean, rows: number): string {
+  if (b <= a) return 'M0 0';
+  const R = rows;
+  const W = Math.ceil(SCARF_STITCHES / R) * KNIT_W;
+  const H = R * KNIT_H;
+  const x = (v: number) => (mirror ? W - v : v);
+  const ca = Math.floor(a / R);
+  const ra = (a % R) * KNIT_H;
+  const cb = Math.floor(b / R);
+  const rb = (b % R) * KNIT_H;
+  const x0 = ca * KNIT_W;
+  const xb = cb * KNIT_W;
+  if (ca === cb) return `M${x(x0)} ${ra}H${x(x0 + KNIT_W)}V${rb}H${x(x0)}Z`;
+  return `M${x(x0)} ${ra}H${x(x0 + KNIT_W)}V0${rb ? `H${x(xb + KNIT_W)}V${rb}` : ''}H${x(xb)}V${H}H${x(x0)}Z`;
+}

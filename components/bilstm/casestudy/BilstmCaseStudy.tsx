@@ -5,9 +5,13 @@ import { Cord } from './Cord';
 import { EdgeRun } from './EdgeRun';
 import { Hoop } from './Hoop';
 import { Reveal } from './Reveal';
+import { Scarves } from './Scarves';
+import { ScoreTables } from './ScoreTables';
 import { Sewn } from './Sewn';
 import { Stage } from './Stage';
 import { Stitches } from './Stitches';
+import { StitchBars } from './StitchBars';
+import { TugOfWar } from './TugOfWar';
 import { WordCleaner, YarnLength } from './WordCleaner';
 
 /** A copper rivet for a corner of the denim. */
@@ -114,6 +118,32 @@ export function BilstmCaseStudy() {
       <Cord kind="out" height={122} duration={1.1} />
       <EdgeRun>
         <Stitches />
+
+        {/* 8. Cross-stitch bars */}
+        <StitchBars />
+
+        {/* 9. One stitch per test comment */}
+        <Scarves />
+
+        {/* 10. Tug of war, then the two fold-out tables */}
+        <section className="bl-pull" aria-labelledby="bl-pull">
+          <div className="bl-chart-head">
+            <Sewn id="bl-pull" className="bl-h2">
+              Tug of war
+            </Sewn>
+            <Reveal wait={2} className="bl-pull__lede">
+              This score, out of 100, counts both kinds of mistake: false alarms and misses. Each
+              flag sits closer to the model that did better. The further from the middle, the
+              bigger the win.
+            </Reveal>
+          </div>
+          <div className="bl-sides" aria-hidden="true">
+            <span>FFNN</span>
+            <span>BiLSTM</span>
+          </div>
+          <TugOfWar />
+          <ScoreTables />
+        </section>
       </EdgeRun>
     </CaseStudyShell>
   );

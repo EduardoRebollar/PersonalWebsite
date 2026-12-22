@@ -27,6 +27,8 @@ export function bezier(x1: number, y1: number, x2: number, y2: number): (x: numb
 export const EASE = {
   /** `--io`: cords, the opening, the edge threads. */
   io: bezier(0.65, 0, 0.35, 1),
+  /** `--out`: bars settling on their values. */
+  out: bezier(0.16, 1, 0.3, 1),
   /** Word weaving and beads. */
   go: bezier(0.45, 0, 0.2, 1),
   /** Tug of war: leans back slightly before the pull. */
