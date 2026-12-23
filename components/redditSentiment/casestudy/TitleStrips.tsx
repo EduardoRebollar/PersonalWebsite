@@ -15,6 +15,7 @@ import {
   type View,
 } from '@/content/data/redditSentiment/caseStudy';
 import { singles } from '@/content/data/redditSentiment/records';
+import { Reveal } from './Reveal';
 
 /** Each stock's row of 12 weeks: the record's place in the sorted list, or −1 if it's missing. */
 const WEEKS = weeklyTickers.map((ticker) =>
@@ -99,7 +100,9 @@ export function TitleStrips({ view, at, stock, played, onStock, onPick }: Strips
             </button>
           ))}
         </div>
-        <p className="rs-dim rs-dots-key">{machine.dotsKey}</p>
+        <Reveal soft className="rs-dim rs-dots-key">
+          {machine.dotsKey}
+        </Reveal>
       </div>
       <div className="rs-strips" role="group" aria-label={machine.weeksLabel}>
         {(WEEKS[stock] ?? []).map((i, week) => {

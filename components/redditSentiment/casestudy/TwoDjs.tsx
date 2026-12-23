@@ -6,6 +6,8 @@ import { djs } from '@/content/data/redditSentiment/caseStudy';
 import { robertaBands, vaderBands } from '@/content/data/redditSentiment/records';
 import { prefersReducedMotion } from '@/lib/motion';
 import { EASE } from './ease';
+import { MarkedText } from './MarkedText';
+import { Reveal } from './Reveal';
 import { playOnce } from './scrollTrigger';
 
 /** Bars are drawn out of 262 posts, just over the tallest band (259). */
@@ -227,12 +229,14 @@ export function TwoDjs() {
           {djs.keys.roberta}
         </button>
       </div>
-      <div className="rs-eq-foot">
+      <Reveal as="div" soft className="rs-eq-foot">
         <p className="rs-eq-says" aria-live="polite">
           {ro ? djs.roberta : djs.vader}
         </p>
-        <p className="rs-dim">{djs.note}</p>
-      </div>
+        <p className="rs-dim">
+          <MarkedText text={djs.note} />
+        </p>
+      </Reveal>
     </>
   );
 }

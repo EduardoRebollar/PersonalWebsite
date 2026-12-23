@@ -30,6 +30,9 @@ export const EASE = {
   out: bezier(0.16, 1, 0.3, 1),
   /** `--io`: moves that start and stop at rest. */
   io: bezier(0.65, 0, 0.35, 1),
+  /** A gentle arrival with no snap at the start: the playlist cards' fold
+      (`out` covers half its distance in the first tenth; this, a quarter). */
+  soft: bezier(0.25, 0.6, 0.3, 1),
   /** A steady pace: the neon flicker. */
   flat: (k: number) => k,
 };

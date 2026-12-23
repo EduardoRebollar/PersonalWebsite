@@ -2,8 +2,11 @@ import type { CSSProperties, ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
 /* The fan behind the title: 27 thin rays from below the arch, in pink, gold
-   and blue at 34%. Each color's rays are one path (they only meet at the
-   point, which the mask hides). Path data from the design. */
+   and blue at 42% with a soft glow. Path data from the design, one path per
+   color (they only meet at the point, which the mask hides); `RAYS` splits it
+   into single rays so they can arrive one by one. The jukebox's opening fades
+   them in from the left and right edges toward the center, then brightens
+   them to this (`data-fan`, `.rs-fan` in casestudy.css). */
 const FAN: readonly { fill: string; d: string }[] = [
   {
     fill: '#ff5d7a',
@@ -19,9 +22,36 @@ const FAN: readonly { fill: string; d: string }[] = [
   },
 ];
 
+/** The point every ray starts from, below the body. */
+const FAN_X = 500;
+const FAN_Y = 430;
+/** Seconds from the outermost rays (left and right) starting to fade in to the center one starting. */
+const RAY_SWEEP_S = 0.9;
+
+/** Angle from straight up, in radians, either side: a ray `M500 430L x1 y1 L x2 y2 Z` aims at its tip's middle. */
+function rayAngle(ray: string): number {
+  const [, , x1 = FAN_X, y1 = 0, x2 = FAN_X, y2 = 0] = (ray.match(/-?[\d.]+/g) ?? []).map(Number);
+  return Math.abs(Math.atan2((x1 + x2) / 2 - FAN_X, FAN_Y - (y1 + y2) / 2));
+}
+
+/** Every ray on its own, with `at`: its fade-in delay, 0 at the edges to RAY_SWEEP_S at the center. */
+const RAYS: readonly { key: string; fill: string; d: string; at: string }[] = (() => {
+  const rays = FAN.flatMap(({ fill, d }) =>
+    d
+      .split('M')
+      .filter(Boolean)
+      .map((seg, i) => ({ key: `${fill}-${i}`, fill, d: `M${seg}`, angle: rayAngle(seg) })),
+  );
+  const widest = Math.max(...rays.map((r) => r.angle));
+  return rays.map(({ angle, ...ray }) => ({
+    ...ray,
+    at: `${((1 - angle / widest) * RAY_SWEEP_S).toFixed(2)}s`,
+  }));
+})();
+
 function Fan() {
   return (
-    <svg className="rs-fan" viewBox="0 0 1000 420" aria-hidden="true" focusable="false">
+    <svg className="rs-fan" data-fan viewBox="0 0 1000 420" aria-hidden="true" focusable="false">
       <defs>
         <radialGradient id="rs-fd" cx="50%" cy="102%" r="78%">
           <stop offset="0.5" stopColor="#000" />
@@ -30,10 +60,25 @@ function Fan() {
         <mask id="rs-fm">
           <rect width="1000" height="420" fill="url(#rs-fd)" />
         </mask>
+        {/* Each ray over a blurred copy of itself, like a lit tube. Only the
+            visible box is filtered: the rays run far past it. */}
+        <filter id="rs-fg" filterUnits="userSpaceOnUse" x="0" y="0" width="1000" height="420">
+          <feGaussianBlur stdDeviation="3" />
+          <feMerge>
+            <feMergeNode />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
       </defs>
-      <g mask="url(#rs-fm)" opacity="0.34">
-        {FAN.map((ray) => (
-          <path key={ray.fill} d={ray.d} fill={ray.fill} />
+      <g mask="url(#rs-fm)" filter="url(#rs-fg)" opacity="0.42">
+        {RAYS.map((ray) => (
+          <path
+            key={ray.key}
+            className="rs-ray"
+            d={ray.d}
+            fill={ray.fill}
+            style={{ '--ray-at': ray.at } as CSSProperties}
+          />
         ))}
       </g>
     </svg>

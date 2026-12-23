@@ -3403,29 +3403,35 @@
    growing evenly with its label centred. The row never wraps: its natural
    (nowrap) width is its flex basis, so when tags + CTAs can't share a line the
    footer wraps the CTAs underneath instead of breaking the tags onto a second
-   row. Spacing is trimmed (tag padding, gaps, pill padding) so the longest set
-   (BiLSTM: four tags) still fits beside the CTAs at a 1280px-wide desktop.
+   row. Spacing is trimmed (tag padding + tracking, gaps, pill padding) so the
+   longest set (Reddit Sentiment: four tags + two icon links, ~564px) still fits
+   beside the CTAs at a 1280px-wide desktop (575px footer). Tag padding only
+   sets the minimum: with room to spare the tags stretch wider anyway.
    Skipped ≤560px, where the footer stacks into a column. */
 @media (min-width: 561px) {
   .work-featured .prod-feat-foot {
-    gap: 12px 14px;
+    gap: 12px 10px;
   }
   .work-featured .prod-feat-foot .bf-tagrow {
     flex: 1 1 auto;
     flex-wrap: nowrap;
-    gap: 5px;
+    gap: 4px;
   }
   .work-featured .prod-feat-foot .wk-tag {
     flex: 1 0 auto;
     text-align: center;
-    padding: 4px 7px;
-    letter-spacing: 0.06em;
+    padding: 4px 5px;
+    letter-spacing: 0.05em;
   }
   .work-featured .prod-feat-foot .bf-ctas {
-    gap: 10px;
+    gap: 8px;
   }
   .work-featured .prod-feat-foot .bf-cta-primary {
-    padding: 13px 16px;
+    padding: 13px 14px;
+    gap: 8px;
+  }
+  .work-featured .prod-feat-foot .bf-cta-links {
+    gap: 6px;
   }
 }
 

@@ -21,6 +21,7 @@ import {
 } from '@/content/data/redditSentiment/caseStudy';
 import { longPlayers, postCounts } from '@/content/data/redditSentiment/records';
 import { EASE } from './ease';
+import { Reveal } from './Reveal';
 import { playOnce } from './scrollTrigger';
 
 /** The crate opens on Amazon. */
@@ -253,7 +254,7 @@ export function Crate() {
       </div>
 
       <div className="rs-crate-foot">
-        <p className="rs-n rs-lp-name" aria-live="polite">
+        <Reveal soft className="rs-n rs-lp-name" aria-live="polite">
           <strong>{companyName[front.ticker]}</strong>
           <br />
           <span className="rs-dim">{crateText(front.ticker, front.total)}</span>
@@ -263,7 +264,7 @@ export function Crate() {
               {backText(front.happy, front.neutral, front.gloomy)} {frontLp && sleeveText(frontLp)}
             </span>
           )}
-        </p>
+        </Reveal>
         <div className="rs-walk">
           <button type="button" className="rs-key rs-key--arrow" aria-label={crate.prev} onClick={() => pick(picked - 1)}>
             <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">

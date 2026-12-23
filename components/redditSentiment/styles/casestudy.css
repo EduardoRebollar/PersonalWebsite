@@ -36,6 +36,9 @@
   --script: var(--rs-font-script), var(--font-geist), cursive;
   --out: cubic-bezier(0.16, 1, 0.3, 1);
   --io: cubic-bezier(0.65, 0, 0.35, 1);
+  /* Fades: a quarter of the way in the first tenth, where `--out` is half
+     (so text fades rather than pops). Same as EASE.soft in ease.ts. */
+  --soft: cubic-bezier(0.25, 0.6, 0.3, 1);
 
   /* Neon */
   --rose: #ff5d7a;
@@ -193,24 +196,18 @@
 /* White letters, three stacked glows. Only the glow carries color, so the words
    stay readable. Don't make these bigger or glowier: an earlier version was,
    and it was too much. */
+/* The glow sits in `--glow` so a heading's letters can light with it one by
+   one (see "Neon headings light up" below). */
 .rs-cs .rs-neon {
+  --glow: 0 0 5px #ff5d7ab3, 0 0 16px #ff5d7ad9, 0 0 44px #ff5d7a99;
   color: #fff;
-  text-shadow:
-    0 0 5px #ff5d7ab3,
-    0 0 16px #ff5d7ad9,
-    0 0 44px #ff5d7a99;
+  text-shadow: var(--glow);
 }
 .rs-cs .rs-neon--blue {
-  text-shadow:
-    0 0 5px #5b8cffb3,
-    0 0 16px #5b8cffd9,
-    0 0 44px #5b8cff99;
+  --glow: 0 0 5px #5b8cffb3, 0 0 16px #5b8cffd9, 0 0 44px #5b8cff99;
 }
 .rs-cs .rs-neon--gold {
-  text-shadow:
-    0 0 5px #ffab1fb3,
-    0 0 16px #ffab1fd9,
-    0 0 44px #ffab1f99;
+  --glow: 0 0 5px #ffab1fb3, 0 0 16px #ffab1fd9, 0 0 44px #ffab1f99;
 }
 /* A sign that has been switched off (the closing sign's pull chain). */
 .rs-cs .rs-neon.rs-off {
@@ -248,20 +245,217 @@
 }
 
 /* ---- Text entrances ------------------------------------------------------------ */
-/* Text rises 30 px and fades in (0.95 s / 0.85 s); neighbors step 0.1 s apart
-   via `--w`. Neon signs that flicker on wait at 12% until they light. */
-.rs-cs.anim-ok .rs-fade {
-  transition:
-    opacity 0.85s var(--out),
-    transform 0.95s var(--out);
-  transition-delay: calc(var(--w, 0) * 0.1s);
+/* Text fades in as it reaches the fade line, 80% down (Reveal.tsx): paragraphs rise
+   30 px, smaller text in panels and readouts 12 px (`.rs-fade--soft`, like the
+   jukebox headline). 1 s each on `--soft`; neighbors step 0.1 s apart via
+   `--w`, and text that plays as the page opens also waits out the site's fade
+   (`--open`). An animation, not a transition, so its delay holds the hidden
+   first frame even when the text was already showing before `.anim-ok` (the
+   server-rendered page, or a client-side arrival). Neon signs that flicker on
+   wait at 12% until they light. */
+@keyframes rs-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
+}
+.rs-cs .rs-fade {
+  --rise: 30px;
+}
+.rs-cs .rs-fade--soft {
+  --rise: 12px;
 }
 .rs-cs.anim-ok .rs-fade:not(.in) {
   opacity: 0;
-  transform: translateY(30px);
+  transform: translateY(var(--rise));
+}
+.rs-cs.anim-ok .rs-fade.in {
+  animation: rs-fade-in 1s var(--soft) calc(var(--w, 0) * 0.1s + var(--open, 0s)) backwards;
 }
 .rs-cs.anim-ok .rs-flick:not(.on) {
   opacity: 0.12;
+}
+
+/* ---- Neon headings light up, letter by letter (Neon.tsx, entrance="tubes") ---- */
+/* Unlit, a heading is the gray of the switched-off closing sign. On arrival it
+   splits into letters that snap on in turn (`--tube-at`); two or three stutter
+   on and off like a tube catching, at the same points as `flickerOn()`. Then
+   `.lit` returns it to plain text. Same glow throughout: no bigger, no brighter. */
+@keyframes rs-tube-on {
+  from {
+    color: #4b4b57;
+    text-shadow: none;
+  }
+}
+@keyframes rs-tube-stutter {
+  0%,
+  11.9%,
+  20%,
+  31.9%,
+  42%,
+  54.9% {
+    color: #4b4b57;
+    text-shadow: none;
+  }
+  12%,
+  19.9%,
+  32%,
+  41.9%,
+  55%,
+  100% {
+    color: #fff;
+    text-shadow: var(--glow);
+  }
+}
+.rs-cs.anim-ok .rs-tubes:not(.lit) {
+  color: #4b4b57;
+  text-shadow: none;
+}
+.rs-cs.anim-ok .rs-tube {
+  color: #fff;
+  text-shadow: var(--glow);
+  animation: rs-tube-on 0.08s linear var(--tube-at, 0s) backwards;
+}
+.rs-cs.anim-ok .rs-tube--stutter {
+  animation: rs-tube-stutter 0.9s linear var(--tube-at, 0s) backwards;
+}
+
+/* ---- Questions drop in, word by word (DropWords.tsx) --------------------------- */
+/* Each word rises from behind its own mask and lands with a small overshoot,
+   `--drop-step` after the one before, from `--drop-at`. The mask is padded so
+   the overshoot and descenders never clip; equal negative margins keep the
+   line exactly as it was. Spaces sit between the masks, never inside. */
+.rs-cs .rs-dw {
+  display: inline-block;
+  vertical-align: top;
+  overflow: hidden;
+  padding: 0.16em 0.06em 0.2em;
+  margin: -0.16em -0.06em -0.2em;
+}
+.rs-cs .rs-dw > span {
+  display: inline-block;
+}
+.rs-cs.anim-ok .rs-drop .rs-dw > span {
+  transition: transform 0.8s cubic-bezier(0.34, 1.32, 0.64, 1);
+  transition-delay: calc(var(--drop-at, 0s) + var(--wi, 0) * var(--drop-step, 0.04s));
+}
+.rs-cs.anim-ok .rs-drop:not(.in) .rs-dw > span {
+  transform: translateY(118%);
+}
+
+/* ---- Marked words (MarkedText.tsx) -------------------------------------------------- */
+/* Mood words keep the page's code: gloomy and flop blue, happy pink, hit gold.
+   Finished, they're a light tint. Once the text around them arrives (an
+   ancestor gets `.in`) they flash white in a small glow of their color, then
+   settle to the tint, one after another (`--mi`). The glow is the small part
+   of a heading's: two layers, 6px and 16px. */
+.rs-cs .rs-mark--gloomy,
+.rs-cs .rs-mark--flop {
+  --tint: #b7c8ff;
+  --tone: var(--blue);
+}
+.rs-cs .rs-mark--happy {
+  --tint: #ffb3c0;
+  --tone: var(--rose);
+}
+.rs-cs .rs-mark--hit {
+  --tint: #ffd98a;
+  --tone: var(--gold-glow);
+}
+.rs-cs .rs-mark {
+  color: var(--tint);
+}
+/* The color a word starts from: the text's own. */
+.rs-cs .rs-dim {
+  --mark-from: var(--t-3);
+}
+@keyframes rs-mark {
+  from {
+    color: var(--mark-from, #fff);
+    text-shadow:
+      0 0 6px transparent,
+      0 0 16px transparent;
+  }
+  24% {
+    color: #fff;
+    text-shadow:
+      0 0 6px var(--tone),
+      0 0 16px var(--tone);
+  }
+  to {
+    color: var(--tint);
+    text-shadow:
+      0 0 6px transparent,
+      0 0 16px transparent;
+  }
+}
+/* In a paragraph: after it has risen in (`--w` is the Reveal's wait). */
+.rs-cs.anim-ok .in .rs-mark {
+  animation: rs-mark 1.7s var(--out) backwards;
+  animation-delay: calc(var(--mark-at, 0.75s) + var(--w, 0) * 0.1s + var(--open, 0s) + var(--mi, 0) * 0.16s);
+}
+/* In a dropped-in line: once its own word has landed. */
+.rs-cs.anim-ok .rs-drop.in .rs-mark {
+  animation-delay: calc(var(--drop-at, 0s) + var(--wi, 0) * var(--drop-step, 0.04s) + 0.5s);
+}
+/* On cream paper (the playlist cards), a word is highlighted like the Sound
+   check posts, and the highlight is drawn across it once its card is flat
+   (`--mark-at`, set per card). */
+.rs-cs .rs-card .rs-mark {
+  color: inherit;
+  border-radius: 4px;
+  padding: 0 4px;
+  background: linear-gradient(var(--tint), var(--tint)) 0 0 / 100% 100% no-repeat;
+}
+.rs-cs .rs-card .rs-mark--hit {
+  --tint: #ffcf5c;
+}
+@keyframes rs-mark-paper {
+  from {
+    background-size: 0% 100%;
+  }
+}
+.rs-cs.anim-ok .rs-cards.in .rs-mark {
+  animation: rs-mark-paper 0.55s var(--out) backwards;
+  animation-delay: calc(var(--mark-at, 0.8s) + var(--mi, 0) * 0.16s);
+}
+
+/* ---- Numbers roll up (Odometer.tsx) ----------------------------------------------- */
+/* The real number stays in the line, transparent while wheels of digits roll
+   over it: each wheel a strip of digits that slides up `--n` rows, the right-
+   hand ones turning more times. Rows are 1.2em, the box's own line-height, so
+   every digit lands exactly where the real one is. `.done` removes the wheels. */
+.rs-cs .rs-odo {
+  position: relative;
+  display: inline-block;
+  line-height: 1.2em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rs-cs .rs-odo-wheels {
+  display: none;
+}
+.rs-cs.anim-ok .rs-odo:not(.done) .rs-odo-n {
+  color: transparent;
+}
+.rs-cs.anim-ok .rs-odo:not(.done) .rs-odo-wheels {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow: hidden;
+  user-select: none;
+}
+.rs-cs .rs-odo-wheels > span {
+  flex: 1 1 0;
+  text-align: center;
+}
+.rs-cs .rs-odo-strip {
+  display: flex;
+  flex-direction: column;
+  transition: transform 1.5s var(--out) var(--odo-at, 0.2s);
+}
+.rs-cs .rs-odo.in .rs-odo-strip {
+  transform: translateY(calc(var(--n, 0) * -1.2em));
 }
 
 /* ---- Keys ---------------------------------------------------------------------- */
@@ -560,6 +754,41 @@
   width: 100%;
   transform: translateX(-50%);
   pointer-events: none;
+}
+/* As the page opens (JukeboxEngine.opening adds `.on` 0.2 s in): the rays
+   fade in from the left and right edges toward the center, each 0.6 s,
+   delayed by its angle (`--ray-at`, 0 to 0.9 s, from Jukebox.tsx), at their
+   old dim level. Then the whole fan lights up to full as the title finishes
+   lighting, about 2.5 s in. The fan keeps its own layer, so the title's
+   letters lighting don't repaint it. */
+@keyframes rs-ray-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rs-fan-up {
+  0%,
+  65% {
+    opacity: 0.8;
+    animation-timing-function: var(--io);
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.rs-cs.anim-ok .rs-fan {
+  opacity: 0.8;
+  will-change: opacity;
+}
+.rs-cs.anim-ok .rs-fan:not(.on) .rs-ray {
+  opacity: 0;
+}
+.rs-cs.anim-ok .rs-fan.on {
+  opacity: 1;
+  animation: rs-fan-up 2.3s backwards;
+}
+.rs-cs.anim-ok .rs-fan.on .rs-ray {
+  animation: rs-ray-in 0.6s var(--soft) var(--ray-at, 0s) backwards;
 }
 /* A ring of light over the arch that follows the beat while a record plays. */
 .rs-cs .rs-halo {
@@ -1066,7 +1295,7 @@
 /* Folded up from the top edge until they arrive (Playlist.tsx). */
 .rs-cs.anim-ok .rs-cards:not(.in) .rs-card {
   opacity: 0;
-  transform: perspective(1200px) translateY(-46px) rotateX(70deg);
+  transform: perspective(1200px) translateY(-28px) rotateX(50deg);
 }
 
 /* ---- 4. Sound check ------------------------------------------------------------------ */

@@ -75,7 +75,8 @@ export function NoiseBoard({ intro }: { intro: ReactNode }) {
     <>
       <header className="rs-head">
         {intro}
-        <Reveal as="div" wait={2}>
+        {/* After the intro's text (wait 5 in RedditCaseStudy). */}
+        <Reveal as="div" wait={6}>
           <div className="rs-row rs-noise-views" role="group" aria-label={noise.viewsLabel}>
             {VIEWS.map((v) => (
               <button key={v} type="button" className="rs-key" aria-pressed={view === v} onClick={() => show(v)}>
@@ -88,7 +89,7 @@ export function NoiseBoard({ intro }: { intro: ReactNode }) {
 
       <div className="rs-desk rs-desk--even">
         <div className="rs-board">
-          <div>
+          <Reveal as="div" soft>
             <p className="rs-reads" aria-live="polite">
               {noise.reads[view]}
             </p>
@@ -96,24 +97,26 @@ export function NoiseBoard({ intro }: { intro: ReactNode }) {
               {noise.band}
               {lineCouldBeFlat(view, mix) ? noise.bandFits : noise.bandMisses}
             </p>
-          </div>
+          </Reveal>
           <ScatterPlot view={view} mix={mix} dot={dot} onDot={setDot} />
-          <p className="rs-says rs-n">{dotText(view, play, mix)}</p>
-          <dl className="rs-pair rs-n">
+          <Reveal soft className="rs-says rs-n">
+            {dotText(view, play, mix)}
+          </Reveal>
+          <Reveal as="dl" soft wait={1} className="rs-pair rs-n">
             {averages(view, mix).map((a) => (
               <div key={a.label}>
                 <dt>{a.label}</dt>
                 <dd>{a.value}</dd>
               </div>
             ))}
-          </dl>
+          </Reveal>
         </div>
 
         <div className="rs-panel">
-          <div className="rs-luck-head">
+          <Reveal as="div" soft className="rs-luck-head">
             <h3 className="rs-h3">{noise.luck.heading}</h3>
             <p className="rs-dim">{noise.luck.text}</p>
-          </div>
+          </Reveal>
           <Gauge
             face={LUCK}
             angle={chanceAngle(luck)}
@@ -121,10 +124,10 @@ export function NoiseBoard({ intro }: { intro: ReactNode }) {
             lit={trusted ? 'low' : 'high'}
             numClassName={cn('rs-neon', trusted && 'rs-neon--gold')}
           >
-            <p aria-live="polite">
+            <Reveal soft wait={2} aria-live="polite">
               <span className="rs-sr">{percent(luck)}. </span>
               {view === 'week' ? noise.luck.week[mix] : noise.luck.quarter}
-            </p>
+            </Reveal>
           </Gauge>
           <Knob mix={mix} labels={noise.knob[view]} onMix={turn} onPress={() => sound.wake()} />
         </div>

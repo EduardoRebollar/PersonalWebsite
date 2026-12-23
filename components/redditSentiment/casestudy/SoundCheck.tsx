@@ -5,6 +5,7 @@ import { posts, signed, signedMood, soundCheck } from '@/content/data/redditSent
 import { useSound } from './CaseStudyShell';
 import { moodAngle } from './chartMath';
 import { Gauge, type GaugeFace } from './Gauge';
+import { Reveal } from './Reveal';
 
 const MINUS = '−';
 
@@ -61,7 +62,9 @@ export function SoundCheck({ intro }: { intro: ReactNode }) {
       </div>
 
       <div className="rs-panel">
-        <h3 className="rs-h3">{soundCheck.gauge}</h3>
+        <Reveal as="h3" soft className="rs-h3">
+          {soundCheck.gauge}
+        </Reveal>
         <Gauge
           face={MOOD}
           angle={moodAngle(score)}
@@ -69,12 +72,12 @@ export function SoundCheck({ intro }: { intro: ReactNode }) {
           lit={score < 0 ? 'low' : score > 0 ? 'high' : null}
           numClassName={score > 0 ? 'rs-neon' : score < 0 ? 'rs-neon rs-neon--blue' : undefined}
         >
-          <p aria-live="polite">
+          <Reveal soft wait={2} aria-live="polite">
             <span className="rs-sr">{signedMood(score)}. </span>
             {post.says}
-          </p>
+          </Reveal>
         </Gauge>
-        <div className="rs-heard">
+        <Reveal as="div" soft wait={3} className="rs-heard">
           <p className="rs-dim">{post.words.length ? soundCheck.words : soundCheck.noWords}</p>
           <div>
             {post.words.map((w) => (
@@ -84,7 +87,7 @@ export function SoundCheck({ intro }: { intro: ReactNode }) {
               </span>
             ))}
           </div>
-        </div>
+        </Reveal>
       </div>
     </div>
   );

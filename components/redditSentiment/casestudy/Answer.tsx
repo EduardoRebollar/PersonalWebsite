@@ -3,17 +3,23 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { answer, hitsBetween, type View } from '@/content/data/redditSentiment/caseStudy';
 import { prefersReducedMotion } from '@/lib/motion';
+import { DropWords } from './DropWords';
+import { MarkedText } from './MarkedText';
 import { Neon } from './Neon';
+import { Odometer } from './Odometer';
+import { Reveal } from './Reveal';
 import { ANSWER_ID } from './SkipToAnswer';
 
 // useLayoutEffect warns on the server; fall back to useEffect there.
 const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 /**
- * Section 2, the answer, under the jukebox: a gold neon heading that
- * flickers on when it arrives, one sentence, two groups of discs (gloomiest
- * against happiest, hits first), and how sure to be. Follows the jukebox's
- * Singles / LPs keys; on a switch the whole block rises 8 px and fades in.
+ * Section 2, the answer, under the jukebox: a gold neon heading that lights
+ * letter by letter when it arrives, one sentence that drops in word by word
+ * (its mood words glowing), two groups of discs (gloomiest against happiest,
+ * hits first) whose hit counts roll up, and how sure to be. Follows the jukebox's
+ * Singles / LPs keys; on a switch the whole block rises 8 px and fades in, and
+ * the heading, sentence and counts play again once the block is on screen.
  */
 export function Answer({ view }: { view: View }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -35,10 +41,12 @@ export function Answer({ view }: { view: View }) {
 
   return (
     <div ref={ref} id={ANSWER_ID} className="rs-answer">
-      <Neon glow="gold" entrance="flicker" className="rs-sc">
+      <Neon glow="gold" entrance="tubes" className="rs-sc">
         {a.heading}
       </Neon>
-      <p className="rs-ask">{a.text}</p>
+      {/* Keyed, so a switch drops the new sentence in again, as the heading
+          relights and the counts roll again (their figures are keyed by label). */}
+      <DropWords key={view} className="rs-ask" text={a.text} at={0.35} />
       <div className="rs-tallyup">
         {a.groups.map((g) => {
           const size = g.to - g.from;
@@ -46,20 +54,27 @@ export function Answer({ view }: { view: View }) {
           const count = `${hits} of ${size}`;
           return (
             <figure key={g.label}>
-              <figcaption>{g.label}</figcaption>
+              <Reveal as="figcaption" soft>
+                {g.label}
+              </Reveal>
               <div className="rs-discs" role="img" aria-label={`${count} ${answer.wereHits}`}>
                 {Array.from({ length: size }, (_, i) => (
                   <i key={i} className={i < hits ? 'rs-disc--hit' : 'rs-disc--flop'} />
                 ))}
               </div>
-              <p>
-                <strong className="rs-n">{count}</strong> {answer.wereHits}
-              </p>
+              <Reveal soft wait={1}>
+                <strong className="rs-n">
+                  <Odometer value={String(hits)} at={0.3} /> of {size}
+                </strong>{' '}
+                {answer.wereHits}
+              </Reveal>
             </figure>
           );
         })}
       </div>
-      <p className="rs-dim rs-sure">{a.sure}</p>
+      <Reveal className="rs-dim rs-sure" wait={2}>
+        <MarkedText text={a.sure} countAt={0.3} />
+      </Reveal>
     </div>
   );
 }

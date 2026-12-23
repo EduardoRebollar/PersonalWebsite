@@ -3,6 +3,9 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { flipSide } from '@/content/data/redditSentiment/caseStudy';
 import { prefersReducedMotion } from '@/lib/motion';
+import { DropWords } from './DropWords';
+import { MarkedText } from './MarkedText';
+import { Reveal } from './Reveal';
 
 // useLayoutEffect warns on the server; fall back to useEffect there.
 const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
@@ -46,8 +49,8 @@ function Face({ side }: { side: Side }) {
  * Section 8, "On the flip side": a record with a question on each side.
  * Side A asks whether mood leads price, Side B whether price leads mood.
  * The record turns over in 3D (a 1 s CSS transition), and pressing it does
- * the same as the key. On a turn the question and answer rise 12 px and fade
- * in. `heading` is the server-rendered neon heading.
+ * the same as the key. The question drops in word by word and the answer
+ * fades in when they arrive; on a turn they rise 12 px and fade in. `heading` is the server-rendered neon heading.
  */
 export function FlipSide({ heading }: { heading: ReactNode }) {
   const [side, setSide] = useState<Side>(0);
@@ -74,8 +77,10 @@ export function FlipSide({ heading }: { heading: ReactNode }) {
       <div className="rs-flip-text">
         {heading}
         <div ref={textRef} className="rs-side" aria-live="polite">
-          <p className="rs-h3">{s.question}</p>
-          <p className="rs-dim">{s.text}</p>
+          <DropWords className="rs-h3" text={s.question} at={0.35} />
+          <Reveal className="rs-dim" wait={5}>
+            <MarkedText text={s.text} />
+          </Reveal>
         </div>
         <button type="button" className="rs-key" onClick={flip}>
           {s.button}

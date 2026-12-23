@@ -11,6 +11,29 @@ import type { Project } from '@/types/content';
  */
 export const projects: Project[] = [
   {
+    slug: 'interactivity-and-interpretability',
+    title: 'Interactivity & Interpretability',
+    short: 'Interactivity & Interpretability',
+    tagline:
+      'A user study on whether dashboard interactivity actually improves interpretation — or just makes it feel easier.',
+    year: 2026,
+    tier: 'hero',
+    tech: ['D3', 'React (port)', 'user study'],
+    accent: '#818cf8',
+    hue: 245,
+    role: 'Research · data viz',
+    cardImage: { src: '/projects/interactivity-and-interpretability/card.webp', invert: true },
+    highlights: [
+      'Static vs. interactive Tableau dashboards',
+      'Same layout and data, interactivity isolated',
+      'Cognitive load fell 5.50 → 2.75',
+      'Accuracy identical across both versions',
+    ],
+    links: {
+      paper: '/projects/interactivity-and-interpretability/mini-project-report.pdf',
+    },
+  },
+  {
     slug: 'la-history',
     title: 'LA History',
     tagline:
@@ -32,29 +55,6 @@ export const projects: Project[] = [
     links: {
       demo: '/work/la-history/play',
       paper: '/projects/la-history/report.pdf',
-    },
-  },
-  {
-    slug: 'interactivity-and-interpretability',
-    title: 'Interactivity & Interpretability',
-    short: 'Interactivity & Interpretability',
-    tagline:
-      'A user study on whether dashboard interactivity actually improves interpretation — or just makes it feel easier.',
-    year: 2026,
-    tier: 'hero',
-    tech: ['D3', 'React (port)', 'user study'],
-    accent: '#818cf8',
-    hue: 245,
-    role: 'Research · data viz',
-    cardImage: { src: '/projects/interactivity-and-interpretability/card.webp', invert: true },
-    highlights: [
-      'Static vs. interactive Tableau dashboards',
-      'Same layout and data, interactivity isolated',
-      'Cognitive load fell 5.50 → 2.75',
-      'Accuracy identical across both versions',
-    ],
-    links: {
-      paper: '/projects/interactivity-and-interpretability/mini-project-report.pdf',
     },
   },
   {

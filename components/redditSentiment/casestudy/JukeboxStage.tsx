@@ -21,6 +21,7 @@ import { useSound } from './CaseStudyShell';
 import { DanceFloor } from './DanceFloor';
 import { Jukebox } from './Jukebox';
 import { JukeboxEngine, useJukeboxMotion, type Phase } from './jukeboxEngine';
+import { Reveal } from './Reveal';
 import { Sleeve } from './Sleeve';
 import { SpeakerPanel } from './SpeakerPanel';
 import { TitleStrips } from './TitleStrips';
@@ -269,7 +270,7 @@ export function JukeboxStage({ title }: { title: ReactNode }) {
             </div>
           </div>
 
-          <ol className="rs-how">
+          <Reveal as="ol" soft className="rs-how">
             {howTo[s.view].map((step, k) => (
               <li key={step.title} aria-current={k === litStep ? 'step' : undefined}>
                 <b>{k + 1}</b>
@@ -279,7 +280,7 @@ export function JukeboxStage({ title }: { title: ReactNode }) {
                 </span>
               </li>
             ))}
-          </ol>
+          </Reveal>
 
           <div className="rs-mech">
             <Turntable
@@ -290,16 +291,20 @@ export function JukeboxStage({ title }: { title: ReactNode }) {
               gold={told && hit}
               onPick={load}
             />
-            <p className="rs-rackcap rs-dim">{machine.rackCaption(s.view)}</p>
+            <Reveal soft className="rs-rackcap rs-dim">
+              {machine.rackCaption(s.view)}
+            </Reveal>
             <div className="rs-show">
-              <div className="rs-said" aria-live="polite">
+              <Reveal as="div" soft className="rs-said" aria-live="polite">
                 <p className="rs-code">{recordTitle(play)}</p>
                 <p className="rs-now" data-say>
                   {headline}
                 </p>
-              </div>
+              </Reveal>
               <Sleeve name={name} mood={play.mood} gloomy={gloomy} sticker={told ? (hit ? 'hit' : 'flop') : undefined} />
-              <p className="rs-wide rs-detail">{detail}</p>
+              <Reveal soft wait={1} className="rs-wide rs-detail">
+                {detail}
+              </Reveal>
               <div ref={keys} className="rs-wide rs-buttons">
                 {s.phase === 'ask' ? (
                   <div className="rs-row">
@@ -326,7 +331,7 @@ export function JukeboxStage({ title }: { title: ReactNode }) {
 
           <div className="rs-pan">
             <div className="rs-row rs-pan-top">
-              <p className="rs-tally rs-n">
+              <Reveal soft className="rs-tally rs-n">
                 {s.called ? (
                   <>
                     <span>
@@ -345,7 +350,7 @@ export function JukeboxStage({ title }: { title: ReactNode }) {
                 ) : (
                   <span>{machine.prompt}</span>
                 )}
-              </p>
+              </Reveal>
               <div className="rs-row">
                 <button type="button" className="rs-key" onClick={playAll}>
                   {all ? machine.clear : machine.playAll[s.view]}

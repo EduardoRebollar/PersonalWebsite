@@ -128,13 +128,59 @@ export function verdict(play: Play): string {
   return `${companyName[play.ticker]} ${didWhat(play.move, places)} ${when}. ${group} overall ${didWhat(peers, places)}.${close}`;
 }
 
+/* ---- Marked words ------------------------------------------------------------ */
+
+/**
+ * How a marked word shows: in its mood's color (gloomy and flop blue, happy
+ * pink, hit gold, the page's own code), or, for `count`, a number that rolls
+ * up like a mechanical counter.
+ */
+export type MarkKind = 'gloomy' | 'happy' | 'hit' | 'flop' | 'count';
+export type MarkedPart = { text: string; mark?: MarkKind };
+/** Copy with some words marked. `text` is the plain sentence. */
+export type Marked = { text: string; parts: readonly MarkedPart[] };
+
+const isWordChar = (c: string | undefined): boolean => !!c && /[\p{L}\p{N}]/u.test(c);
+
+/** Where `word` appears as a whole word in `text`, from `from` on; −1 if it doesn't. */
+function findWord(text: string, word: string, from: number): number {
+  for (let at = text.indexOf(word, from); at >= 0; at = text.indexOf(word, at + 1)) {
+    if (!isWordChar(text[at - 1]) && !isWordChar(text[at + word.length])) return at;
+  }
+  return -1;
+}
+
+/**
+ * Copy with words to mark: `marked('The gloomier Reddit…', ['gloomier', 'gloomy'])`.
+ * Each mark is the next whole-word match after the one before it, so list them
+ * in reading order. A mark that isn't found throws when this file loads (so
+ * the build fails), rather than a reworded sentence quietly losing it.
+ */
+export function marked(text: string, ...marks: readonly (readonly [word: string, kind: MarkKind])[]): Marked {
+  const parts: MarkedPart[] = [];
+  let from = 0;
+  for (const [word, kind] of marks) {
+    if (kind === 'count' && !/^\d+$/.test(word)) throw new Error(`marked(): a count must be digits, got “${word}”`);
+    const at = findWord(text, word, from);
+    if (at < 0) throw new Error(`marked(): “${word}” not found after position ${from} in “${text}”`);
+    if (at > from) parts.push({ text: text.slice(from, at) });
+    parts.push({ text: word, mark: kind });
+    from = at + word.length;
+  }
+  if (from < text.length) parts.push({ text: text.slice(from) });
+  return { text, parts };
+}
+
 /* ---- 1. Title and jukebox -------------------------------------------------- */
 
 export const hero = {
   title: 'Reddit Sentiment & Market Response',
   question: 'Does Reddit’s mood tell you where a stock goes next?',
   /** `skip` is a button that scrolls to the answer. */
-  lede: 'We scored the mood of about 900 Reddit posts from spring 2023, then checked how each stock did afterwards. Play the records to find out what happened, or ',
+  lede: marked(
+    'We scored the mood of about 900 Reddit posts from spring 2023, then checked how each stock did afterwards. Play the records to find out what happened, or ',
+    ['900', 'count'],
+  ),
   skip: 'skip to the answer',
   views: { week: 'Singles: one week later', quarter: 'LPs: three months later' },
 } as const;
@@ -243,21 +289,34 @@ export const outOfOrderLabel = (code: string): string => `${code}, out of order`
 export const answer = {
   week: {
     heading: 'The gloomy ones were the hits',
-    text: 'The gloomier Reddit was about a stock, the better it tended to do the week after. The happier Reddit was, the worse it tended to do.',
+    text: marked(
+      'The gloomier Reddit was about a stock, the better it tended to do the week after. The happier Reddit was, the worse it tended to do.',
+      ['gloomier', 'gloomy'],
+      ['better', 'hit'],
+      ['happier', 'happy'],
+      ['worse', 'flop'],
+    ),
     groups: [
       { label: 'When Reddit was gloomiest', from: 0, to: 19 },
       { label: 'When Reddit was happiest', from: 39, to: 58 },
     ],
-    sure: 'It’s a weak pattern. But going by the exact numbers, chance alone would make one this strong only about 1 time in 100.',
+    sure: marked(
+      'It’s a weak pattern. But going by the exact numbers, chance alone would make one this strong only about 1 time in 100.',
+      ['100', 'count'],
+    ),
   },
   quarter: {
     heading: 'Wait three months and the tune gets lost',
-    text: 'Three months later, there was no clear pattern. The happier companies did a bit better, but that could easily be chance.',
+    text: marked(
+      'Three months later, there was no clear pattern. The happier companies did a bit better, but that could easily be chance.',
+      ['happier', 'happy'],
+      ['better', 'hit'],
+    ),
     groups: [
       { label: 'The 11 gloomiest companies', from: 0, to: 11 },
       { label: 'The 12 happiest companies', from: 11, to: 23 },
     ],
-    sure: 'Going by the exact numbers, chance alone would make a tilt like this about 1 time in 7.',
+    sure: marked('Going by the exact numbers, chance alone would make a tilt like this about 1 time in 7.'),
   },
   /** Under each group of discs: "**14 of 19** were hits". */
   wereHits: 'were hits',
@@ -271,15 +330,28 @@ export const method = {
   steps: [
     {
       title: 'Listen in',
-      text: 'We collected posts from r/WallStreetBets, r/stocks and r/StockMarket, April to June 2023. Keeping the ones with a typical number of upvotes or comments, or more, left about 900 posts on 23 of the 50 big companies we looked for.',
+      text: marked(
+        'We collected posts from r/WallStreetBets, r/stocks and r/StockMarket, April to June 2023. Keeping the ones with a typical number of upvotes or comments, or more, left about 900 posts on 23 of the 50 big companies we looked for.',
+        ['900', 'count'],
+        ['23', 'count'],
+        ['50', 'count'],
+      ),
     },
     {
       title: 'Name the mood',
-      text: 'A tool called VADER scored each post, from −1 for very gloomy to +1 for very happy. We averaged the scores for each record. Most came out a little happy or more, so “gloomy” here means gloomier than the rest.',
+      text: marked(
+        'A tool called VADER scored each post, from −1 for very gloomy to +1 for very happy. We averaged the scores for each record. Most came out a little happy or more, so “gloomy” here means gloomier than the rest.',
+        ['gloomy', 'gloomy'],
+        ['happy', 'happy'],
+      ),
     },
     {
       title: 'Press play',
-      text: 'We checked what prices did next: one week later for five stocks, and three months later for all 23. A hit did better than similar stocks. A flop did worse.',
+      text: marked(
+        'We checked what prices did next: one week later for five stocks, and three months later for all 23. A hit did better than similar stocks. A flop did worse.',
+        ['hit', 'hit'],
+        ['flop', 'flop'],
+      ),
     },
   ],
   /** At the top of each card: "Step 1". */
@@ -293,7 +365,11 @@ export type PostPart = { text: string; tone?: 'happy' | 'gloomy' };
 export const soundCheck = {
   heading: 'Sound check',
   ask: 'How do you measure a mood?',
-  text: 'VADER looks for happy and gloomy words and adds them up. Press a post to try it. We made these four up, but the scores are VADER’s real answers.',
+  text: marked(
+    'VADER looks for happy and gloomy words and adds them up. Press a post to try it. We made these four up, but the scores are VADER’s real answers.',
+    ['happy', 'happy'],
+    ['gloomy', 'gloomy'],
+  ),
   gauge: 'What VADER hears',
   words: 'Words it noticed, scored from −4 to +4',
   noWords: 'It found no mood words to score',
@@ -353,7 +429,11 @@ export const posts: readonly {
 export const noise = {
   heading: 'Turn down the background noise',
   ask: 'Is the pattern real, or just chance?',
-  text: 'Each dot is one record. Further right means a happier Reddit, and higher means the stock did better afterwards. Some weeks nearly every stock goes up, so turn the knob to take that out.',
+  text: marked(
+    'Each dot is one record. Further right means a happier Reddit, and higher means the stock did better afterwards. Some weeks nearly every stock goes up, so turn the knob to take that out.',
+    ['happier', 'happy'],
+    ['better', 'hit'],
+  ),
   views: { week: 'One week later', quarter: 'Three months later' },
   viewsLabel: 'Choose which records to chart',
   reads: {
@@ -455,7 +535,12 @@ export const chanceAt = (view: View, mix: Mix): number => chance[view][mix];
 export const crate = {
   heading: 'Dig through the crate',
   ask: 'Which companies was Reddit talking about?',
-  text: 'All 23, most talked about first. Some posts name more than one company, so the counts overlap. Bluer covers mean a gloomier Reddit, pinker ones a happier one. Press the front cover to turn it over.',
+  text: marked(
+    'All 23, most talked about first. Some posts name more than one company, so the counts overlap. Bluer covers mean a gloomier Reddit, pinker ones a happier one. Press the front cover to turn it over.',
+    ['23', 'count'],
+    ['Bluer', 'gloomy'],
+    ['pinker', 'happy'],
+  ),
   tag: '23 LPs',
   bars: { happy: 'Happy', neutral: 'Neutral', gloomy: 'Gloomy' },
   prev: 'Previous LP',
@@ -512,7 +597,11 @@ export const djs = {
     vader: 'How VADER scored the posts. Most pile up at very happy.',
     roberta: 'How RoBERTa scored the posts. They pile up in three spots: very gloomy, neutral and very happy.',
   },
-  note: 'They agreed on only 17 of every 40 posts. Our results use VADER’s moods. We didn’t rerun them with RoBERTa’s, and they could come out differently.',
+  note: marked(
+    'They agreed on only 17 of every 40 posts. Our results use VADER’s moods. We didn’t rerun them with RoBERTa’s, and they could come out differently.',
+    ['17', 'count'],
+    ['40', 'count'],
+  ),
 } as const;
 
 /* ---- 8. On the flip side -------------------------------------------------------- */
@@ -523,13 +612,20 @@ export const flipSide = {
     {
       label: ['Side A', 'Mood first,', 'then price'],
       question: 'Side A: does Reddit’s mood hint at next week’s price?',
-      text: 'A little, but upside down. The gloomier Reddit was about a stock, the better its next week tended to be. The link is weak, but it’s there.',
+      text: marked(
+        'A little, but upside down. The gloomier Reddit was about a stock, the better its next week tended to be. The link is weak, but it’s there.',
+        ['gloomier', 'gloomy'],
+        ['better', 'hit'],
+      ),
       button: 'Flip it over',
     },
     {
       label: ['Side B', 'Price first,', 'then mood'],
       question: 'Side B: does a good week for a stock cheer Reddit up?',
-      text: 'Maybe a little. Reddit was slightly happier after a stock did well, but not clearly enough to trust. Chance alone would do that at least 5% of the time.',
+      text: marked(
+        'Maybe a little. Reddit was slightly happier after a stock did well, but not clearly enough to trust. Chance alone would do that at least 5% of the time.',
+        ['happier', 'happy'],
+      ),
       button: 'Back to Side A',
     },
   ],

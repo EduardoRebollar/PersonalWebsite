@@ -109,6 +109,7 @@ export class JukeboxEngine {
     this.ro = null;
     this.lights.detach();
     for (const t of this.all('[data-tube]')) t.classList.remove('rs-tube--dark');
+    this.one('[data-fan]')?.classList.remove('on');
     this.one('[data-bub]')?.classList.remove('is-on', 'is-still');
     this.root = null;
     this.busy = false;
@@ -416,6 +417,11 @@ export class JukeboxEngine {
     this.later(() => {
       if (this.lights.isOff()) this.lights.show('idle');
     }, base + 0.9);
+    // The rays behind the title fade in from the edges toward the center with
+    // the tubes, then brighten as the title finishes lighting (the timing is
+    // `rs-ray-in` / `rs-fan-up` in casestudy.css).
+    const fan = this.one('[data-fan]');
+    if (fan) this.later(() => fan.classList.add('on'), base + 0.2);
   }
 
   /* ---- The arm ------------------------------------------------------------ */

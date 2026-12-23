@@ -2,20 +2,19 @@
 
 import {
   useEffect,
+  useMemo,
   useRef,
+  useState,
   type CSSProperties,
   type ElementType,
-  type ReactNode,
   type Ref,
-  type RefObject,
 } from 'react';
 import { usePathname } from 'next/navigation';
 import { gsap } from 'gsap';
 import { cn } from '@/lib/cn';
 import { prefersReducedMotion } from '@/lib/motion';
 import { EASE } from './ease';
-import { useTextArrival } from './Reveal';
-import { playOnce } from './scrollTrigger';
+import { openingWait, playOnce, type TriggerLine } from './scrollTrigger';
 
 /** How long a tube takes to catch, in seconds. */
 const FLICKER_S = 0.9;
@@ -63,41 +62,36 @@ export function flickerOn(
   });
 }
 
-/**
- * Flickers `ref` on once, when it reaches the draw line (74% down the screen).
- * It waits at 12% opacity under `.rs-cs.anim-ok .rs-flick:not(.on)`, so
- * without motion it is simply lit.
- */
-function useFlickerArrival(ref: RefObject<HTMLElement | null>, enabled: boolean) {
-  const pathname = usePathname();
+/* ---- Tubes: a heading that lights letter by letter -------------------------- */
 
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || !enabled) return;
-    el.classList.remove('on');
-    el.style.removeProperty('opacity');
-    const ctx = gsap.context(() => {});
-    const stop = playOnce(el, 'draw', () => {
-      ctx.add(() =>
-        flickerOn(
-          (lit) => {
-            el.style.opacity = lit ? '1' : '0.1';
-          },
-          {
-            wait: 0.1,
-            done: () => {
-              el.classList.add('on');
-              el.style.removeProperty('opacity');
-            },
-          },
-        ),
-      );
-    });
-    return () => {
-      stop();
-      ctx.revert();
-    };
-  }, [ref, enabled, pathname]);
+/** Seconds between letters, and the most a heading may take to reach its last one. */
+const LETTER_S = 0.034;
+const SWEEP_S = 0.85;
+/** A letter snaps on in 0.08 s; a stuttering one takes the full flicker (`rs-tube-stutter`). */
+const CATCH_S = 0.08;
+
+type Letter = { char: string; order: number; stutter: boolean };
+
+/**
+ * The heading's characters, each with its place in the sweep (spaces, −1,
+ * don't light). Two letters stutter, three in a long heading, always the same
+ * ones, at fixed points along it.
+ */
+function toLetters(text: string): { letters: Letter[]; step: number; last: number } {
+  const chars = [...text];
+  const lit = chars.filter((c) => /\S/.test(c)).length;
+  const step = Math.min(LETTER_S, SWEEP_S / Math.max(1, lit - 1));
+  const stutter = new Set((lit > 18 ? [0.22, 0.5, 0.8] : [0.3, 0.72]).map((f) => Math.round(f * (lit - 1))));
+  let order = 0;
+  let last = 0;
+  const letters = chars.map((char) => {
+    if (!/\S/.test(char)) return { char, order: -1, stutter: false };
+    const letter = { char, order, stutter: stutter.has(order) };
+    last = Math.max(last, order * step + (letter.stutter ? FLICKER_S : CATCH_S));
+    order += 1;
+    return letter;
+  });
+  return { letters, step, last };
 }
 
 export type Glow = 'pink' | 'gold' | 'blue';
@@ -107,47 +101,103 @@ type NeonProps = {
   /** Only the glow carries color: the letters stay white so they stay readable. */
   glow?: Glow;
   /**
-   * `fade`: rises in with the text around it (section headings).
-   * `flicker`: switches on like a tube once it arrives (the answer, the closing sign).
+   * `tubes`: waits unlit (the gray of a switched-off sign) and lights letter
+   * by letter once it arrives, a few letters stuttering like a tube catching.
    */
-  entrance?: 'fade' | 'flicker';
-  /** With `fade`: position among neighbors, each step waits another 0.1 s. */
-  wait?: number;
+  entrance?: 'tubes';
+  /** With `tubes`: seconds to wait after arriving. */
+  at?: number;
+  /** With `tubes`: plays as the page opens, so also waits out the site's fade. */
+  opening?: boolean;
+  /** With `tubes`: the line it arrives at. Text by default, like the copy around it. */
+  line?: TriggerLine;
   className?: string;
-  style?: CSSProperties;
   id?: string;
-  children: ReactNode;
+  children: string;
 };
 
-/** White letters with a three-layer neon glow in pink, gold or blue. */
+/**
+ * White letters with a three-layer neon glow in pink, gold or blue.
+ *
+ * With `entrance="tubes"` the heading waits unlit under
+ * `.rs-cs.anim-ok .rs-tubes:not(.lit)` (so without motion it's simply lit).
+ * On arrival it splits into letters, each snapping on in turn (a screen
+ * reader gets the whole heading from a hidden copy). When the last one has
+ * caught it adds `.lit` and goes back to plain text: one run of text with one
+ * glow, exactly as it looks without the entrance. Kept split, each letter's
+ * glow would paint over the letter before it. A new text (the answer's
+ * heading, on a Singles / LPs switch) lights again once it's on screen.
+ */
 export function Neon({
   as,
   glow = 'pink',
   entrance,
-  wait = 0,
+  at = 0,
+  opening = false,
+  line = 'text',
   className,
-  style,
   id,
   children,
 }: NeonProps) {
   const ref = useRef<HTMLElement | null>(null);
-  useTextArrival(ref, entrance === 'fade');
-  useFlickerArrival(ref, entrance === 'flicker');
+  const pathname = usePathname();
+  const tubes = entrance === 'tubes';
+  const split = useMemo(() => toLetters(children), [children]);
+  /** Seconds after arrival that the first letter lights, while lighting; null otherwise. */
+  const [lightingAt, setLightingAt] = useState<number | null>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !tubes || prefersReducedMotion()) return;
+    el.classList.remove('lit');
+    let timer = 0;
+    const stop = playOnce(el, line, () => {
+      const wait = at + (opening ? openingWait() : 0);
+      setLightingAt(wait);
+      timer = window.setTimeout(
+        () => {
+          el.classList.add('lit');
+          setLightingAt(null);
+        },
+        (wait + split.last) * 1000 + 40,
+      );
+    });
+    return () => {
+      stop();
+      window.clearTimeout(timer);
+    };
+    // `children`: a new text lights again (the answer's heading, on a Singles / LPs switch).
+  }, [tubes, at, opening, line, children, split.last, pathname]);
+
   const Tag = (as ?? 'h2') as ElementType;
   return (
     <Tag
       ref={ref as Ref<HTMLElement>}
       id={id}
-      className={cn(
-        'rs-neon',
-        glow !== 'pink' && `rs-neon--${glow}`,
-        entrance === 'fade' && 'rs-fade',
-        entrance === 'flicker' && 'rs-flick',
-        className,
-      )}
-      style={wait ? ({ ...style, '--w': wait } as CSSProperties) : style}
+      className={cn('rs-neon', glow !== 'pink' && `rs-neon--${glow}`, tubes && 'rs-tubes', className)}
     >
-      {children}
+      {lightingAt === null ? (
+        children
+      ) : (
+        <>
+          <span className="rs-sr">{children}</span>
+          <span aria-hidden="true">
+            {split.letters.map((l, i) =>
+              l.order < 0 ? (
+                l.char
+              ) : (
+                <span
+                  key={i}
+                  className={l.stutter ? 'rs-tube rs-tube--stutter' : 'rs-tube'}
+                  style={{ '--tube-at': `${(lightingAt + l.order * split.step).toFixed(3)}s` } as CSSProperties}
+                >
+                  {l.char}
+                </span>
+              ),
+            )}
+          </span>
+        </>
+      )}
     </Tag>
   );
 }
