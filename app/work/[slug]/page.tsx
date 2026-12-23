@@ -6,8 +6,8 @@ import { Pill } from '@/components/ui/primitives/Pill';
 import { LaHistoryCaseStudy } from '@/components/laHistory/casestudy/LaHistoryCaseStudy';
 import { EconWagesCaseStudy } from '@/components/econWages/casestudy/EconWagesCaseStudy';
 import { BilstmCaseStudy } from '@/components/bilstm/casestudy/BilstmCaseStudy';
+import { RedditCaseStudy } from '@/components/redditSentiment/casestudy/RedditCaseStudy';
 import { SparklesCore } from '@/components/ui/backgrounds/sparkles';
-import { BackgroundBeams } from '@/components/ui/backgrounds/BackgroundBeams';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { projects } from '@/content/data/projects';
 import { listMDXSlugs, projectMDX } from '@/lib/mdx';
@@ -106,6 +106,18 @@ export default async function ProjectPage({
     );
   }
 
+  // Reddit Sentiment is a bespoke, full-bleed "jukebox" case study (every data
+  // point is a record you can play) rather than the standard MDX article. The
+  // MDX loader is still required above so the route resolves.
+  if (slug === 'reddit-sentiment') {
+    return (
+      <>
+        {project && <JsonLd data={projectArticleSchema(project)} />}
+        <RedditCaseStudy />
+      </>
+    );
+  }
+
   const { default: MDXContent } = await loader();
 
   return (
@@ -127,15 +139,6 @@ export default async function ProjectPage({
             particleColor="#ffffff"
             className="h-full w-full"
           />
-        </div>
-      )}
-      {slug === 'reddit-sentiment' && (
-        // Same animated beams as the Hero section, fixed full-bleed behind the
-        // case study with the Hero's centered max-width framing. Negative-z
-        // keeps it behind the article's prose. (BackgroundBeams self-disables
-        // under reduced-motion, matching the Hero.)
-        <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-          <BackgroundBeams className="mx-auto max-w-[calc(var(--container-shell)*1.5)]" />
         </div>
       )}
       {project && <JsonLd data={projectArticleSchema(project)} />}

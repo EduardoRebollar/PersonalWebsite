@@ -86,21 +86,24 @@ export const projects: Project[] = [
     title: 'Reddit Sentiment & Market Response',
     short: 'Reddit Sentiment',
     tagline:
-      'A contrarian indicator at weekly horizons, statistical noise at quarterly. The horizon flips the answer.',
+      'Does Reddit’s mood tell you where a stock goes next? Gloomier weeks were followed by better ones, but only in the short run.',
     year: 2025,
     tier: 'hero',
-    tech: ['Python', 'yfinance', 'Stat Models'],
+    // statsmodels isn't used anywhere in the project.
+    tech: ['Python', 'VADER', 'scikit-learn', 'yfinance'],
     accent: '#fb7185',
     hue: 350,
     role: 'NLP · quant analysis',
-    cardImage: { src: '/projects/reddit-sentiment/card.webp', invert: true },
+    // No `invert`: the jukebox rack image is already dark.
+    cardImage: { src: '/projects/reddit-sentiment/card.webp' },
     highlights: [
-      '23 tickers across three subreddits',
-      'Weekly vs. quarterly horizons',
-      'Weekly contrarian signal (p = 0.01)',
+      'About 900 posts from three subreddits',
+      '23 companies, April to June 2023',
+      'Checked one week and three months later',
       'VADER and RoBERTa agree only ~42%',
     ],
     links: {
+      repo: 'https://github.com/EshanPrakash/reddit-stock-sentiment',
       paper: '/projects/reddit-sentiment/report.pdf',
     },
   },
