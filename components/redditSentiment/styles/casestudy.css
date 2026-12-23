@@ -893,6 +893,241 @@
   background: #3a0816;
 }
 
+/* ---- Sections ------------------------------------------------------------------------ */
+.rs-cs .rs-inner {
+  max-width: 1296px;
+  margin: 0 auto;
+}
+.rs-cs .rs-head {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+/* ---- 2. The answer ------------------------------------------------------------------- */
+/* Under the jukebox, in the same section. Follows the machine's Singles / LPs keys. */
+.rs-cs .rs-answer {
+  text-align: center;
+  padding: clamp(16px, 1.6vw, 26px) var(--px) 0;
+}
+.rs-cs .rs-answer .rs-sc {
+  max-width: 24ch;
+  margin: 0 auto;
+}
+.rs-cs .rs-answer .rs-ask {
+  max-width: 50ch;
+  margin-inline: auto;
+}
+.rs-cs .rs-tallyup {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px clamp(28px, 5vw, 76px);
+  margin-top: 24px;
+}
+.rs-cs .rs-tallyup figcaption {
+  font-size: 17px;
+  margin-bottom: 9px;
+}
+.rs-cs .rs-tallyup figure > p {
+  font-size: 18px;
+  margin-top: 8px;
+}
+.rs-cs .rs-tallyup strong {
+  font-weight: 600;
+  color: var(--gold);
+}
+/* Small records, hits first: a hole and two soft slivers of light. */
+.rs-cs .rs-discs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 590px;
+}
+.rs-cs .rs-discs i {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+.rs-cs .rs-disc--hit {
+  background:
+    radial-gradient(circle, #000 0 2.6px, #0000 3.2px),
+    conic-gradient(from -28deg, #ffffff70 0 34deg, #fff0 46deg 180deg, #ffffff70 192deg 214deg, #fff0 226deg 348deg, #ffffff70),
+    var(--gold);
+}
+.rs-cs .rs-disc--flop {
+  background:
+    radial-gradient(circle, #000 0 2.6px, #0000 3.2px),
+    conic-gradient(from -28deg, #ffffff38 0 34deg, #fff0 46deg 180deg, #ffffff38 192deg 214deg, #fff0 226deg 348deg, #ffffff38),
+    #4a66b8;
+}
+.rs-cs .rs-sure {
+  max-width: 62ch;
+  margin: 18px auto 0;
+  text-wrap: balance;
+}
+
+/* ---- 3. What made the playlist ------------------------------------------------------- */
+.rs-cs .rs-made {
+  padding: clamp(42px, 3.8vw, 56px) var(--px) clamp(26px, 2.2vw, 32px);
+}
+/* Title cards on cream paper: step, name between two pink rules, then the text. */
+.rs-cs .rs-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(18px, 2.6vw, 38px);
+}
+.rs-cs .rs-card {
+  background: var(--paper);
+  color: #000;
+  border-radius: 6px;
+  transform-origin: 50% 0;
+}
+.rs-cs .rs-card p {
+  padding: 16px 24px 22px;
+}
+.rs-cs .rs-card h3 {
+  font-family: var(--neon);
+  font-weight: 400;
+  font-size: clamp(30px, 2.6vw, 37px);
+  line-height: 1.15;
+  border-block: 5px solid var(--rose);
+  padding: 12px 24px 14px;
+}
+.rs-cs .rs-card .rs-cd {
+  padding: 10px 24px;
+  font-weight: 600;
+}
+.rs-cs .rs-card p:last-child {
+  font-size: 17px;
+  line-height: 1.5;
+}
+/* Folded up from the top edge until they arrive (Playlist.tsx). */
+.rs-cs.anim-ok .rs-cards:not(.in) .rs-card {
+  opacity: 0;
+  transform: perspective(1200px) translateY(-46px) rotateX(70deg);
+}
+
+/* ---- 4. Sound check ------------------------------------------------------------------ */
+.rs-cs .rs-check {
+  padding: clamp(38px, 3vw, 44px) var(--px);
+}
+/* Words on the left, a meter panel on the right. */
+.rs-cs .rs-desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+  gap: clamp(26px, 4vw, 60px);
+  align-items: center;
+}
+.rs-cs .rs-check-text {
+  max-width: 54ch;
+  margin: 8px 0 20px;
+}
+.rs-cs .rs-posts {
+  display: grid;
+  gap: 12px;
+}
+/* The picked post slides right and its left edge turns pink. */
+.rs-cs .rs-post {
+  border: 0;
+  border-radius: 6px;
+  background: var(--paper);
+  color: #000;
+  text-align: left;
+  font: 500 19px/1.4 var(--sans);
+  padding: 16px 22px;
+  border-left: 12px solid var(--metal);
+  transition:
+    transform 0.2s var(--out),
+    border-color 0.2s;
+}
+.rs-cs .rs-post[aria-pressed='true'] {
+  border-left-color: var(--rose);
+  transform: translateX(14px);
+}
+@media (hover: hover) {
+  .rs-cs .rs-post:hover {
+    transform: translateX(14px);
+  }
+}
+/* Words VADER noticed: pink for happy, blue for gloomy. */
+.rs-cs .rs-w-happy {
+  background: #ffb3c0;
+  border-radius: 4px;
+  padding: 0 4px;
+}
+.rs-cs .rs-w-gloomy {
+  background: #b7c8ff;
+  border-radius: 4px;
+  padding: 0 4px;
+}
+
+/* ---- Meters (Gauge.tsx) --------------------------------------------------------------- */
+.rs-cs .rs-vu {
+  display: block;
+  width: 100%;
+  max-width: 366px;
+  height: auto;
+  overflow: visible;
+}
+.rs-cs .rs-vu-name {
+  font-family: var(--script);
+}
+.rs-cs .rs-lamp {
+  transition:
+    opacity 0.28s,
+    fill 0.28s;
+}
+/* The number beside the meter, then the reading in words. */
+.rs-cs .rs-out {
+  display: grid;
+  grid-template-columns: clamp(136px, 11.4vw, 162px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+  width: 100%;
+  max-width: 396px;
+  min-height: 78px;
+  font-size: 17px;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+.rs-cs .rs-num {
+  font-family: var(--neon);
+  font-size: clamp(40px, 3.4vw, 48px);
+  line-height: 1;
+  text-align: right;
+  white-space: nowrap;
+  transition: text-shadow 0.3s;
+}
+/* The words it noticed, each with its own score. */
+.rs-cs .rs-heard {
+  width: 100%;
+  padding-top: 14px;
+  border-top: 2px solid #ffffff24;
+  text-align: center;
+  font-size: 16px;
+  min-height: 82px;
+}
+.rs-cs .rs-heard > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.rs-cs .rs-heard > div > span {
+  border-radius: 8px;
+  color: #000;
+  font-size: 17px;
+  font-weight: 500;
+  padding: 4px 12px;
+  line-height: 1.45;
+}
+.rs-cs .rs-heard b {
+  font-weight: 600;
+  margin-left: 8px;
+}
+
 /* ---- Small screens ------------------------------------------------------------------ */
 /* In the design's order: each block overrides the wider ones above it. */
 @media (min-width: 761px) {
@@ -932,6 +1167,9 @@
   .rs-cs .rs-how li {
     padding: 9px 14px;
   }
+  .rs-cs .rs-discs {
+    max-width: 330px;
+  }
 }
 /* Under 1000px the text panel moves below the record, and the turntable's
    drawing switches to its narrow layout (JukeboxStage, same breakpoint). */
@@ -947,6 +1185,14 @@
   .rs-cs .rs-lt {
     font-size: 20px;
   }
+  .rs-cs .rs-desk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rs-cs .rs-cards {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 540px;
+    margin-inline: auto;
+  }
 }
 @media (max-width: 760px) {
   .rs-cs .rs-show {
@@ -955,6 +1201,14 @@
   }
   .rs-cs .rs-now {
     font-size: 24px;
+  }
+  .rs-cs .rs-out {
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 14px;
+    font-size: 16px;
+  }
+  .rs-cs .rs-num {
+    font-size: 37px;
   }
   .rs-cs .rs-strips {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -977,6 +1231,13 @@
   .rs-cs .rs-strips .rs-strip .rs-strip-d {
     font-size: 17px;
     white-space: nowrap;
+  }
+  .rs-cs .rs-post {
+    font-size: 18px;
+    padding: 14px 16px;
+  }
+  .rs-cs .rs-post[aria-pressed='true'] {
+    transform: translateX(6px);
   }
 }
 @media (max-width: 520px) {

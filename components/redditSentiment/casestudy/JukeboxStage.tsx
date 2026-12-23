@@ -16,6 +16,7 @@ import {
   weeklyTickers,
   type View,
 } from '@/content/data/redditSentiment/caseStudy';
+import { Answer } from './Answer';
 import { useSound } from './CaseStudyShell';
 import { DanceFloor } from './DanceFloor';
 import { Jukebox } from './Jukebox';
@@ -84,7 +85,7 @@ const everyIndex = (view: View): number[] => records(view).map((_, i) => i);
 /**
  * The jukebox and everything it controls. Pick a record (from the rack or the
  * title strips), check the face, call it a hit or a flop, and play it to find
- * out. The Singles / LPs keys switch the whole machine.
+ * out. The Singles / LPs keys switch the whole machine, and the answer below it.
  *
  * State changes when someone presses something, or when a timed move lands
  * (a record swapped in, a verdict told). Everything in between, the arm, the
@@ -353,6 +354,7 @@ export function JukeboxStage({ title }: { title: ReactNode }) {
         </Jukebox>
       </div>
       <DanceFloor ref={floor} />
+      <Answer view={s.view} />
     </>
   );
 }

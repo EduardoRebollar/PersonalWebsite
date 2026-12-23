@@ -1,10 +1,13 @@
 import '@/components/redditSentiment/styles/casestudy.css';
-import { hero } from '@/content/data/redditSentiment/caseStudy';
+import { hero, method, soundCheck } from '@/content/data/redditSentiment/caseStudy';
 import { CaseStudyShell } from './CaseStudyShell';
 import { CrateCovers } from './CrateCovers';
 import { JukeboxStage } from './JukeboxStage';
 import { Neon } from './Neon';
+import { Playlist } from './Playlist';
+import { Reveal } from './Reveal';
 import { SkipToAnswer } from './SkipToAnswer';
+import { SoundCheck } from './SoundCheck';
 
 /** A no-break space joins "&" and "Market": breaks as "Reddit Sentiment / & Market Response". */
 const TITLE = hero.title.replace('& ', '&\u00a0');
@@ -26,7 +29,8 @@ export function RedditCaseStudy() {
 
       {/* 1. Title and jukebox: names the project, asks the question in plain
           words, and lets people play with the answer. The title sits on the
-          cabinet's body. */}
+          cabinet's body. 2. The answer follows the machine's Singles / LPs
+          keys, so the stage renders it too. */}
       <section aria-label="Title" className="rs-title">
         <JukeboxStage
           title={
@@ -40,6 +44,42 @@ export function RedditCaseStudy() {
             </>
           }
         />
+      </section>
+
+      {/* 3. What made the playlist: how the project was done, in three cards. */}
+      <section aria-labelledby="rs-made" className="rs-sec rs-made">
+        <div className="rs-inner">
+          <header className="rs-head">
+            <Neon id="rs-made" entrance="fade" className="rs-sc">
+              {method.heading}
+            </Neon>
+            <Reveal className="rs-ask" wait={1}>
+              {method.ask}
+            </Reveal>
+          </header>
+          <Playlist />
+        </div>
+      </section>
+
+      {/* 4. Sound check: how a mood is measured, tried on four posts. */}
+      <section aria-labelledby="rs-check" className="rs-sec rs-check">
+        <div className="rs-inner">
+          <SoundCheck
+            intro={
+              <>
+                <Neon id="rs-check" entrance="fade" className="rs-sc">
+                  {soundCheck.heading}
+                </Neon>
+                <Reveal className="rs-ask" wait={1}>
+                  {soundCheck.ask}
+                </Reveal>
+                <Reveal className="rs-dim rs-check-text" wait={1}>
+                  {soundCheck.text}
+                </Reveal>
+              </>
+            }
+          />
+        </div>
       </section>
     </CaseStudyShell>
   );

@@ -259,6 +259,8 @@ export const answer = {
     ],
     sure: 'Going by the exact numbers, chance alone would make a tilt like this about 1 time in 7.',
   },
+  /** Under each group of discs: "**14 of 19** were hits". */
+  wereHits: 'were hits',
 } as const;
 
 /* ---- 3. What made the playlist --------------------------------------------- */
@@ -280,6 +282,8 @@ export const method = {
       text: 'We checked what prices did next: one week later for five stocks, and three months later for all 23. A hit did better than similar stocks. A flop did worse.',
     },
   ],
+  /** At the top of each card: "Step 1". */
+  step: (n: number): string => `Step ${n}`,
 } as const;
 
 /* ---- 4. Sound check --------------------------------------------------------- */
@@ -293,6 +297,10 @@ export const soundCheck = {
   gauge: 'What VADER hears',
   words: 'Words it noticed, scored from −4 to +4',
   noWords: 'It found no mood words to score',
+  /** Printed on the gauge: its name, and the two lamps. */
+  meter: { name: 'Mood', low: 'Gloomy', high: 'Happy' },
+  /** Names for screen readers. */
+  postsLabel: 'Pick a post',
 } as const;
 
 /** Made-up posts. `score` and `words` are VADER's real output for each one. */
