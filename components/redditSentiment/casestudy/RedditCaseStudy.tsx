@@ -1,20 +1,26 @@
 import '@/components/redditSentiment/styles/casestudy.css';
+import { RippleLink } from '@/components/ui/cta/RippleLink';
 import {
+  closing,
   crate,
   djs,
   flipSide,
   hero,
+  limits,
+  links,
   method,
   noise,
   soundCheck,
 } from '@/content/data/redditSentiment/caseStudy';
 import { CaseStudyShell } from './CaseStudyShell';
+import { ClosingSign } from './ClosingSign';
 import { Crate } from './Crate';
 import { CrateCovers } from './CrateCovers';
 import { FlipSide } from './FlipSide';
 import { JukeboxStage } from './JukeboxStage';
 import { Neon } from './Neon';
 import { NoiseBoard } from './NoiseBoard';
+import { OutOfOrder } from './OutOfOrder';
 import { Playlist } from './Playlist';
 import { Reveal } from './Reveal';
 import { SkipToAnswer } from './SkipToAnswer';
@@ -164,6 +170,45 @@ export function RedditCaseStudy() {
             </Neon>
           }
         />
+      </section>
+
+      {/* 9. Out of order: what the project can't tell you, on hanging tags. */}
+      <section aria-labelledby="rs-ooo" className="rs-sec rs-ooo">
+        <header className="rs-head">
+          <Neon id="rs-ooo" glow="gold" entrance="fade" className="rs-sc">
+            {limits.heading}
+          </Neon>
+          <Reveal className="rs-ask" wait={1}>
+            {limits.ask}
+          </Reveal>
+        </header>
+        <OutOfOrder />
+        <Reveal className="rs-dim rs-ooo-note">{limits.note}</Reveal>
+      </section>
+
+      {/* 10. The closing sign: the finding in neon, then the three-month
+          result, the credit and the way out. The site's footer follows. */}
+      <section aria-labelledby="rs-end" className="rs-sec rs-end">
+        <div className="rs-end-inner">
+          <ClosingSign />
+          <Reveal className="rs-end-text" wait={1}>
+            {closing.text}
+          </Reveal>
+          <Reveal className="rs-dim rs-end-credit" wait={2}>
+            {closing.credit}
+          </Reveal>
+          <Reveal as="div" className="rs-end-links" wait={3}>
+            <RippleLink href={links.report} className="rs-btn rs-btn--solid" rippleColor="rgba(0, 0, 0, 0.18)">
+              {closing.report}
+            </RippleLink>
+            <RippleLink href={links.repo} className="rs-btn">
+              {closing.repo}
+            </RippleLink>
+            <RippleLink internal href={links.work} className="rs-end-back">
+              {closing.back}
+            </RippleLink>
+          </Reveal>
+        </div>
       </section>
     </CaseStudyShell>
   );

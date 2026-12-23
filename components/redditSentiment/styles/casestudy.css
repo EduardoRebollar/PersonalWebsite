@@ -1721,6 +1721,158 @@
   transform: rotateY(180deg);
 }
 
+/* ---- 9. Out of order ------------------------------------------------------------------- */
+.rs-cs .rs-ooo {
+  padding: clamp(38px, 3vw, 44px) var(--px);
+}
+/* Room for the strings the tags hang from. */
+.rs-cs .rs-ooo .rs-head {
+  margin-bottom: 66px;
+}
+.rs-cs .rs-notes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(18px, 2vw, 30px);
+  max-width: 1296px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+/* Paper tags, gold and pink in turn, each hanging a little crooked from a
+   string through a punched hole. They swing from the top of the string. */
+.rs-cs .rs-note {
+  position: relative;
+  padding: 52px 22px 24px;
+  border-radius: 14px 14px 4px 4px;
+  background: #ffd25e;
+  color: #000;
+  transform: rotate(var(--r));
+  transform-origin: 50% -40px;
+}
+.rs-cs .rs-note:nth-child(even) {
+  background: #ffb3c0;
+}
+.rs-cs .rs-note::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 16px;
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  border-radius: 50%;
+  background: #000;
+}
+.rs-cs .rs-note::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -44px;
+  width: 3px;
+  height: 66px;
+  margin-left: -1.5px;
+  background: var(--t-3);
+}
+.rs-cs .rs-note p {
+  margin-top: 10px;
+}
+/* Swung out and hidden until they arrive (OutOfOrder.tsx). */
+.rs-cs.anim-ok .rs-notes:not(.in) .rs-note {
+  opacity: 0;
+  transform: rotate(24deg);
+}
+.rs-cs .rs-ooo-note {
+  max-width: 62ch;
+  margin: 34px auto 0;
+  text-align: center;
+}
+
+/* ---- 10. Closing sign ------------------------------------------------------------------- */
+.rs-cs .rs-end {
+  padding: clamp(40px, 3.4vw, 50px) var(--px) clamp(56px, 4.4vw, 64px);
+}
+.rs-cs .rs-end-inner {
+  position: relative;
+  max-width: 1296px;
+  margin: 0 auto;
+  text-align: center;
+}
+.rs-cs .rs-sign {
+  max-width: 11.5em;
+  margin: 0 auto;
+  font-size: clamp(38px, 5.4vw, 78px);
+}
+/* The pull chain hangs on the right and dips 16px while pressed. */
+.rs-cs .rs-chain {
+  position: absolute;
+  top: 0;
+  right: clamp(0px, 6vw, 90px);
+  width: 44px;
+  height: 200px;
+  border: 0;
+  padding: 0;
+  background: none;
+}
+.rs-cs .rs-chain svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.25s var(--out);
+}
+.rs-cs .rs-chain:active svg {
+  transform: translateY(16px);
+}
+.rs-cs .rs-end-text {
+  max-width: 46ch;
+  margin: 30px auto 0;
+  font-size: 21px;
+}
+.rs-cs .rs-end-credit {
+  max-width: 60ch;
+  margin: 10px auto 0;
+  text-wrap: balance;
+}
+.rs-cs .rs-end-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  margin-top: 32px;
+}
+/* The report is the white button, the code the outlined one; both turn gold
+   on hover. The way back is a plain underlined link. */
+.rs-cs .rs-btn {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 52px;
+  padding: 0 24px;
+  border: 3px solid #fff;
+  border-radius: 12px;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+.rs-cs .rs-btn--solid {
+  background: #fff;
+  color: #000;
+}
+.rs-cs .rs-btn:hover {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #000;
+}
+.rs-cs .rs-end-back {
+  padding: 12px 6px;
+  text-decoration: underline;
+}
+
 /* ---- Small screens ------------------------------------------------------------------ */
 /* In the design's order: each block overrides the wider ones above it. */
 @media (min-width: 761px) {
@@ -1801,6 +1953,10 @@
     --base: 34%;
     --step: 20%;
   }
+  .rs-cs .rs-notes {
+    grid-template-columns: 1fr 1fr;
+    gap: 74px 24px;
+  }
 }
 @media (max-width: 760px) {
   .rs-cs .rs-show {
@@ -1865,8 +2021,20 @@
     padding: 2px 14px 7px;
     font-size: 30px;
   }
+  /* The chain shortens and hangs above the sign's corner. */
+  .rs-cs .rs-chain {
+    top: -70px;
+    right: 2px;
+    height: 88px;
+  }
+  .rs-cs .rs-sign {
+    margin-top: 26px;
+  }
 }
 @media (max-width: 520px) {
+  .rs-cs .rs-notes {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .rs-cs .rs-wrap {
     padding: 0 6px;
   }

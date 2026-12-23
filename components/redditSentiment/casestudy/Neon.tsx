@@ -29,21 +29,22 @@ const litAt = (p: number): boolean =>
  * points. `set` is told only when the light changes, so the caller decides
  * what "lit" means: full opacity for text, no `.dark` for a tube, a hidden
  * shade for a gauge bulb. Call it inside a `gsap.context()`, so the caller's
- * cleanup kills the tween. Under reduced motion it lights at once.
+ * cleanup kills the tween. Returns the tween, so a caller can cut it short;
+ * under reduced motion it lights at once and returns null.
  */
 export function flickerOn(
   set: (lit: boolean) => void,
   { wait = 0, done }: { wait?: number; done?: () => void } = {},
-): void {
+): gsap.core.Tween | null {
   if (prefersReducedMotion()) {
     set(true);
     done?.();
-    return;
+    return null;
   }
   let lit = false;
   set(false);
   const o = { p: 0 };
-  gsap.to(o, {
+  return gsap.to(o, {
     p: 1,
     duration: FLICKER_S,
     delay: wait,
