@@ -40,7 +40,7 @@ export function Sleeve({ name, mood, gloomy, sticker }: SleeveProps) {
   const nameSize = name.length > 13 ? 25 : name.length > 9 ? 29 : 34;
 
   return (
-    <div className="rs-slv">
+    <div className="rs-slv" data-slv>
       <svg viewBox="0 0 200 200" role="img" aria-label={machine.sleeveLabel(name, gloomy)}>
         <rect width="200" height="200" fill={gloomy ? '#a9bbff' : '#ffb3be'} />
         <path d={RAYS} fill="#fff" opacity="0.55" />

@@ -50,7 +50,6 @@ type TurntableProps = {
   narrow: boolean;
   /** The record shows gold once it's told as a hit. */
   gold: boolean;
-  armAngle: number;
   onPick: (i: number) => void;
 };
 
@@ -59,8 +58,12 @@ type TurntableProps = {
  * arm, and one upright slab per record, sorted from gloomiest to happiest.
  * Played slabs turn gold (hits, which pop up) or blue (flops). Pressing a slab
  * loads that record. Group names and their scores sit under the rack.
+ *
+ * The record and the arm are drawn at rest, lying flat and lifted; from then
+ * on the JukeboxEngine owns their `transform`s (`data-fly`, `data-spin`,
+ * `data-arm`) and the slabs' opacity while a record is out (`data-eg`).
  */
-export function Turntable({ view, at, played, narrow, gold, armAngle, onPick }: TurntableProps) {
+export function Turntable({ view, at, played, narrow, gold, onPick }: TurntableProps) {
   const list = records(view);
   const count = list.length;
   const width = drawingWidth(narrow);
@@ -193,7 +196,7 @@ export function Turntable({ view, at, played, narrow, gold, armAngle, onPick }: 
 
       <g transform={`translate(${ARM_PIVOT.x} ${ARM_PIVOT.y})`}>
         <circle r="30" fill="#4a4a56" stroke="#c9c9d6" strokeWidth="4" />
-        <g data-arm transform={`rotate(${armAngle})`}>
+        <g data-arm transform={`rotate(${ARM_REST})`}>
           <rect x="-44" y="-13" width="34" height="26" rx="5" fill="#c9c9d6" />
           <rect x="-10" y="-5" width="222" height="10" rx="5" fill="#f0f0f6" />
           <rect x="203" y="-13" width="38" height="26" rx="5" fill="#ff5d7a" />

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import {
   askText,
   companyName,
@@ -18,10 +18,14 @@ import {
 } from '@/content/data/redditSentiment/caseStudy';
 import { DanceFloor } from './DanceFloor';
 import { Jukebox } from './Jukebox';
+import { JukeboxEngine, useJukeboxMotion, type Phase } from './jukeboxEngine';
 import { Sleeve } from './Sleeve';
 import { SpeakerPanel } from './SpeakerPanel';
 import { TitleStrips } from './TitleStrips';
-import { ARM_REST, Turntable } from './Turntable';
+import { Turntable } from './Turntable';
+
+// useLayoutEffect warns on the server; fall back to useEffect there.
+const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 /* ---- Narrow layout, read without a hydration mismatch ---------------------- */
 
@@ -40,12 +44,6 @@ const useNarrow = () =>
   );
 
 /* ---- State ------------------------------------------------------------------ */
-
-/**
- * ask: waiting for a guess. change: a record is being swapped. play: the song
- * runs. told: the verdict is in. all: every record in this view has played.
- */
-type Phase = 'ask' | 'change' | 'play' | 'told' | 'all';
 
 type JukeboxState = {
   view: View;
@@ -79,9 +77,6 @@ const INITIAL: JukeboxState = {
 
 const everyIndex = (view: View): number[] => records(view).map((_, i) => i);
 
-/** Arm angles: resting, playing, and creeping in on a hit. */
-const ARM = { rest: ARM_REST, play: 110, hit: 125 } as const;
-
 /* ---- Stage ------------------------------------------------------------------ */
 
 /**
@@ -89,12 +84,28 @@ const ARM = { rest: ARM_REST, play: 110, hit: 125 } as const;
  * title strips), check the face, call it a hit or a flop, and play it to find
  * out. The Singles / LPs keys switch the whole machine.
  *
+ * State changes when someone presses something, or when a timed move lands
+ * (a record swapped in, a verdict told). Everything in between, the arm, the
+ * record, the sticker, the lights, is drawn by a JukeboxEngine.
+ *
  * `title` is the server-rendered heading block; it sits on the cabinet's body
  * above the keys.
  */
 export function JukeboxStage({ title }: { title: ReactNode }) {
   const narrow = useNarrow();
   const [s, setS] = useState<JukeboxState>(INITIAL);
+  const [engine] = useState(() => new JukeboxEngine());
+  const wrap = useRef<HTMLDivElement>(null);
+  const speaker = useRef<HTMLCanvasElement>(null);
+  const floor = useRef<HTMLCanvasElement>(null);
+  useJukeboxMotion(engine, { wrap, speaker, floor }, { view: s.view, at: s.at, phase: s.phase });
+
+  // Timed moves land after the press that started them, so presses read the
+  // latest committed state rather than the render they were made in.
+  const latest = useRef(s);
+  useIsoLayoutEffect(() => {
+    latest.current = s;
+  });
 
   const list = records(s.view);
   const play = list[s.at] ?? list[0]!;
@@ -107,7 +118,9 @@ export function JukeboxStage({ title }: { title: ReactNode }) {
 
   /* ---- Presses ---- */
 
-  const go = (view: View) =>
+  const go = (view: View) => {
+    if (view === latest.current.view || !engine.canSwitch()) return;
+    engine.switchView();
     setS((q) =>
       view === q.view
         ? q
@@ -118,54 +131,74 @@ export function JukeboxStage({ title }: { title: ReactNode }) {
             phase: q.played[view].size === records(view).length ? 'all' : 'ask',
           },
     );
-
-  /** Load a record. Loading the one on the platter asks about it again. */
-  const load = (i: number) =>
-    setS((q) => {
-      if (i === q.at) return { ...q, phase: 'ask' };
-      const next = records(q.view)[i];
-      if (!next) return q;
-      return {
-        ...q,
-        at: i,
-        phase: 'ask',
-        stock: isSingle(next) ? weeklyTickers.indexOf(next.ticker) : q.stock,
-      };
-    });
-
-  const call = (guess: boolean) =>
-    setS((q) => {
-      if (q.phase !== 'ask') return q;
-      const rec = records(q.view)[q.at];
-      if (!rec) return q;
-      const up = isHit(rec);
-      return {
-        ...q,
-        phase: 'told',
-        called: q.called + 1,
-        right: q.right + (up === guess ? 1 : 0),
-        // Picking the opposite of Reddit: gloomier records called hits, happier ones flops.
-        opposite: q.opposite + (isGloomy(q.view, q.at) === up ? 1 : 0),
-        played: { ...q.played, [q.view]: new Set(q.played[q.view]).add(q.at) },
-      };
-    });
-
-  /** The coin: a random record not yet played in this view (any other, once all are). */
-  const coin = () => {
-    const others = everyIndex(s.view).filter((i) => i !== s.at);
-    const fresh = others.filter((i) => !played.has(i));
-    const pool = fresh.length ? fresh : others;
-    const pick = pool[Math.floor(Math.random() * pool.length)];
-    if (pick !== undefined) load(pick);
   };
 
-  /** Play every record in this view, or clear the rack once they all have. */
-  const playAll = () =>
-    setS((q) =>
-      q.phase === 'all'
-        ? { ...q, phase: 'ask', played: { ...q.played, [q.view]: new Set<number>() } }
-        : { ...q, phase: 'all', played: { ...q.played, [q.view]: new Set(everyIndex(q.view)) } },
+  /** Load a record. Loading the one on the platter asks about it again. */
+  const load = (i: number) => {
+    const q = latest.current;
+    const next = records(q.view)[i];
+    if (!next || !engine.canPress()) return;
+    engine.stopRecord();
+    if (i === q.at) {
+      setS((x) => ({ ...x, phase: 'ask' }));
+      engine.upright();
+      return;
+    }
+    setS((x) => ({ ...x, phase: 'change' }));
+    engine.change(q.at, i, () =>
+      setS((x) => ({
+        ...x,
+        at: i,
+        phase: 'ask',
+        stock: isSingle(next) ? weeklyTickers.indexOf(next.ticker) : x.stock,
+      })),
     );
+  };
+
+  const call = (guess: boolean) => {
+    const { view, at, phase } = latest.current;
+    const rec = records(view)[at];
+    if (!rec || phase !== 'ask' || !engine.canPress()) return;
+    const up = isHit(rec);
+    setS((x) => ({ ...x, phase: 'play' }));
+    engine.play(view, up, () =>
+      setS((x) => ({
+        ...x,
+        phase: 'told',
+        called: x.called + 1,
+        right: x.right + (up === guess ? 1 : 0),
+        // Picking the opposite of Reddit: gloomier records called hits, happier ones flops.
+        opposite: x.opposite + (isGloomy(view, at) === up ? 1 : 0),
+        played: { ...x.played, [view]: new Set(x.played[view]).add(at) },
+      })),
+    );
+  };
+
+  /** The coin: a random record not yet played in this view (any other, once all are). */
+  const coin = () =>
+    engine.coin(() => {
+      const q = latest.current;
+      const others = everyIndex(q.view).filter((i) => i !== q.at);
+      const fresh = others.filter((i) => !q.played[q.view].has(i));
+      const pool = fresh.length ? fresh : others;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      if (pick !== undefined) load(pick);
+    });
+
+  /** Play every record in this view, one by one, or clear the rack once they all have. */
+  const playAll = () => {
+    const { view, phase } = latest.current;
+    if (phase === 'all') {
+      setS((x) => ({ ...x, phase: 'ask', played: { ...x.played, [x.view]: new Set<number>() } }));
+      return;
+    }
+    engine.sweep(
+      view,
+      records(view).map(isHit),
+      (j) => setS((x) => ({ ...x, played: { ...x.played, [view]: new Set(x.played[view]).add(j) } })),
+      () => setS((x) => ({ ...x, phase: 'all', played: { ...x.played, [view]: new Set(everyIndex(view)) } })),
+    );
+  };
 
   /* ---- Words ---- */
 
@@ -189,12 +222,11 @@ export function JukeboxStage({ title }: { title: ReactNode }) {
         : askText(s.view, s.at);
   /** Step 3 (call it) is lit while a guess is wanted or the song plays; otherwise step 1. */
   const litStep = s.phase === 'ask' || s.phase === 'play' ? 2 : 0;
-  const armAngle = told && hit ? ARM.hit : s.phase === 'play' ? ARM.play : ARM.rest;
 
   return (
     <>
-      <div className="rs-wrap">
-        <Jukebox>
+      <div className="rs-wrap" ref={wrap}>
+        <Jukebox glow={s.phase === 'play' ? 'playing' : told && hit ? 'party' : undefined}>
           <div className="rs-top">
             {title}
             <div className="rs-row rs-views" role="group" aria-label={machine.viewsLabel}>
@@ -231,14 +263,15 @@ export function JukeboxStage({ title }: { title: ReactNode }) {
               played={played}
               narrow={narrow}
               gold={told && hit}
-              armAngle={armAngle}
               onPick={load}
             />
             <p className="rs-rackcap rs-dim">{machine.rackCaption(s.view)}</p>
             <div className="rs-show">
               <div className="rs-said" aria-live="polite">
                 <p className="rs-code">{recordTitle(play)}</p>
-                <p className="rs-now">{headline}</p>
+                <p className="rs-now" data-say>
+                  {headline}
+                </p>
               </div>
               <Sleeve name={name} mood={play.mood} gloomy={gloomy} sticker={told ? (hit ? 'hit' : 'flop') : undefined} />
               <p className="rs-wide rs-detail">{detail}</p>
@@ -255,7 +288,7 @@ export function JukeboxStage({ title }: { title: ReactNode }) {
                 ) : null}
                 {told ? (
                   <button type="button" className="rs-key" onClick={coin}>
-                    <svg className="rs-coin" width="28" height="28" viewBox="-15 -15 30 30" aria-hidden="true" focusable="false">
+                    <svg className="rs-coin" data-coin width="28" height="28" viewBox="-15 -15 30 30" aria-hidden="true" focusable="false">
                       <circle r="13" fill="#ffc445" stroke="#000" strokeWidth="2.5" />
                       <path d="M0 -7L7 1H3V7H-3V1H-7Z" fill="#000" />
                     </svg>
@@ -310,11 +343,11 @@ export function JukeboxStage({ title }: { title: ReactNode }) {
               onStock={(stock) => setS((q) => ({ ...q, stock }))}
               onPick={load}
             />
-            <SpeakerPanel />
+            <SpeakerPanel ref={speaker} />
           </div>
         </Jukebox>
       </div>
-      <DanceFloor />
+      <DanceFloor ref={floor} />
     </>
   );
 }

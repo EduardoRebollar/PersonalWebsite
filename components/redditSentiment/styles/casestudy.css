@@ -524,6 +524,63 @@
   pointer-events: none;
   will-change: opacity;
 }
+/* The halo follows the beat while a record plays, and flashes for a hit. */
+.rs-cs.anim-ok .rs-t0.is-playing > .rs-halo {
+  animation: rs-hal 0.56s steps(4) infinite alternate;
+}
+.rs-cs.anim-ok .rs-t0.is-party > .rs-halo {
+  animation: rs-hal 0.28s steps(3) 12 alternate;
+}
+@keyframes rs-hal {
+  to {
+    opacity: 0.85;
+  }
+}
+/* 34 small lights climb both sides of the gold tube and meet at the top. The
+   engine measures the tube and writes the two paths (--l, --r), then adds
+   .is-on; .is-still pauses them while the machine is offscreen. */
+.rs-cs .rs-bub {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.rs-cs .rs-bub i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(clamp(4px, 0.85cqw, 11px) * var(--k));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #ffe9ae 60%, #ffc445);
+  offset-path: var(--p);
+  offset-rotate: 0deg;
+  offset-distance: 0%;
+  opacity: 0;
+}
+.rs-cs.anim-ok .rs-bub.is-on i {
+  will-change: offset-distance;
+  animation: rs-up calc(var(--s) * 1s) linear calc(var(--d) * -1s) infinite;
+}
+.rs-cs.anim-ok .rs-bub.is-on.is-still i {
+  animation-play-state: paused;
+}
+@keyframes rs-up {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 0.9;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
 .rs-cs .rs-foot {
   position: relative;
   width: 88%;
