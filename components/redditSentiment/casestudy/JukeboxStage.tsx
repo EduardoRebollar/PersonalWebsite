@@ -16,6 +16,7 @@ import {
   weeklyTickers,
   type View,
 } from '@/content/data/redditSentiment/caseStudy';
+import { useSound } from './CaseStudyShell';
 import { DanceFloor } from './DanceFloor';
 import { Jukebox } from './Jukebox';
 import { JukeboxEngine, useJukeboxMotion, type Phase } from './jukeboxEngine';
@@ -43,6 +44,9 @@ const useNarrow = () =>
     () => false,
   );
 
+/** Sound is on until the saved choice is read, after mount. */
+const soundOnServer = () => true;
+
 /* ---- State ------------------------------------------------------------------ */
 
 type JukeboxState = {
@@ -57,7 +61,6 @@ type JukeboxState = {
   called: number;
   right: number;
   opposite: number;
-  sound: boolean;
 };
 
 /** Tesla's B9 for singles, Eli Lilly for LPs. */
@@ -72,7 +75,6 @@ const INITIAL: JukeboxState = {
   called: 0,
   right: 0,
   opposite: 0,
-  sound: true,
 };
 
 const everyIndex = (view: View): number[] => records(view).map((_, i) => i);
@@ -86,7 +88,8 @@ const everyIndex = (view: View): number[] => records(view).map((_, i) => i);
  *
  * State changes when someone presses something, or when a timed move lands
  * (a record swapped in, a verdict told). Everything in between, the arm, the
- * record, the sticker, the lights, is drawn by a JukeboxEngine.
+ * record, the sticker, the lights, the song, is played by a JukeboxEngine.
+ * The Sound key reads and sets the page's sound choice (see sound.ts).
  *
  * `title` is the server-rendered heading block; it sits on the cabinet's body
  * above the keys.
@@ -94,7 +97,9 @@ const everyIndex = (view: View): number[] => records(view).map((_, i) => i);
 export function JukeboxStage({ title }: { title: ReactNode }) {
   const narrow = useNarrow();
   const [s, setS] = useState<JukeboxState>(INITIAL);
-  const [engine] = useState(() => new JukeboxEngine());
+  const sound = useSound();
+  const loud = useSyncExternalStore(sound.subscribe, sound.isOn, soundOnServer);
+  const [engine] = useState(() => new JukeboxEngine(sound));
   const wrap = useRef<HTMLDivElement>(null);
   const speaker = useRef<HTMLCanvasElement>(null);
   const floor = useRef<HTMLCanvasElement>(null);
@@ -194,7 +199,7 @@ export function JukeboxStage({ title }: { title: ReactNode }) {
     }
     engine.sweep(
       view,
-      records(view).map(isHit),
+      records(view).map((r) => r.vsPeers),
       (j) => setS((x) => ({ ...x, played: { ...x.played, [view]: new Set(x.played[view]).add(j) } })),
       () => setS((x) => ({ ...x, phase: 'all', played: { ...x.played, [view]: new Set(everyIndex(view)) } })),
     );
@@ -328,10 +333,10 @@ export function JukeboxStage({ title }: { title: ReactNode }) {
                 <button
                   type="button"
                   className="rs-key"
-                  aria-pressed={s.sound}
-                  onClick={() => setS((q) => ({ ...q, sound: !q.sound }))}
+                  aria-pressed={loud}
+                  onClick={() => sound.set(!sound.isOn())}
                 >
-                  {s.sound ? machine.soundOn : machine.soundOff}
+                  {loud ? machine.soundOn : machine.soundOff}
                 </button>
               </div>
             </div>

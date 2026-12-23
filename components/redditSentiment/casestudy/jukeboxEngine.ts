@@ -9,6 +9,7 @@ import type { View } from '@/content/data/redditSentiment/caseStudy';
 import { EASE } from './ease';
 import { LightShow } from './lightShow';
 import { flickerOn } from './Neon';
+import type { Sound } from './sound';
 import { ARM_REST, PLATTER } from './Turntable';
 
 // useLayoutEffect warns on the server; fall back to useEffect there.
@@ -38,7 +39,9 @@ const n1 = (v: number) => v.toFixed(1);
 /**
  * Drives the jukebox: the arm, the record (spin, and its flights between the
  * rack and the platter), the sticker, the coin, the dimmer, Play all, the
- * opening (tubes flicker on, the room wakes), the bubbles and the light show.
+ * opening (tubes flicker on, the room wakes), the bubbles, the light show, and
+ * the sound that goes with them (the song, the coin's clinks, Play all's
+ * notes; see sound.ts).
  * Everything is written straight to the DOM; the stage changes React state
  * only when someone presses something, or when a timed move lands (a record
  * swapped in, a verdict told, a record played during Play all).
@@ -46,7 +49,7 @@ const n1 = (v: number) => v.toFixed(1);
  * Timed moves are GSAP tweens inside one gsap.context(), so detaching reverts
  * them all. The spin is a speed that eases toward a target on every tick, so
  * the record has weight. Under reduced motion every move lands at once and
- * nothing spins, flickers or glows.
+ * nothing spins, flickers or glows. Sound still answers a press.
  *
  * Ported from the design's logic: `run()`, `later()`, `fly()`, `arm()`,
  * `swing()`, `turn()`, `upright()`, `load()`, `call()`, `stamp()`, `sag()`,
@@ -75,6 +78,8 @@ export class JukeboxEngine {
   private sweepTimer = 0;
   private visible = true;
 
+  constructor(private readonly sound: Sound) {}
+
   /* ---- Lifecycle ---------------------------------------------------------- */
 
   attach(root: HTMLElement, speaker: HTMLCanvasElement, floor: HTMLCanvasElement): void {
@@ -94,6 +99,7 @@ export class JukeboxEngine {
   }
 
   detach(): void {
+    this.sound.hush();
     window.clearInterval(this.sweepTimer);
     this.stopSpin();
     this.ctx?.revert();
@@ -129,18 +135,24 @@ export class JukeboxEngine {
     this.lights.setVisible(v);
   }
 
-  /** Bubbles pause offscreen. Leaving mid-song lets the record slow down and puts the arm back. */
+  /**
+   * Bubbles pause offscreen. Leaving stops the sound; leaving mid-song also
+   * lets the record slow down and puts the arm back.
+   */
   setVisible(v: boolean): void {
     if (v === this.visible) return;
     this.visible = v;
     this.one('[data-bub]')?.classList.toggle('is-still', !v);
-    if (!v && this.want) this.leave();
+    if (v) return;
+    this.sound.hush();
+    if (this.want) this.leave();
   }
 
   /* ---- Presses ------------------------------------------------------------ */
 
-  /** Before loading a record: the lights idle, the record stops dead and the arm goes back. */
+  /** Before loading a record: the sound stops, the lights idle, the record stops dead and the arm goes back. */
   stopRecord(): void {
+    this.sound.hush();
     this.lights.show('idle');
     this.want = 0;
     this.vel = 0;
@@ -185,17 +197,20 @@ export class JukeboxEngine {
   }
 
   /**
-   * A call: the arm drops (0.55 s), the record speeds up and the lights follow
-   * the song (0.52 s), then the verdict lands (1.95 s) through `told`. A hit
-   * keeps spinning while the arm creeps in; a flop slows down, the room dims
-   * and the arm lifts back.
+   * A call: the arm drops (0.55 s), the record speeds up, the song starts and
+   * the lights follow it (0.52 s), then the verdict lands (1.95 s) through
+   * `told`. A hit keeps spinning while the arm creeps in; a flop slows down
+   * with the sound, the room dims and the arm lifts back.
    */
   play(view: View, up: boolean, told: () => void): void {
     this.busy = true;
+    // The song starts later, outside this press: open the sound now (Safari).
+    this.sound.wake();
     this.swing(ARM.play, 0.55);
     this.later(() => {
       if (!this.visible) return;
       this.turn(SPIN[view]);
+      this.sound.song(up);
       this.lights.show('play');
     }, 0.52);
     this.later(() => {
@@ -213,7 +228,7 @@ export class JukeboxEngine {
     }, 1.95);
   }
 
-  /** The coin jumps and spins (0.5 s), then `next` loads another record. */
+  /** The coin clinks, jumps and spins (0.5 s), then `next` loads another record. */
   coin(next: () => void): void {
     if (!this.canPress()) return;
     const e = this.one<SVGSVGElement>('[data-coin]');
@@ -221,6 +236,7 @@ export class JukeboxEngine {
       next();
       return;
     }
+    this.sound.clink();
     this.run(
       'coin',
       0.5,
@@ -241,12 +257,15 @@ export class JukeboxEngine {
   }
 
   /**
-   * Play all: one record at a time, each a flash on the lights, then `end`.
-   * `ups` says which records were hits, in rack order.
+   * Play all: one record at a time, each a short note and a flash on the
+   * lights, then `end`. `vsPeers` is how each record did against its peers,
+   * in rack order: above zero is a hit, and the higher, the higher the note.
    */
-  sweep(view: View, ups: readonly boolean[], each: (j: number) => void, end: () => void): void {
+  sweep(view: View, vsPeers: readonly number[], each: (j: number) => void, end: () => void): void {
     if (!this.canPress()) return;
     this.sweeping = true;
+    this.sound.hush();
+    this.sound.wake();
     this.lights.show('idle');
     this.swing(ARM.rest, 0.3);
     this.turn(0, 6);
@@ -261,19 +280,22 @@ export class JukeboxEngine {
     }
     let i = 0;
     this.sweepTimer = window.setInterval(() => {
-      if (i >= ups.length) {
+      const v = vsPeers[i];
+      if (v === undefined) {
         done();
         return;
       }
       const j = i;
       i += 1;
-      this.lights.kick(ups[j] ?? false, j / ups.length);
+      if (this.visible) this.sound.note(v);
+      this.lights.kick(v > 0, j / vsPeers.length);
       each(j);
     }, SWEEP_MS[view]);
   }
 
-  /** Before the view switches: Play all stops, the lights idle, the record stops dead. */
+  /** Before the view switches: Play all and the sound stop, the lights idle, the record stops dead. */
   switchView(): void {
+    this.sound.hush();
     window.clearInterval(this.sweepTimer);
     this.sweeping = false;
     this.tweens.get('coin')?.kill();
