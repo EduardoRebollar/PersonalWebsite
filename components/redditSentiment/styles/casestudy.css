@@ -332,6 +332,67 @@
   gap: 14px 12px;
 }
 
+/* ---- Sliders --------------------------------------------------------------------- */
+/* A blue-to-pink track with a chrome thumb (the crate; the crossfader runs
+   pink to blue, VADER to RoBERTa). */
+.rs-cs .rs-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 46px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+}
+.rs-cs .rs-range::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--blue), var(--rose));
+}
+.rs-cs .rs-range::-moz-range-track {
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--blue), var(--rose));
+}
+.rs-cs .rs-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px;
+  height: 42px;
+  margin-top: -16px;
+  border: 0;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #8d8d99, #fff 45%, #fff 55%, #8d8d99);
+  box-shadow: 0 0 0 4px #000;
+}
+.rs-cs .rs-range::-moz-range-thumb {
+  width: 24px;
+  height: 42px;
+  border: 0;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #8d8d99, #fff 45%, #fff 55%, #8d8d99);
+  box-shadow: 0 0 0 4px #000;
+}
+.rs-cs .rs-range--rev::-webkit-slider-runnable-track {
+  background: linear-gradient(90deg, var(--rose), var(--blue));
+}
+.rs-cs .rs-range--rev::-moz-range-track {
+  background: linear-gradient(90deg, var(--rose), var(--blue));
+}
+/* A slider between two keys. */
+.rs-cs .rs-walk {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  margin-top: 8px;
+}
+.rs-cs .rs-key.rs-key--arrow {
+  padding: 6px 16px;
+}
+.rs-cs .rs-key--arrow svg {
+  display: block;
+}
+
 /* ---- Panels ---------------------------------------------------------------------- */
 /* Brushed dark metal under faint vertical lines. `.rs-board` holds the chart;
    `.rs-panel` the meters. */
@@ -1342,6 +1403,324 @@
     0 6px 14px #000;
 }
 
+/* ---- 6. Dig through the crate -------------------------------------------------------- */
+/* Full width: the crate leans out to both edges. */
+.rs-cs .rs-dig {
+  padding: clamp(38px, 3vw, 44px) 0;
+}
+.rs-cs .rs-dig-head {
+  text-align: center;
+  padding: 0 var(--px);
+}
+.rs-cs .rs-dig-text {
+  max-width: 78ch;
+  margin: 8px auto 0;
+  text-wrap: balance;
+}
+.rs-cs .rs-crate {
+  position: relative;
+  height: clamp(300px, 24.4vw, 350px);
+  margin-top: 20px;
+  perspective: 1300px;
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* Slides in from the right until it arrives (Crate.tsx). */
+.rs-cs.anim-ok .rs-crate:not(.in) {
+  opacity: 0;
+  transform: translateX(60%);
+}
+/* An LP `--a` steps from the front, on side `--g` (−1 left, 1 right), leans
+   away; past 7 steps it's hidden. The front one stands forward, and turns
+   over to show its back. Phones space them tighter (below). */
+.rs-cs .rs-lp {
+  --lp: clamp(220px, 20.6vw, 292px);
+  --base: 38%;
+  --step: 24%;
+  position: absolute;
+  left: 50%;
+  top: 8%;
+  width: var(--lp);
+  aspect-ratio: 1;
+  margin-left: calc(var(--lp) / -2);
+  border: 0;
+  padding: 0;
+  background: none;
+  color: #000;
+  transform-style: preserve-3d;
+  transform: translateX(calc(var(--g) * (var(--base) + var(--a) * var(--step))))
+    translateZ(calc(-40px - var(--a) * 26px)) rotateY(calc(var(--g) * -62deg));
+  z-index: calc(30 - var(--a));
+  transition:
+    transform 0.62s var(--out),
+    opacity 0.3s;
+}
+.rs-cs .rs-lp:focus-visible {
+  outline-offset: 8px;
+}
+.rs-cs .rs-lp--front {
+  transform: translateY(-3%) translateZ(70px) rotateY(0deg);
+  z-index: 40;
+}
+.rs-cs .rs-lp--back {
+  transform: translateY(-3%) translateZ(70px) rotateY(180deg);
+}
+.rs-cs .rs-lp--gone {
+  opacity: 0;
+  pointer-events: none;
+}
+.rs-cs .rs-lp > span {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--paper);
+}
+.rs-cs .rs-lp svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* Slot for an official logo file (`logos` in caseStudy.ts), empty for now. */
+.rs-cs .rs-logo {
+  position: absolute;
+  inset: 22% 4% 4%;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding: 9%;
+  border: 3px solid #000;
+  border-radius: 6px;
+  background: var(--paper);
+}
+.rs-cs .rs-logo img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+/* The back: name, happy / neutral / gloomy posts, what the stock did next. */
+.rs-cs .rs-lp-bk {
+  transform: rotateY(180deg);
+  box-sizing: border-box;
+  padding: 20px;
+  display: grid;
+  align-content: space-between;
+  text-align: left;
+  font:
+    500 16px/1.4 var(--sans),
+    sans-serif;
+}
+.rs-cs .rs-lp-bk b {
+  font-family: var(--script);
+  font-weight: 400;
+  font-size: 36px;
+  line-height: 1;
+}
+.rs-cs .rs-bars {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 5px 10px;
+  align-items: center;
+  font-size: 15px;
+}
+.rs-cs .rs-bars i {
+  display: block;
+  height: 14px;
+  min-width: 3px;
+  border-radius: 7px;
+}
+/* Two wooden boards across the front, with a paper tag. */
+.rs-cs .rs-lip {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 35;
+  width: min(1370px, 97%);
+  height: 31%;
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 9px;
+  pointer-events: none;
+}
+.rs-cs .rs-lip i {
+  display: block;
+  border: 3px solid #000;
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(178deg, #0000 0 9px, #7a431722 9px 11px),
+    linear-gradient(#d08a3e, #a8622a);
+  box-shadow: inset 0 2px 0 #f0b873;
+}
+.rs-cs .rs-lip b {
+  position: absolute;
+  left: clamp(22px, 3vw, 44px);
+  top: 50%;
+  transform: translateY(-50%) rotate(-1.5deg);
+  padding: 4px 20px 10px;
+  border: 3px solid #000;
+  background: var(--paper);
+  color: #000;
+  font-family: var(--script);
+  font-weight: 400;
+  font-size: clamp(34px, 4vw, 56px);
+  line-height: 1;
+}
+.rs-cs .rs-crate-foot {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 20px;
+  text-align: center;
+}
+.rs-cs .rs-lp-name {
+  font-size: 20px;
+}
+.rs-cs .rs-lp-name strong {
+  font-weight: 600;
+}
+.rs-cs .rs-lp-name .rs-dim {
+  font-size: 18px;
+}
+
+/* ---- 7. Two DJs, one stack of posts --------------------------------------------------- */
+.rs-cs .rs-djs {
+  padding: clamp(38px, 3vw, 44px) var(--px);
+}
+.rs-cs .rs-djs-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+.rs-cs .rs-djs-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 12px 60px;
+  margin-bottom: 24px;
+}
+/* A little smaller than the other headings, so it fits beside its text. */
+.rs-cs .rs-djs .rs-sc {
+  font-size: clamp(35px, 4vw, 57px);
+}
+.rs-cs .rs-djs-text {
+  max-width: 37ch;
+}
+/* 30 columns from very gloomy to very happy, cut into 9px blocks. Rises
+   from the bottom until it arrives (TwoDjs.tsx). */
+.rs-cs .rs-eq {
+  position: relative;
+  height: clamp(180px, 15.4vw, 218px);
+  display: grid;
+  grid-template-columns: repeat(30, minmax(0, 1fr));
+  gap: clamp(2px, 0.35vw, 5px);
+  transform-origin: 50% 100%;
+  -webkit-mask: repeating-linear-gradient(0deg, #000 0 9px, #0000 9px 12px);
+  mask: repeating-linear-gradient(0deg, #000 0 9px, #0000 9px 12px);
+}
+.rs-cs.anim-ok .rs-eq:not(.in) {
+  transform: scaleY(0);
+}
+.rs-cs .rs-eq div {
+  position: relative;
+  background: #24242e;
+}
+.rs-cs .rs-eq i {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+}
+.rs-cs .rs-eq-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  font-size: 17px;
+}
+.rs-cs .rs-walk--djs {
+  gap: 18px;
+  margin-top: 16px;
+}
+.rs-cs .rs-eq-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 14px 60px;
+  margin-top: 26px;
+}
+.rs-cs .rs-eq-says {
+  max-width: 38ch;
+  min-height: 2.8em;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.rs-cs .rs-eq-foot .rs-dim {
+  max-width: 54ch;
+}
+
+/* ---- 8. On the flip side ------------------------------------------------------------- */
+.rs-cs .rs-flip {
+  padding: clamp(38px, 3vw, 44px) var(--px);
+}
+/* The record on the left, the words on the right (first in reading order). */
+.rs-cs .rs-flipper {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: center;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+.rs-cs .rs-flip-text {
+  order: 2;
+}
+.rs-cs .rs-side {
+  min-height: 8.4em;
+}
+.rs-cs .rs-side .rs-h3 {
+  max-width: 34ch;
+  margin-top: 14px;
+  font-size: 25px;
+  text-wrap: balance;
+}
+.rs-cs .rs-side .rs-dim {
+  max-width: 56ch;
+  margin-top: 8px;
+}
+/* Turns over in 3D: 1 s. */
+.rs-cs .rs-turn {
+  position: relative;
+  display: block;
+  width: min(300px, 100%);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border: 0;
+  padding: 0;
+  background: none;
+  perspective: 1500px;
+}
+.rs-cs .rs-turn > span {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 1s cubic-bezier(0.6, 0, 0.2, 1);
+}
+.rs-cs .rs-turn svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.rs-cs .rs-turn svg + svg {
+  transform: rotateY(180deg);
+}
+
 /* ---- Small screens ------------------------------------------------------------------ */
 /* In the design's order: each block overrides the wider ones above it. */
 @media (min-width: 761px) {
@@ -1384,6 +1763,9 @@
   .rs-cs .rs-discs {
     max-width: 330px;
   }
+  .rs-cs .rs-flipper {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 /* The sentence under the chart keeps room for two lines. */
 @media (max-width: 1400px) {
@@ -1413,6 +1795,11 @@
     grid-template-columns: minmax(0, 1fr);
     max-width: 540px;
     margin-inline: auto;
+  }
+  /* The crate's LPs lean in closer. */
+  .rs-cs .rs-lp {
+    --base: 34%;
+    --step: 20%;
   }
 }
 @media (max-width: 760px) {
@@ -1471,6 +1858,12 @@
   }
   .rs-cs .rs-post[aria-pressed='true'] {
     transform: translateX(6px);
+  }
+  .rs-cs .rs-lip b {
+    top: 73%;
+    left: 12px;
+    padding: 2px 14px 7px;
+    font-size: 30px;
   }
 }
 @media (max-width: 520px) {

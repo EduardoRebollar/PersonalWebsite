@@ -458,7 +458,31 @@ export const crate = {
   text: 'All 23, most talked about first. Some posts name more than one company, so the counts overlap. Bluer covers mean a gloomier Reddit, pinker ones a happier one. Press the front cover to turn it over.',
   tag: '23 LPs',
   bars: { happy: 'Happy', neutral: 'Neutral', gloomy: 'Gloomy' },
+  prev: 'Previous LP',
+  next: 'Next LP',
+  walk: 'Flip through the crate',
 } as const;
+
+/**
+ * Official logo files, by ticker. Empty for now: the covers are original
+ * drawings. A file added here shows on a cream panel in the lower part of
+ * the cover. Don't draw logos by hand.
+ */
+export const logos: Partial<Record<Ticker, string>> = {};
+
+/** An LP's button label: "Amazon, 91 posts, press to turn over". */
+export function lpLabel(ticker: Ticker, total: number, front: boolean, turned: boolean): string {
+  const name = `${companyName[ticker]}, ${total} posts`;
+  if (!front) return name;
+  return `${name}, ${turned ? 'showing the back' : 'press to turn over'}`;
+}
+
+/**
+ * The back of the sleeve read aloud, since the button's label covers it:
+ * "80 happy, 1 neutral and 10 gloomy posts."
+ */
+export const backText = (happy: number, neutral: number, gloomy: number): string =>
+  `${happy} happy, ${neutral} neutral and ${gloomy} gloomy posts.`;
 
 /** "91 posts. Reddit was happier about it than about most of the 23." */
 export function crateText(ticker: Ticker, total: number): string {
@@ -481,6 +505,13 @@ export const djs = {
   axis: ['Very gloomy', 'Neutral', 'Very happy'],
   vader: 'VADER hears a party. Most posts sound happy to it.',
   roberta: 'RoBERTa hears a split room, with big groups of gloomy, neutral and happy posts.',
+  keys: { vader: 'VADER', roberta: 'RoBERTa' },
+  fader: 'Crossfade from VADER to RoBERTa',
+  /** The equalizer for screen readers, by which side the crossfader is on. */
+  label: {
+    vader: 'How VADER scored the posts. Most pile up at very happy.',
+    roberta: 'How RoBERTa scored the posts. They pile up in three spots: very gloomy, neutral and very happy.',
+  },
   note: 'They agreed on only 17 of every 40 posts. Our results use VADER’s moods. We didn’t rerun them with RoBERTa’s, and they could come out differently.',
 } as const;
 

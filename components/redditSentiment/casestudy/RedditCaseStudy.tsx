@@ -1,7 +1,17 @@
 import '@/components/redditSentiment/styles/casestudy.css';
-import { hero, method, noise, soundCheck } from '@/content/data/redditSentiment/caseStudy';
+import {
+  crate,
+  djs,
+  flipSide,
+  hero,
+  method,
+  noise,
+  soundCheck,
+} from '@/content/data/redditSentiment/caseStudy';
 import { CaseStudyShell } from './CaseStudyShell';
+import { Crate } from './Crate';
 import { CrateCovers } from './CrateCovers';
+import { FlipSide } from './FlipSide';
 import { JukeboxStage } from './JukeboxStage';
 import { Neon } from './Neon';
 import { NoiseBoard } from './NoiseBoard';
@@ -9,6 +19,7 @@ import { Playlist } from './Playlist';
 import { Reveal } from './Reveal';
 import { SkipToAnswer } from './SkipToAnswer';
 import { SoundCheck } from './SoundCheck';
+import { TwoDjs } from './TwoDjs';
 
 /** A no-break space joins "&" and "Market": breaks as "Reddit Sentiment / & Market Response". */
 const TITLE = hero.title.replace('& ', '&\u00a0');
@@ -104,6 +115,55 @@ export function RedditCaseStudy() {
             }
           />
         </div>
+      </section>
+
+      {/* 6. Dig through the crate: the 23 companies, most talked about
+          first. Full width, so the crate can lean out to both edges. */}
+      <section aria-labelledby="rs-crate" className="rs-sec rs-dig">
+        <header className="rs-dig-head">
+          <Neon id="rs-crate" glow="gold" entrance="fade" className="rs-sc">
+            {crate.heading}
+          </Neon>
+          <Reveal className="rs-ask" wait={1}>
+            {crate.ask}
+          </Reveal>
+          <Reveal className="rs-dim rs-dig-text" wait={1}>
+            {crate.text}
+          </Reveal>
+        </header>
+        <Crate />
+      </section>
+
+      {/* 7. Two DJs, one stack of posts: would another tool hear the same
+          mood? An equalizer with a crossfader between VADER and RoBERTa. */}
+      <section aria-labelledby="rs-djs" className="rs-sec rs-djs">
+        <div className="rs-djs-inner">
+          <header className="rs-djs-head">
+            <div>
+              <Neon id="rs-djs" glow="blue" entrance="fade" className="rs-sc">
+                {djs.heading}
+              </Neon>
+              <Reveal className="rs-ask" wait={1}>
+                {djs.ask}
+              </Reveal>
+            </div>
+            <Reveal className="rs-dim rs-djs-text" wait={1}>
+              {djs.text}
+            </Reveal>
+          </header>
+          <TwoDjs />
+        </div>
+      </section>
+
+      {/* 8. On the flip side: does mood lead price, or price lead mood? */}
+      <section aria-labelledby="rs-flip" className="rs-sec rs-flip">
+        <FlipSide
+          heading={
+            <Neon id="rs-flip" entrance="fade" className="rs-sc">
+              {flipSide.heading}
+            </Neon>
+          }
+        />
       </section>
     </CaseStudyShell>
   );
