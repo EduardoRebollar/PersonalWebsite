@@ -96,6 +96,8 @@ export type Project = {
     demo?: string;
     /** Paper / report PDF (served from /public/projects/<slug>/…). */
     paper?: string;
+    /** Research poster PDF. */
+    poster?: string;
   };
   challenges?: string[];
   featured?: boolean;

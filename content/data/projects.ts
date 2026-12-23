@@ -15,22 +15,25 @@ export const projects: Project[] = [
     title: 'Interactivity & Interpretability',
     short: 'Interactivity & Interpretability',
     tagline:
-      'A user study on whether dashboard interactivity actually improves interpretation — or just makes it feel easier.',
+      'My CS senior comps: 24 people read the same charts with and without controls. Interactive felt far easier, but wasn’t more accurate.',
     year: 2026,
     tier: 'hero',
-    tech: ['D3', 'React (port)', 'user study'],
+    tech: ['Python', 'Plotly Dash', 'User study', 'Statistics'],
     accent: '#818cf8',
     hue: 245,
-    role: 'Research · data viz',
+    role: 'HCI research · data viz',
+    // Drawn from the study's own data: DTP3 coverage, eight countries, 1985–2024.
     cardImage: { src: '/projects/interactivity-and-interpretability/card.webp', invert: true },
     highlights: [
-      'Static vs. interactive Tableau dashboards',
-      'Same layout and data, interactivity isolated',
-      'Cognitive load fell 5.50 → 2.75',
-      'Accuracy identical across both versions',
+      '24 people used both versions, in four orders',
+      'Same charts; only the controls switch on',
+      'No difference in accuracy detected',
+      'Felt far easier, took about 17% longer',
     ],
     links: {
-      paper: '/projects/interactivity-and-interpretability/mini-project-report.pdf',
+      repo: 'https://github.com/EduardoRebollar/Interactivity-and-Interpretability-in-Data-Visualization-Dashboards',
+      paper: '/projects/interactivity-and-interpretability/paper.pdf',
+      poster: '/projects/interactivity-and-interpretability/poster.pdf',
     },
   },
   {

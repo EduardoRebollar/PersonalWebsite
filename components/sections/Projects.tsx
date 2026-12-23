@@ -11,6 +11,7 @@ import {
   ExternalLink,
   FileText,
   Gamepad2,
+  Presentation,
 } from 'lucide-react';
 import { Container } from '@/components/ui/primitives/Container';
 import { Heading } from '@/components/ui/primitives/Heading';
@@ -127,6 +128,9 @@ function deriveLinks(p: Project) {
   if (p.links?.paper) {
     // PDF asset under /public — open in a new tab rather than client-routing.
     icons.push({ key: 'paper', href: p.links.paper, label: 'Paper', Icon: FileText, internal: false });
+  }
+  if (p.links?.poster) {
+    icons.push({ key: 'poster', href: p.links.poster, label: 'Poster', Icon: Presentation, internal: false });
   }
   return { primaryHref, primaryLabel, primaryInternal, icons };
 }

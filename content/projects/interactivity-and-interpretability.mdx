@@ -1,79 +1,139 @@
 ## The question
 
-Dashboards have moved from analyst tools into everyday decision infrastructure — doctors triage with them, journalists use them to explain elections, the Johns Hopkins COVID-19 dashboard shaped how an entire pandemic was understood. The design and interaction choices baked into these dashboards meaningfully change what people conclude from the data they show. So when authors add interactive controls — filtering, line isolation, sorting — does that interactivity actually help users *interpret* the data more accurately, or does it primarily make the experience *feel* easier while leaving the conclusions unchanged?
+Dashboards have moved from analyst tools into everyday decisions. Doctors triage with them, newsrooms explain elections with them, and the Johns Hopkins COVID-19 dashboard shaped how millions of people read a pandemic. Most of them are interactive: you can hover for exact numbers, switch countries off, sort the bars. The usual assumption is that all of this helps people understand the data.
 
-A four-week mini-project at Occidental tackled this directly. The senior-comps continuation widens the scope and fixes the methodological holes the mini-project surfaced.
+My senior comprehensive project in Computer Science at Occidental (Fall 2026, advised by Hector Camarillo) put that assumption to a test: **do interactive dashboards help people read data correctly, or do they just make it feel easier?**
 
-<TechStack items={['Tableau Public', 'SVG', 'Google Forms', 'Likert + open-ended', 'task-based user study']} />
+<TechStack items={['Python', 'Plotly Dash', 'WHO/UNICEF vaccination data', 'Within-subjects user study', 'Blind grading']} />
 
-## The dashboards
+<RepoLink href="https://github.com/EduardoRebollar/Interactivity-and-Interpretability-in-Data-Visualization-Dashboards">Code, data and paper on GitHub</RepoLink>
 
-I built **two Tableau dashboards with identical layouts** — a bar chart for cross-country snapshots, a line graph for temporal trends — and identical data: [Our World in Data's per-capita energy consumption](https://ourworldindata.org/) (compiled from the U.S. EIA and the Energy Institute's *Statistical Review of World Energy*), covering all countries from 1965 onward. The only thing differing between the two versions was **whether the interactivity was on**: filtering by country, click-to-isolate a line, sortable legend.
+## Try it yourself
+
+This is the study's line chart, redrawn with the same eight countries and the same numbers. Answer the question once in **Static**, then switch to **Interactive** and answer it again. Notice which one feels easier, and whether your answer changes.
 
 <InteractivityViz />
 
-Holding the visual layout and data constant was the whole point: any difference in performance across the two groups had to be attributable to interactivity itself, not to a different chart choice or a more readable dataset.
+Every question in the study could be answered without the controls. That was deliberate: if the interactive version scored higher, it had to be because the controls helped people think, not because they unlocked something the static chart hid.
 
-## Methodology
+## How the study worked
 
-Six participants (ages 17–21, mostly CS students at Occidental) were randomly assigned to either the static (n=2) or interactive (n=4) condition. Each participant worked through **six interpretation tasks** designed to span a range of analytical demand:
+Twenty-four people took part, each in one session of about 40 minutes. Everyone used **both** versions: six questions on one, a short survey and a break, then six matched questions on the other. Half started with static and half with interactive, and the two question sets swapped as well, so neither version always had the advantage of going second.
 
-- **Q1** — *value retrieval* (highest-consuming country in 1971)
-- **Q2** — *trend judgment* (most stable trend over time)
-- **Q3** — *trend judgment* (largest increase across the window)
-- **Q4–Q5** — *open-ended* (pick two countries with differing / similar trends and explain)
-- **Q6** — *rank comparison* (did country rankings change between 1993 and 1994?)
+- **One switch.** Both versions drew identical charts. The interactive one added hover read-outs, country toggles, focusing on a single line, sorting and highlights. Nothing else changed.
+- **Five kinds of chart** about childhood vaccination coverage: a line chart, a bar chart, a scatter plot, a heatmap and a map.
+- **Six questions per version.** One asked people to describe a trend in their own words; the other five were multiple choice, and every answer came with a one-sentence reason.
+- **What I measured:** how many answers were right; how deep the reasoning was (a point for citing a value, a point for comparing countries); how much mental effort each version took, on a 1–9 scale; how long each question took; and which controls people actually used.
+- **Graded blind.** I scored the written reasons without knowing which version they came from.
 
-Four metrics were collected per participant: **task accuracy**, **completion time** (self-reported), a **7-point Likert** on perceived clarity / confidence / cognitive load, and **open-ended written responses** that captured the reasoning process under each task. Materials lived in a single Google Form.
+The participants were unpaid volunteers I could reach, mostly undergraduates aged 18 to 27 (median 21). Seven studied CS, math or statistics, fifteen read charts at least weekly, and all of them knew I had built the study.
 
-<Aside tone="note" title="Why a between-subjects design — and why the senior comps will flip it">
-  The mini-project ran *between-subjects* (each participant saw only one
-  version) because four weeks made counter-balancing a within-subjects design
-  impractical. With n=6 the loss of statistical power was significant. The
-  senior-comps continuation goes within-subjects so each participant serves
-  as their own control.
+## What I found
+
+On the three things the study set out to test, **the interactive version made no difference I could detect.** People were about as accurate with it, reasoned about as deeply, and didn't rate it clearly less effortful. It did take longer: about 17% more time per question.
+
+<StatTable
+  columns={['Measure', 'Interactive vs. static', 'Likely range (95% CI)', 'Result']}
+  rows={[
+    ['Accuracy (questions right, of 6)', '+0.33', '−0.21 to +0.88', 'No difference detected (Holm p = 0.433)'],
+    ['Reasoning depth (0–2 per answer)', '+0.05', '−0.13 to +0.23', 'No difference detected (Holm p = 0.560)'],
+    ['Mental effort (1–9 rating)', '−0.63', '−1.35 to +0.10', 'No difference detected (Holm p = 0.264)'],
+    ['Time per question', '×1.17', '×1.05 to ×1.30', 'About 17% longer (exploratory, not tested)'],
+  ]}
+  align={['left', 'right', 'right', 'left']}
+  caption="Each row compares the same 24 people on both versions. The range is where the true difference plausibly sits."
+/>
+
+Every tested range includes zero, so none of the three is a detected effect. That isn't proof that interactivity does nothing. The accuracy range runs from a small loss to a gain of almost one question out of six, and a bigger study could land anywhere in it.
+
+**But it felt very different.** After each version, people rated how it went on a 1–7 scale, and the interactive version came out ahead on all nine statements:
+
+<StatTable
+  columns={['Statement', 'Change with interactive']}
+  rows={[
+    ['Easy to compare countries', '+2.88'],
+    ['Could quickly find what I needed', '+2.54'],
+    ['Could read values precisely enough', '+2.54'],
+    ['Easy to see rises and falls', '+2.54'],
+    ['Charts were easy to understand', '+2.08'],
+    ['Confident my answers were correct', '+0.75'],
+    ['Took a lot of mental effort', '−1.83'],
+    ['Felt frustrated', '−1.62'],
+    ['Felt rushed', '−0.25'],
+  ]}
+  caption="Change in mean agreement on a 1–7 scale (n = 24). Higher is better for the first six, lower for the last three. Self-described, not tested."
+/>
+
+Those survey numbers weren't part of the statistical tests, so read them as how people described the experience. They also show a gap: the mental-effort rating that *was* tested didn't clearly fall, but the survey's "took a lot of mental effort" dropped by almost two points.
+
+## Did it feel more accurate than it was?
+
+At the end, I asked everyone which version helped them answer more accurately. Twenty of the 24 said interactive. Their scores told a different story: 8 did better with interactive, 11 scored the same on both, and 5 did better with static. **Of the 20 who credited the controls, 6 actually scored higher with them.**
+
+One of the three who said there was no difference still preferred the interactive version:
+
+> "…there's no difference, it's just, I prefer using the ones with controls, it's just help me solve it faster."
+
+## Which controls people found
+
+The study app logged every control people used in the interactive version. Controls placed under a chart were found by most people. Controls hidden in a chart's clickable color key mostly weren't.
+
+<StatTable
+  columns={['Control', 'Where it sat', 'Found by']}
+  rows={[
+    ['Country buttons (line chart)', 'Under the chart', '23 of 24'],
+    ['Years narrowed to 2000+', 'Under the chart', '21 of 24'],
+    ['Bar sort', 'Under the chart', '15 of 24'],
+    ['Row sort (heatmap)', 'Under the chart', '12 of 24'],
+    ['Map key', 'Inside the chart', '11 of 24'],
+    ['Heatmap key', 'Inside the chart', '5 of 24'],
+    ['Scatter-plot key', 'Inside the chart', '4 of 24'],
+  ]}
+  align={['left', 'left', 'right']}
+  caption="Hovering wasn't logged. People rated their own hovering 6.33 out of 7, and 23 of 24 said they hovered at least once."
+/>
+
+## What participants said
+
+From a first pass through the session recordings:
+
+- **Interactivity meant getting rid of lines.** For most people the controls were a way to clear a crowded line chart down to the few countries a question was about.
+- **The key read as a reference.** Several people never discovered that the colors in a chart's key could be clicked.
+- **Exact values changed the method.** On the scatter plot, hovering replaced judging by eye: people read off two numbers and subtracted.
+- **Wording caused errors in both versions.** "Single lowest" and color meanings that shifted from chart to chart tripped people up with or without controls.
+
+## What I take from it
+
+- **Put controls where people will look.** A control inside a chart needs a visible sign that it can be clicked. The country buttons under the line chart were found by 23 of 24 people; the clickable scatter-plot key by 4.
+- **Preference is weak evidence of accuracy.** People strongly preferred the interactive version and believed it made them more accurate. Mostly it didn't. Asking users how a dashboard felt measures comfort, not understanding.
+
+<Aside tone="warn" title="Limits">
+  One platform, one community and one grader. The participants were volunteers
+  I could reach, mostly undergraduates, and all of them knew I had built the
+  study. Some sessions drifted from the protocol (different settings, varied
+  cues). "No difference detected" means the study couldn't rule out a small
+  effect in either direction, not that interactivity does nothing.
 </Aside>
 
-## Findings
+## Where it started
 
-The headline result was a clean *split between subjective experience and objective performance*.
+The comps grew out of a four-week mini-project in Spring 2026. Six people used either a static or an interactive Tableau dashboard of per-capita energy use. The interactive group said the charts felt far less overwhelming (5.50 → 2.75 on a 7-point scale) but were no more accurate, and they took longer (8:40 vs. 6:37 on average).
 
-**Cognitive load fell sharply with interactivity.** On a 7-point scale, "the visualization felt overwhelming" dropped from **5.50 → 2.75** (a 2.75-point delta). "It was difficult to track multiple countries" dropped from **5.50 → 3.00**. Ease-of-use rose by 1.50 points. Open-ended responses backed this up: interactive users described filtering and line isolation as the things that made their reasoning *controllable*, while static users described struggling to mentally parse a dense, unfiltered line graph.
+With six people split across two versions, that was a hint, not a result. The senior comps rebuilt the study around its weak spots:
 
-**But task accuracy was effectively identical** between conditions. Both groups scored 100% on the three closed-ended trend tasks (Q1, Q2, Q3) and 50% on the rank-comparison task (Q6). Interactivity didn't change *what conclusions people reached* — only *how those conclusions felt to produce*.
+- **Four times the people:** 24 instead of 6.
+- **Everyone sees both versions,** in balanced orders, so each person is compared with themselves.
+- **Reasoning gets scored,** not only right or wrong, and graded blind.
+- **A subject with higher stakes:** childhood vaccination instead of energy use, across five chart types instead of two.
+- **Control use logged by the study app** instead of self-reported.
 
-**Two results complicated the simple "interactive wins" reading**:
+The mini-project's pattern held: interactivity changed how the charts felt far more than what people got right.
 
-1. **Mean completion time was longer in the interactive condition** (8:40 vs 6:37) — opposite to the pre-study expectation that filtering would shorten comparison tasks. The plausible read: interactive controls *invite exploration*, and that exploration takes wall-clock time even when it isn't moving the answer.
-2. **Self-reported confidence was marginally higher in the static condition** (6.50 vs 5.75). Static users had fewer ways to second-guess their first reading; interactive users could keep poking, and the poking shook their certainty.
+## Read more
 
-**Half of all participants — independently — asked for a feature neither version provided**: explicit indicators of year-over-year change (numbers or arrows). That was the project's emergent finding, and it's now RQ2 of the senior comps.
-
-<Aside tone="warn" title="What the small-n caveat actually means">
-  With six participants — only two in the static condition — these results
-  are directional, not definitive. The size and consistency of the cognitive-
-  load drop is large enough that it would probably survive a bigger study,
-  but the confidence and time results sit inside the noise. The senior-comps
-  continuation widens n significantly.
-</Aside>
-
-## What the senior comps changes
-
-Four explicit fixes to the methodological gaps in the mini-project:
-
-1. **A larger, more demographically diverse participant pool.** Out from "CS students aged 17–21."
-2. **Within-subjects** — each participant sees both versions, with order counter-balanced. Each participant is their own control, which substantially raises statistical power at the same n.
-3. **A richer scoring rubric for the open-ended tasks** — credit *depth of reasoning*, not only accuracy on look-up questions. Recognises that interactivity might support reasoning-quality even when accuracy doesn't move.
-4. **Rebuild the dashboards in an open-source Python framework** (Plotly / Dash) so the findings aren't a property of Tableau specifically. **RQ3** is whether interactivity results generalize across platforms.
-
-And **add the directional-change indicators** the mini-project participants kept requesting — testing whether that addition shifts which patterns users notice (**RQ2**).
-
-## The interactive port
-
-The dashboard at the top of this page is the React port — same two-chart composition the mini-project used, with a static↔interactive toggle so visitors can replay the between-subjects condition manipulation themselves. The data is a hand-curated approximation of [Our World in Data's per-capita energy series](https://ourworldindata.org/energy); the senior comps' Plotly/Dash dashboard remains the canonical version for the actual research.
-
-## Read the papers
-
+- [The repository (GitHub) ↗](https://github.com/EduardoRebollar/Interactivity-and-Interpretability-in-Data-Visualization-Dashboards): the study app, analysis scripts, de-identified data and the full protocol
+- [Senior comps paper (PDF) ↗](/projects/interactivity-and-interpretability/paper.pdf)
+- [Senior comps poster (PDF) ↗](/projects/interactivity-and-interpretability/poster.pdf)
 - [Senior comps proposal (PDF) ↗](/projects/interactivity-and-interpretability/senior-comps-proposal.pdf)
-- [Revised methods + evaluation (PDF) ↗](/projects/interactivity-and-interpretability/mini-project-report.pdf)
+- [Mini-project report (PDF) ↗](/projects/interactivity-and-interpretability/mini-project-report.pdf)
 - [Ethics considerations (PDF) ↗](/projects/interactivity-and-interpretability/ethics-considerations.pdf)

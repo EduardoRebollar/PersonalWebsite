@@ -1,53 +1,28 @@
-// Subject-specific palette + data-shape types for the InteractivityViz
-// dashboard. Generic chart chrome (fontStack, nivoTheme, chartNeutrals)
-// is imported from lib/nivo-theme, shared with any other Nivo chart on
-// the site.
+// Subject-specific palette for the InteractivityViz dashboard. Generic chart
+// chrome (fontStack, nivoTheme, chartNeutrals) is imported from
+// lib/nivo-theme, shared with any other Nivo chart on the site.
 
 import { chartNeutrals, fontStack, nivoTheme } from "@/lib/nivo-theme";
 
 export { fontStack, nivoTheme, chartNeutrals };
 
-// 15-country palette, chosen for distinguishability on the light chart
-// canvas (#F7F8FB). Tableau10 + 5 deeper variants for the higher-n region
-// of the line graph.
+// The dataviz skill's reference categorical order, assigned to the countries
+// alphabetically. Validated on the chart canvas (#F7F8FB): adjacent CVD ΔE ≥
+// 11.8, normal-vision ΔE ≥ 20.5. Four slots sit below 3:1 contrast, so every
+// line is also named in the key and the data has a table view. The
+// alphabetical order happens to land the Q6 pair on the poster's colors
+// (Central African Rep. orange, Ethiopia green). Colors are keyed by country,
+// so filtering never repaints the remaining lines.
 export const countryColors: Record<string, string> = {
-  "United States":  "#1F77B4",
-  "Canada":         "#FF7F0E",
-  "Norway":         "#2CA02C",
-  "Saudi Arabia":   "#D62728",
-  "Australia":      "#9467BD",
-  "Germany":        "#8C564B",
-  "United Kingdom": "#E377C2",
-  "France":         "#7F7F7F",
-  "Japan":          "#BCBD22",
-  "South Korea":    "#17BECF",
-  "Russia":         "#1A5490",
-  "China":          "#B22222",
-  "Brazil":         "#228B22",
-  "India":          "#FF8C00",
-  "Bangladesh":     "#4B0082",
+  "Afghanistan":          "#257de0",
+  "Central African Rep.": "#f47230",
+  "Chad":                 "#00b894",
+  "Côte d'Ivoire":        "#f2a600",
+  "DR Congo":             "#ee7fac",
+  "Ethiopia":             "#008a17",
+  "Nigeria":              "#6a4ce2",
+  "Somalia":              "#ec4647",
 };
 
-export const dimmedOpacity = 0.18;
-
-// --------------------------------------------------------------------------
-// Data shape emitted by the hand-curated JSON at
-// content/data/energy-per-capita.json
-// --------------------------------------------------------------------------
-export interface YearValue {
-  year: number;
-  kwh:  number;
-}
-
-export interface CountrySeries {
-  country: string;
-  values:  YearValue[];
-}
-
-export interface EnergyData {
-  source:    string;
-  unit:      string;
-  yearRange: [number, number];
-  countries: string[];
-  series:    CountrySeries[];
-}
+export const colorFor = (country: string): string =>
+  countryColors[country] ?? chartNeutrals.subtext;
