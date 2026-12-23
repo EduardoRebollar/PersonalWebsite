@@ -1,24 +1,41 @@
+import '@/components/redditSentiment/styles/casestudy.css';
 import { hero } from '@/content/data/redditSentiment/caseStudy';
-import { rsFontVariables } from './fonts';
+import { CaseStudyShell } from './CaseStudyShell';
+import { CrateCovers } from './CrateCovers';
+import { Neon } from './Neon';
+import { SkipToAnswer } from './SkipToAnswer';
+
+/** A no-break space joins "&" and "Market": breaks as "Reddit Sentiment / & Market Response". */
+const TITLE = hero.title.replace('& ', '&\u00a0');
 
 /**
  * Reddit Sentiment & Market Response: bespoke "jukebox" case study for
  * /work/reddit-sentiment.
  *
- * Step 1 placeholder: the route, data and fonts are wired; CaseStudyShell,
- * the scoped .rs-cs styles and the sections arrive in later steps. The layout
- * already provides <main id="content"> and the site footer, so the root is a
- * <div>, with 84px of top padding to clear the fixed Nav.
+ * The project is a neon jukebox: every data point is a record. Server
+ * component: it lays out the sections and copy; the moving pieces are client
+ * islands. The layout already provides <main id="content"> and the site
+ * footer, so the root is a <div> (inside CaseStudyShell).
  */
 export function RedditCaseStudy() {
   return (
-    <div className={`${rsFontVariables} px-[clamp(16px,5vw,72px)] pt-[84px] pb-24`}>
-      <h1 className="mx-auto max-w-[1296px] font-[family-name:var(--rs-font-neon)] text-[clamp(30px,6vw,85px)] leading-[1.08] text-balance text-white">
-        {hero.title}
-      </h1>
-      <p className="mx-auto mt-6 max-w-[1296px] text-[clamp(22px,2.4vw,31px)] font-semibold text-balance text-white">
-        {hero.question}
-      </p>
-    </div>
+    <CaseStudyShell>
+      {/* The 23 crate covers, drawn once and used with <use href="#rs-cover-…">. */}
+      <CrateCovers />
+
+      {/* 1. Title: names the project and asks the question in plain words. */}
+      <section aria-label="Title" className="rs-title">
+        <div className="rs-wrap">
+          <div className="rs-top">
+            <Neon as="h1">{TITLE}</Neon>
+            <p className="rs-ques">{hero.question}</p>
+            <p className="rs-lede">
+              {hero.lede}
+              <SkipToAnswer>{hero.skip}</SkipToAnswer>.
+            </p>
+          </div>
+        </div>
+      </section>
+    </CaseStudyShell>
   );
 }

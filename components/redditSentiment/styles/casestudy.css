@@ -1,0 +1,443 @@
+/* =============================================================================
+   Reddit Sentiment & Market Response: the "jukebox" case study
+   (/work/reddit-sentiment). Ported from design_handoff_reddit_jukebox/
+   design-source/jukebox.css and scoped entirely under `.rs-cs`, the same
+   pattern as LA History (`.lah-cs`), AI Wages (`.ew-cs`) and BiLSTM (`.bl-cs`).
+   Imported only from RedditCaseStudy, so it never reaches the homepage. (The
+   shared /work/[slug] route imports every case study, so all four case-study
+   stylesheets ship on every /work page; the scoping keeps them apart.)
+
+   The project is a neon jukebox: every data point is a record. Pink, gold and
+   blue are the three tubes. Gold is a hit, blue a flop, pink a happier Reddit.
+   Shadows are for raised keys and neon glow only.
+
+   Motion contract: the finished page is the default. Hidden or unfinished
+   states apply only under `.rs-cs.anim-ok`, which CaseStudyShell adds before
+   first paint and only when motion is allowed.
+   ========================================================================== */
+
+/* The mirror-ball lights slide one tile (1200px) per loop (see `.rs-hall`).
+   Top level, not in @theme, so Tailwind can't tree-shake it. */
+@keyframes rs-hall {
+  to {
+    transform: translateX(1200px);
+  }
+}
+
+/* ---- Root and tokens ------------------------------------------------------ */
+.rs-cs {
+  /* Side padding for full-width sections. */
+  --px: clamp(16px, 5vw, 72px);
+
+  --sans: var(--font-geist), system-ui, sans-serif;
+  /* Headings, step numbers, the jukebox headline, big gauge numbers. Nothing else. */
+  --neon: var(--rs-font-neon), var(--font-geist), sans-serif;
+  /* Small printed labels on objects only. Never a heading. */
+  --script: var(--rs-font-script), var(--font-geist), cursive;
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+  --io: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Neon */
+  --rose: #ff5d7a;
+  --gold: #ffc445;
+  --gold-glow: #ffab1f;
+  --blue: #5b8cff;
+  /* Paper and metal */
+  --paper: #fff7e6;
+  --metal: #b9b9c6;
+  --metal-2: #c9c9d6;
+  /* Text, brightest first */
+  --t-1: #ffffff;
+  --t-2: #e6e6ee;
+  --t-3: #d3d3dc;
+  --t-4: #c4c4cf;
+  --t-5: #b9b9c6;
+
+  position: relative;
+  /* The hall sits at z-index -1: keep it inside the case study. */
+  isolation: isolate;
+  /* Clip, not hidden: `hidden` makes this a scroll container and breaks the
+     sticky hall. */
+  overflow-x: clip;
+  padding-top: 84px; /* clears the site's fixed Nav */
+  background: #000;
+  color: var(--t-1);
+  font-family: var(--sans);
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.rs-cs ::selection {
+  background: rgba(255, 93, 122, 0.4);
+  color: #fff;
+}
+.rs-cs :focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+.rs-cs a {
+  color: #fff;
+}
+.rs-cs a:hover {
+  color: #fda4af;
+}
+.rs-cs button {
+  font-family: inherit;
+  cursor: pointer;
+}
+.rs-cs .rs-n {
+  font-variant-numeric: tabular-nums;
+}
+.rs-cs .rs-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- The hall: mirror-ball background ------------------------------------- */
+/* A dark wall, pink-tinted at the left, black in the middle, blue-tinted at the
+   right (every step written out so it doesn't band). Inside it, a sticky
+   one-screen layer holds two strips of mirror-ball light, one per side, each
+   fading to black toward the middle. Noticed second, if at all. */
+.rs-cs .rs-hall {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgb(21 7 15) 0%,
+    rgb(20.59 6.86 14.71) 3.7%,
+    rgb(19.39 6.46 13.85) 7.3%,
+    rgb(17.5 5.83 12.5) 11%,
+    rgb(15.08 5.03 10.77) 14.7%,
+    rgb(12.33 4.11 8.81) 18.3%,
+    rgb(9.46 3.15 6.76) 22%,
+    rgb(6.71 2.24 4.79) 25.7%,
+    rgb(4.26 1.42 3.05) 29.3%,
+    rgb(2.31 0.77 1.65) 33%,
+    rgb(0.94 0.31 0.67) 36.7%,
+    rgb(0.19 0.06 0.14) 40.3%,
+    rgb(0 0 0) 44%,
+    rgb(0 0 0) 56%,
+    rgb(0.06 0.1 0.24) 59.7%,
+    rgb(0.31 0.49 1.16) 63.3%,
+    rgb(0.77 1.21 2.85) 67%,
+    rgb(1.42 2.23 5.28) 70.7%,
+    rgb(2.24 3.51 8.3) 74.3%,
+    rgb(3.15 4.96 11.72) 78%,
+    rgb(4.11 6.46 15.27) 81.7%,
+    rgb(5.03 7.9 18.68) 85.3%,
+    rgb(5.83 9.17 21.67) 89%,
+    rgb(6.46 10.16 24.01) 92.7%,
+    rgb(6.86 10.78 25.49) 96.3%,
+    rgb(7 11 26) 100%
+  );
+}
+.rs-cs .rs-hall > div {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+.rs-cs .rs-hall span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 34%;
+  overflow: hidden;
+  contain: strict;
+}
+.rs-cs .rs-hall span + span {
+  left: auto;
+  right: 0;
+}
+/* The tile repeats on a layer one tile wider than its strip, which slides
+   1200px in 120 s in 1200 steps: exactly one pixel, ten times a second. A
+   smooth slide repaints every frame and made the jukebox stutter. */
+.rs-cs .rs-hall i {
+  position: absolute;
+  top: 0;
+  left: -1200px;
+  width: calc(100% + 1202px);
+  height: 100%;
+  background: url(/projects/reddit-sentiment/mirror-ball.svg) 0 0 / 1200px 960px repeat;
+  will-change: transform;
+}
+/* The right strip starts 480px higher and 37.05 s in, so the sides don't match. */
+.rs-cs .rs-hall span + span i {
+  top: -480px;
+  height: calc(100% + 480px);
+}
+.rs-cs.anim-ok .rs-hall i {
+  animation: rs-hall 120s steps(1200) infinite;
+}
+.rs-cs.anim-ok .rs-hall span + span i {
+  animation-delay: -37.05s;
+}
+.rs-cs .rs-hall span::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #0000 24%, #000);
+}
+.rs-cs .rs-hall span + span::after {
+  background: linear-gradient(270deg, #0000 24%, #000);
+}
+
+/* ---- Neon text -------------------------------------------------------------- */
+/* White letters, three stacked glows. Only the glow carries color, so the words
+   stay readable. Don't make these bigger or glowier: an earlier version was,
+   and it was too much. */
+.rs-cs .rs-neon {
+  color: #fff;
+  text-shadow:
+    0 0 5px #ff5d7ab3,
+    0 0 16px #ff5d7ad9,
+    0 0 44px #ff5d7a99;
+}
+.rs-cs .rs-neon--blue {
+  text-shadow:
+    0 0 5px #5b8cffb3,
+    0 0 16px #5b8cffd9,
+    0 0 44px #5b8cff99;
+}
+.rs-cs .rs-neon--gold {
+  text-shadow:
+    0 0 5px #ffab1fb3,
+    0 0 16px #ffab1fd9,
+    0 0 44px #ffab1f99;
+}
+/* A sign that has been switched off (the closing sign's pull chain). */
+.rs-cs .rs-neon.rs-off {
+  color: #4b4b57;
+  text-shadow: none;
+}
+
+/* ---- Type -------------------------------------------------------------------- */
+/* Section headings. "Two DJs" sets its own, slightly smaller size. */
+.rs-cs .rs-sc {
+  font-family: var(--neon);
+  font-weight: 400;
+  font-size: clamp(35px, 4.4vw, 63px);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+/* The plain question under each heading. */
+.rs-cs .rs-ask {
+  font-weight: 600;
+  font-size: clamp(20px, 1.75vw, 25px);
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  margin-top: 10px;
+  text-wrap: balance;
+}
+.rs-cs .rs-h3 {
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.rs-cs .rs-dim {
+  color: var(--t-3);
+  text-wrap: pretty;
+}
+
+/* ---- Text entrances ------------------------------------------------------------ */
+/* Text rises 30 px and fades in (0.95 s / 0.85 s); neighbors step 0.1 s apart
+   via `--w`. Neon signs that flicker on wait at 12% until they light. */
+.rs-cs.anim-ok .rs-fade {
+  transition:
+    opacity 0.85s var(--out),
+    transform 0.95s var(--out);
+  transition-delay: calc(var(--w, 0) * 0.1s);
+}
+.rs-cs.anim-ok .rs-fade:not(.in) {
+  opacity: 0;
+  transform: translateY(30px);
+}
+.rs-cs.anim-ok .rs-flick:not(.on) {
+  opacity: 0.12;
+}
+
+/* ---- Keys ---------------------------------------------------------------------- */
+/* Raised white keys with a solid 6px shadow. Pressed or chosen: down 5px,
+   shadow 1px. Chosen keys turn pink with a glow (RoBERTa's turns blue). They
+   sit inside dense interactive pieces, so they're native <button>s
+   (CLAUDE.md rule 8). */
+.rs-cs .rs-key {
+  min-height: 54px;
+  border-radius: 12px;
+  border: 3px solid #fff;
+  background: #fff;
+  color: #000;
+  font:
+    600 18px/1.2 var(--sans),
+    sans-serif;
+  padding: 6px 22px;
+  box-shadow: 0 6px 0 #8f8f9c;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s,
+    background 0.2s,
+    border-color 0.2s;
+}
+.rs-cs .rs-key:active,
+.rs-cs .rs-key[aria-pressed='true'] {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 #8f8f9c;
+}
+.rs-cs .rs-key--hit {
+  background: var(--gold);
+  border-color: var(--gold);
+  box-shadow: 0 6px 0 #a06a00;
+}
+.rs-cs .rs-key--hit:active {
+  box-shadow: 0 1px 0 #a06a00;
+}
+.rs-cs .rs-key--flop {
+  background: #7da3ff;
+  border-color: #7da3ff;
+  box-shadow: 0 6px 0 #2a4db0;
+}
+.rs-cs .rs-key--flop:active {
+  box-shadow: 0 1px 0 #2a4db0;
+}
+.rs-cs .rs-key[aria-pressed='true'] {
+  background: var(--rose);
+  border-color: var(--rose);
+  box-shadow:
+    0 1px 0 #8f1631,
+    0 0 26px #ff5d7a88;
+}
+.rs-cs .rs-key--blue[aria-pressed='true'] {
+  background: #7da3ff;
+  border-color: #7da3ff;
+  box-shadow:
+    0 1px 0 #2a4db0,
+    0 0 26px #5b8cff88;
+}
+@media (hover: hover) {
+  .rs-cs .rs-key:hover {
+    filter: brightness(1.1);
+  }
+}
+.rs-cs .rs-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 12px;
+}
+
+/* ---- Panels ---------------------------------------------------------------------- */
+/* Brushed dark metal under faint vertical lines. `.rs-board` holds the chart;
+   `.rs-panel` the meters. */
+.rs-cs .rs-board,
+.rs-cs .rs-panel {
+  position: relative;
+  border: 3px solid var(--metal);
+  border-radius: 24px;
+  padding: clamp(18px, 1.8vw, 26px) clamp(16px, 2vw, 30px) clamp(20px, 2vw, 28px);
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+  align-content: center;
+  background:
+    repeating-linear-gradient(90deg, #ffffff08 0 1px, #0000 1px 4px),
+    linear-gradient(#2b2b36, #121218 46%, #08080c);
+  box-shadow:
+    inset 0 2px 0 #ffffff2e,
+    inset 0 -14px 30px #0009;
+}
+.rs-cs .rs-board {
+  justify-items: stretch;
+  align-content: space-between;
+  gap: 14px;
+}
+
+/* ---- 1. Title ---------------------------------------------------------------------- */
+.rs-cs .rs-title {
+  padding: 10px 0 0;
+}
+/* The jukebox's frame. A size container: almost everything inside is sized in
+   cqw, so the machine scales as one piece. */
+.rs-cs .rs-wrap {
+  container-type: inline-size;
+  max-width: 1296px;
+  margin: 0 auto;
+  padding: 0 clamp(8px, 2vw, 28px);
+}
+.rs-cs .rs-top {
+  position: relative;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+}
+/* Breaks as "Reddit Sentiment / & Market Response" (a no-break space joins
+   "&" and "Market"). */
+.rs-cs .rs-top h1 {
+  font-family: var(--neon);
+  font-weight: 400;
+  font-size: clamp(30px, 6.7cqw, 85px);
+  line-height: 1.08;
+  max-width: 9.6em;
+  text-wrap: balance;
+}
+.rs-cs .rs-ques {
+  font-weight: 600;
+  font-size: clamp(22px, 2.7cqw, 31px);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  margin-top: clamp(14px, 2cqw, 24px);
+  max-width: 26ch;
+  text-wrap: balance;
+}
+.rs-cs .rs-lede {
+  font-size: clamp(17px, 1.7cqw, 20px);
+  line-height: 1.5;
+  max-width: 47ch;
+  margin-top: 12px;
+  color: var(--t-2);
+  text-wrap: pretty;
+}
+.rs-cs .rs-jump {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rs-cs .rs-jump:hover {
+  color: var(--gold);
+}
+
+/* ---- Small screens ------------------------------------------------------------------ */
+@media (max-width: 760px) {
+  .rs-cs .rs-key {
+    padding: 6px 14px;
+    font-size: 16px;
+  }
+}
+@media (max-width: 520px) {
+  .rs-cs .rs-wrap {
+    padding: 0 6px;
+  }
+}
+
+/* ---- Reduced motion ------------------------------------------------------------------ */
+/* `.anim-ok` is never added under reduced motion, so the pre-states above never
+   apply and the hall stays still; this also stills the interaction transitions
+   (keys, hovers). */
+@media (prefers-reduced-motion: reduce) {
+  .rs-cs *,
+  .rs-cs *::before,
+  .rs-cs *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
