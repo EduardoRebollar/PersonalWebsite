@@ -33,3 +33,9 @@ export const EASE = {
   /** A steady pace: the neon flicker. */
   flat: (k: number) => k,
 };
+
+/**
+ * Needles swing past their mark and settle: 1 − e^(−6p)·cos(11p). Run it on
+ * linear time. Shared by the gauges and the knob.
+ */
+export const settle = (p: number): number => (p >= 1 ? 1 : 1 - Math.exp(-6 * p) * Math.cos(11 * p));

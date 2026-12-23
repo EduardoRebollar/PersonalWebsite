@@ -1,9 +1,10 @@
 import '@/components/redditSentiment/styles/casestudy.css';
-import { hero, method, soundCheck } from '@/content/data/redditSentiment/caseStudy';
+import { hero, method, noise, soundCheck } from '@/content/data/redditSentiment/caseStudy';
 import { CaseStudyShell } from './CaseStudyShell';
 import { CrateCovers } from './CrateCovers';
 import { JukeboxStage } from './JukeboxStage';
 import { Neon } from './Neon';
+import { NoiseBoard } from './NoiseBoard';
 import { Playlist } from './Playlist';
 import { Reveal } from './Reveal';
 import { SkipToAnswer } from './SkipToAnswer';
@@ -75,6 +76,29 @@ export function RedditCaseStudy() {
                 </Reveal>
                 <Reveal className="rs-dim rs-check-text" wait={1}>
                   {soundCheck.text}
+                </Reveal>
+              </>
+            }
+          />
+        </div>
+      </section>
+
+      {/* 5. Turn down the background noise: is the pattern real, or just
+          chance? The chart board and the luck meter, with a knob that takes
+          the market's swings out. */}
+      <section aria-labelledby="rs-noise" className="rs-sec rs-noise">
+        <div className="rs-inner">
+          <NoiseBoard
+            intro={
+              <>
+                <Neon id="rs-noise" glow="blue" entrance="fade" className="rs-sc">
+                  {noise.heading}
+                </Neon>
+                <Reveal className="rs-ask" wait={1}>
+                  {noise.ask}
+                </Reveal>
+                <Reveal className="rs-dim rs-noise-text" wait={1}>
+                  {noise.text}
                 </Reveal>
               </>
             }

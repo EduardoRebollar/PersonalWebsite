@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { gsap } from 'gsap';
 import { cn } from '@/lib/cn';
 import { prefersReducedMotion } from '@/lib/motion';
-import { EASE } from './ease';
+import { EASE, settle } from './ease';
 import { flickerOn } from './Neon';
 import { playOnce } from './scrollTrigger';
 
@@ -67,8 +67,6 @@ export type GaugeFace = {
 
 /** How long the needle takes to settle, in seconds. */
 const SWING_S = 1.3;
-/** Swings past its mark and settles. */
-const settle = (p: number): number => (p >= 1 ? 1 : 1 - Math.exp(-6 * p) * Math.cos(11 * p));
 /** The shade over the face: out before the meter arrives, half-lit while the bulb catches. */
 const SHADE = { out: '0.82', catching: '0.7', lit: '0' } as const;
 

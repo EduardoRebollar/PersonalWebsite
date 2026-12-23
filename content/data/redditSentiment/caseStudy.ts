@@ -355,6 +355,7 @@ export const noise = {
   ask: 'Is the pattern real, or just chance?',
   text: 'Each dot is one record. Further right means a happier Reddit, and higher means the stock did better afterwards. Some weeks nearly every stock goes up, so turn the knob to take that out.',
   views: { week: 'One week later', quarter: 'Three months later' },
+  viewsLabel: 'Choose which records to chart',
   reads: {
     week: 'The line slopes down: the happier Reddit was, the worse the week after.',
     quarter: 'The line slopes up, but look at the luck meter.',
@@ -364,13 +365,20 @@ export const noise = {
   bandFits: 'still fits inside, so this could be luck.',
   bandMisses: 'doesn’t fit inside, so luck is less likely.',
   ends: { gloomy: 'Gloomier Reddit', happy: 'Happier Reddit', gloomyShort: 'Gloomier', happyShort: 'Happier' },
+  /** The chart's name for screen readers: "58 records by Reddit’s mood… The line slopes down." */
+  plotLabel: (count: number, view: View): string =>
+    `${count} records by Reddit’s mood and how the stock did afterwards. The line slopes ${view === 'week' ? 'down' : 'up'}.`,
+  /** The tuner under the chart is also a range input. */
+  walkLabel: 'Step through the records, gloomiest to happiest',
   knob: {
     label: 'Background noise',
+    group: 'Compare with',
     week: ['Just the price', 'Compared with the whole market', 'Compared with tech stocks'],
     quarter: ['Just the price', 'Compared with the whole market', 'Compared with similar stocks'],
   },
   luck: {
     heading: 'Is it just luck?',
+    meter: 'Luck',
     text: 'How often pure chance would make a pattern this strong. We trust anything under 5%.',
     week: [
       'So close, but it just misses 5%.',
@@ -401,6 +409,12 @@ export function dotText(view: View, play: Play, mix: Mix): string {
   }
   return `Reddit’s mood was ${moodText(play.mood)}. ${later} the stock ${what}.`;
 }
+
+/** The picked record's name for the tuner: "Tesla, week to June 5", "Eli Lilly, April to June". */
+export const dotName = (play: Play): string =>
+  isSingle(play)
+    ? `${companyName[play.ticker]}, week to ${weekLabel(play.week)}`
+    : `${companyName[play.ticker]}, April to June`;
 
 /** The tag on the picked record. Phones show the name only. */
 export function dotTag(play: Play, mix: Mix, short: boolean): string {

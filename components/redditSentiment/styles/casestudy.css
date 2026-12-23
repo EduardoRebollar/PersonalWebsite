@@ -1128,6 +1128,220 @@
   margin-left: 8px;
 }
 
+/* ---- 5. Turn down the background noise ----------------------------------------------- */
+.rs-cs .rs-noise {
+  padding: clamp(42px, 3.4vw, 50px) var(--px) clamp(34px, 2.8vw, 42px);
+}
+.rs-cs .rs-noise .rs-head {
+  margin-bottom: 34px;
+}
+.rs-cs .rs-noise-text {
+  max-width: 66ch;
+  margin: 8px auto 0;
+}
+.rs-cs .rs-noise-views {
+  justify-content: center;
+  margin-top: 22px;
+}
+/* The chart board and the luck panel, equal height. */
+.rs-cs .rs-desk--even {
+  align-items: stretch;
+  grid-template-columns: minmax(0, 1.78fr) minmax(0, 1fr);
+  gap: clamp(20px, 2.2vw, 32px);
+}
+/* What the line does, then what the band means. */
+.rs-cs .rs-reads {
+  font-weight: 600;
+  font-size: 19px;
+  line-height: 1.4;
+  margin-bottom: 2px;
+  text-wrap: balance;
+}
+.rs-cs .rs-band {
+  font-size: 16px;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+/* The chart (ScatterPlot.tsx). The range input sits over the tuner,
+   invisible: focusing it rings the fader instead. */
+.rs-cs .rs-scr {
+  position: relative;
+}
+.rs-cs .rs-scr input {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 22px;
+  opacity: 0;
+  pointer-events: none;
+}
+.rs-cs .rs-scr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  touch-action: pan-y;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.rs-cs .rs-scr text,
+.rs-cs .rs-scr [data-pick],
+.rs-cs .rs-scr [data-tag],
+.rs-cs .rs-scr [data-dot] {
+  pointer-events: none;
+}
+.rs-cs .rs-kr {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.rs-cs .rs-scr input:focus-visible + svg .rs-kr {
+  opacity: 1;
+}
+.rs-cs [data-tk],
+.rs-cs [data-tn] {
+  transition: opacity 0.22s;
+}
+/* Each record's slivers and hole hide while the records move: it keeps the
+   entrance and the knob smooth. */
+.rs-cs .rs-moving .rs-sh {
+  display: none;
+}
+.rs-cs path.rs-sh {
+  fill-opacity: 0.42;
+}
+/* One sentence about the picked record, then two averages. */
+.rs-cs .rs-says {
+  font-size: 17px;
+  line-height: 1.5;
+  min-height: 1.5em;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--t-2);
+}
+.rs-cs .rs-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 2px solid #ffffff24;
+  text-align: center;
+}
+.rs-cs .rs-pair > div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.rs-cs .rs-pair > div + div {
+  border-left: 2px solid #ffffff24;
+}
+.rs-cs .rs-pair dt {
+  padding: 0 8px;
+  text-wrap: balance;
+  color: var(--t-3);
+  font-size: 16px;
+  line-height: 1.3;
+}
+.rs-cs .rs-pair dd {
+  margin: 0;
+  font-weight: 600;
+  font-size: 26px;
+  line-height: 1.2;
+}
+
+/* The luck panel. */
+.rs-cs .rs-luck-head {
+  text-align: center;
+}
+.rs-cs .rs-luck-head .rs-dim {
+  font-size: 16px;
+  line-height: 1.45;
+  max-width: 38ch;
+  margin-top: 6px;
+}
+
+/* The knob (Knob.tsx): three labels around it, the third along the top. */
+.rs-cs .rs-dial {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 138px minmax(0, 1fr);
+  grid-template-areas: 't t t' 'l k r';
+  gap: 2px 10px;
+  align-items: center;
+  width: 100%;
+  max-width: 440px;
+  padding-top: 14px;
+  border-top: 2px solid #ffffff24;
+}
+.rs-cs .rs-stop {
+  justify-self: center;
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--t-4);
+  font: 500 17px/1.22 var(--sans);
+  padding: 6px 8px;
+  transition:
+    color 0.2s,
+    text-shadow 0.2s,
+    background 0.2s;
+}
+.rs-cs .rs-stop[aria-pressed='true'] {
+  color: #fff;
+  font-weight: 600;
+  text-shadow: 0 0 12px #ff5d7a;
+}
+@media (hover: hover) {
+  .rs-cs .rs-stop:hover {
+    color: #fff;
+    background: #ffffff14;
+  }
+}
+.rs-cs .rs-knob {
+  position: relative;
+  grid-area: k;
+  width: 138px;
+  height: 138px;
+  border-radius: 50%;
+  touch-action: none;
+  cursor: grab;
+}
+.rs-cs .rs-knob:active {
+  cursor: grabbing;
+}
+.rs-cs .rs-knob svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* Brushed metal: a conic gradient under a soft dark rim. */
+.rs-cs .rs-cap {
+  position: absolute;
+  inset: 20.5%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, #0000 58%, #0006 70%),
+    conic-gradient(
+      from 20deg,
+      #fbfbff,
+      #92929e 11%,
+      #f0f0f6 24%,
+      #80808c 37%,
+      #fff 50%,
+      #8c8c98 62%,
+      #eaeaf1 75%,
+      #7b7b87 88%,
+      #fbfbff
+    );
+  box-shadow:
+    0 0 0 2px #000,
+    inset 0 1px 1px #fff,
+    0 6px 14px #000;
+}
+
 /* ---- Small screens ------------------------------------------------------------------ */
 /* In the design's order: each block overrides the wider ones above it. */
 @media (min-width: 761px) {
@@ -1171,6 +1385,12 @@
     max-width: 330px;
   }
 }
+/* The sentence under the chart keeps room for two lines. */
+@media (max-width: 1400px) {
+  .rs-cs .rs-says {
+    min-height: 3em;
+  }
+}
 /* Under 1000px the text panel moves below the record, and the turntable's
    drawing switches to its narrow layout (JukeboxStage, same breakpoint). */
 @media (max-width: 999px) {
@@ -1185,7 +1405,8 @@
   .rs-cs .rs-lt {
     font-size: 20px;
   }
-  .rs-cs .rs-desk {
+  .rs-cs .rs-desk,
+  .rs-cs .rs-desk--even {
     grid-template-columns: minmax(0, 1fr);
   }
   .rs-cs .rs-cards {
@@ -1209,6 +1430,18 @@
   }
   .rs-cs .rs-num {
     font-size: 37px;
+  }
+  .rs-cs .rs-dial {
+    grid-template-columns: minmax(0, 1fr) 124px minmax(0, 1fr);
+    gap: 2px 4px;
+  }
+  .rs-cs .rs-knob {
+    width: 124px;
+    height: 124px;
+  }
+  .rs-cs .rs-stop {
+    font-size: 16px;
+    padding: 6px 2px;
   }
   .rs-cs .rs-strips {
     grid-template-columns: repeat(3, minmax(0, 1fr));
