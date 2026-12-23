@@ -81,7 +81,10 @@ export function FlipSide({ heading }: { heading: ReactNode }) {
           {s.button}
         </button>
       </div>
-      <button type="button" className="rs-turn" onClick={flip} aria-label={s.button}>
+      {/* The record does what the key does, for a mouse or a finger. It's out of
+          the Tab order: on screen it comes before the words, in the page after
+          them, so Tab would jump back up to it, mostly off screen on phones. */}
+      <button type="button" className="rs-turn" onClick={flip} aria-label={s.button} tabIndex={-1}>
         <span style={{ transform: `rotateY(${side * 180}deg)` }}>
           <Face side={0} />
           <Face side={1} />

@@ -14,8 +14,8 @@ import { useSceneStore } from '@/stores/useSceneStore';
  * Source: Aceternity "Sparkles" (tsparticles). Adapted for this repo:
  * - `framer-motion` import swapped to `motion/react` (project standard).
  * - `cn` imported from `@/lib/cn`.
- * - Gated on `reducedMotion` (returns null), mirroring
- *   BackgroundBeams — tsparticles does not auto-respect prefers-reduced-motion.
+ * - Gated on `reducedMotion` (returns null): tsparticles does not
+ *   auto-respect prefers-reduced-motion.
  */
 
 type ParticlesProps = {

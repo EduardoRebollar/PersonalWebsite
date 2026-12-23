@@ -3,7 +3,8 @@
 
    Source: the project's own charts. The repo has no raw data files, so weekly
    and three-month values were read off weekly_sentiment_to_returns.png and
-   three_models_comparison.png (outliers removed). Correlations worked out from
+   three_models_comparison.png (outliers removed), the old page's images, now
+   only in git history (deleted in Phase 16). Correlations worked out from
    these values match the report's tables. If the CSVs turn up, replace the
    arrays below and keep the order: gloomiest first.
    ========================================================================== */

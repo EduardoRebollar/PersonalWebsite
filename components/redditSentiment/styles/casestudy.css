@@ -1160,8 +1160,10 @@
   white-space: nowrap;
   transition: text-shadow 0.3s;
 }
-/* The words it noticed, each with its own score. */
+/* The words it noticed, each with its own score. Content-box, as in the design:
+   the 82px min-height doesn't count the padding and the rule above the words. */
 .rs-cs .rs-heard {
+  box-sizing: content-box;
   width: 100%;
   padding-top: 14px;
   border-top: 2px solid #ffffff24;
@@ -1229,11 +1231,15 @@
 .rs-cs .rs-scr {
   position: relative;
 }
+/* The tuner's real range input: invisible, for keyboard and screen readers.
+   Sized as the design's, so a screen reader's focus box covers the strip. */
 .rs-cs .rs-scr input {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 22px;
+  height: 46px;
+  margin: 0;
   opacity: 0;
   pointer-events: none;
 }

@@ -44,7 +44,7 @@ components/
                         nav/ (Nav, FloatingDock, ScrollHint), cta/ (RippleButton,
                         RippleLink, ShinyButton), three/ (SplineScene, Spotlight),
                         backgrounds/ (SpiralSplash, OrbitalField, PageStarfield,
-                        stars-background, shooting-stars, BackgroundBeams, sparkles,
+                        stars-background, shooting-stars, sparkles,
                         Particles, gradient-dots, SkillsBackdrop) — plus flat
                         section widgets (Journey timeline, Skills orbit + marquee,
                         Hero text effects)

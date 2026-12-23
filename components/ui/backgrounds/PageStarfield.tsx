@@ -27,8 +27,8 @@ import { useSceneStore } from '@/stores/useSceneStore';
  * z-10) still paints above it, so no stars bleed over the footer (its own
  * translucent, backdrop-blurred bar handles the page bottom). The single top
  * mask fades the field in under the fixed nav on every section. Mounted only by
- * app/page.tsx, so the /work case-study pages — which use their own
- * BackgroundBeams / Spline backdrops — are untouched.
+ * app/page.tsx, so the /work case-study pages, which bring their own
+ * backdrops, are untouched.
  *
  * Reduced-motion users get nothing (matches the per-section behaviour, where
  * StarsBackground / ShootingStars each returned null). The field is always in

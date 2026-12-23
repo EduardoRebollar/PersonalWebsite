@@ -161,10 +161,28 @@ export function JukeboxStage({ title }: { title: ReactNode }) {
     );
   };
 
+  // The hit and flop keys go away once pressed, and so does the coin: their
+  // phase ends. Focus that was on one moves to the next key to appear there,
+  // so keyboard and screen reader users keep their place.
+  const keys = useRef<HTMLDivElement>(null);
+  const refocus = useRef(false);
+  const holdFocus = () => {
+    refocus.current = keys.current?.contains(document.activeElement) ?? false;
+  };
+  useEffect(() => {
+    if (!refocus.current) return;
+    const next = keys.current?.querySelector('button');
+    if (!next) return; // Still playing or loading: no key yet.
+    refocus.current = false;
+    const at = document.activeElement;
+    if (!at || at === document.body || keys.current?.contains(at)) next.focus();
+  }, [s.phase]);
+
   const call = (guess: boolean) => {
     const { view, at, phase } = latest.current;
     const rec = records(view)[at];
     if (!rec || phase !== 'ask' || !engine.canPress()) return;
+    holdFocus();
     const up = isHit(rec);
     setS((x) => ({ ...x, phase: 'play' }));
     engine.play(view, up, () =>
@@ -183,6 +201,7 @@ export function JukeboxStage({ title }: { title: ReactNode }) {
   /** The coin: a random record not yet played in this view (any other, once all are). */
   const coin = () =>
     engine.coin(() => {
+      holdFocus();
       const q = latest.current;
       const others = everyIndex(q.view).filter((i) => i !== q.at);
       const fresh = others.filter((i) => !q.played[q.view].has(i));
@@ -281,7 +300,7 @@ export function JukeboxStage({ title }: { title: ReactNode }) {
               </div>
               <Sleeve name={name} mood={play.mood} gloomy={gloomy} sticker={told ? (hit ? 'hit' : 'flop') : undefined} />
               <p className="rs-wide rs-detail">{detail}</p>
-              <div className="rs-wide rs-buttons">
+              <div ref={keys} className="rs-wide rs-buttons">
                 {s.phase === 'ask' ? (
                   <div className="rs-row">
                     <button type="button" className="rs-key rs-key--hit" onClick={() => call(true)}>

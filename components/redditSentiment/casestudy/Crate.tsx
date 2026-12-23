@@ -30,6 +30,8 @@ const LAST = postCounts.length - 1;
 const SHOWN = 7;
 /** Only the front LP and this many on each side take Tab; the slider covers the rest. */
 const TABBABLE = 3;
+/** ...and only if this much of a side LP shows past the LPs in front of it. */
+const MIN_STRIP_PX = 24;
 /** Dragging sideways moves one LP per 62 px, once the pointer has gone 12 px. */
 const STEP_PX = 62;
 const DRAG_PX = 12;
@@ -47,6 +49,36 @@ function slideIn(el: HTMLElement, p: number): void {
 }
 
 const width = (part: number, total: number): string => `${((part / total) * 100).toFixed(1)}%`;
+
+/**
+ * How many LPs on each side of the front take Tab, up to TABBABLE: the nearest
+ * ones that show at least MIN_STRIP_PX past the LPs in front of them. Wide
+ * crates show all three; on phones the outer ones are hidden behind the
+ * others or cut off by the crate, and a focus ring there couldn't be seen.
+ */
+function reachOf(crate: HTMLElement): number {
+  const box = crate.getBoundingClientRect();
+  const placed = new Map<number, DOMRect>();
+  for (const lp of crate.querySelectorAll<HTMLElement>('.rs-lp')) {
+    const steps = Number(lp.style.getPropertyValue('--a'));
+    const side = Number(lp.style.getPropertyValue('--g'));
+    placed.set(side * steps, lp.getBoundingClientRect());
+  }
+  // The part of an LP that shows: from its outer edge to the outer edge of the
+  // nearer LP covering it, inside the crate. Either side will do, as they
+  // mirror each other; at the ends of the crate only one side has LPs.
+  const strip = (steps: number): number => {
+    const left = placed.get(-steps), leftNear = placed.get(-(steps - 1));
+    const right = placed.get(steps), rightNear = placed.get(steps - 1);
+    return Math.max(
+      left && leftNear ? Math.min(leftNear.left, box.right) - Math.max(left.left, box.left) : -Infinity,
+      right && rightNear ? Math.min(right.right, box.right) - Math.max(rightNear.right, box.left) : -Infinity,
+    );
+  };
+  let reach = 0;
+  while (reach < TABBABLE && strip(reach + 1) >= MIN_STRIP_PX) reach++;
+  return reach;
+}
 
 /**
  * Section 6, "Dig through the crate": the 23 companies as LPs in a wooden
@@ -94,6 +126,30 @@ export function Crate() {
   }, []);
 
   useEffect(() => () => endDrag.current?.(), []);
+
+  // Which side LPs take Tab depends on the crate's width: measured on load and
+  // on resize, once any LP still moving to its place has got there.
+  const [reach, setReach] = useState(TABBABLE);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let live = true;
+    const measure = () => {
+      if (!live) return;
+      const moving = el.getAnimations({ subtree: true }).filter((m) => m instanceof CSSTransition);
+      if (moving.length) {
+        void Promise.allSettled(moving.map((m) => m.finished)).then(measure);
+        return;
+      }
+      setReach(reachOf(el));
+    };
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => {
+      live = false;
+      ro.disconnect();
+    };
+  }, []);
 
   const grab = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
@@ -152,7 +208,7 @@ export function Crate() {
                 a > SHOWN && 'rs-lp--gone',
               )}
               style={{ '--a': a, '--g': Math.sign(k) } as CSSProperties}
-              tabIndex={a > TABBABLE ? -1 : 0}
+              tabIndex={a > reach ? -1 : 0}
               aria-label={lpLabel(c.ticker, c.total, k === 0, turned)}
               onClick={() => {
                 if (dragged.current) return;
