@@ -363,8 +363,11 @@
   padding: 10px 0 0;
 }
 /* The jukebox's frame. A size container: almost everything inside is sized in
-   cqw, so the machine scales as one piece. */
+   cqw, so the machine scales as one piece. Content-box, as in the design, so
+   the chrome tube is the full 1296px on wide screens (the site's border-box
+   default would take the padding out of it). */
 .rs-cs .rs-wrap {
+  box-sizing: content-box;
   container-type: inline-size;
   max-width: 1296px;
   margin: 0 auto;
@@ -415,12 +418,508 @@
 .rs-cs .rs-jump:hover {
   color: var(--gold);
 }
+/* Singles / LPs: they switch the whole machine and the answer. */
+.rs-cs .rs-views {
+  margin-top: clamp(14px, 1.8cqw, 22px);
+  justify-content: center;
+}
+
+/* Small printed labels on objects (record labels, sleeves, the sticker). */
+.rs-cs .rs-script {
+  font-family: var(--script);
+}
+
+/* ---- The cabinet ---------------------------------------------------------------- */
+/* An arch of nested tubes, each one the padding of the next: chrome, pink,
+   gold, blue, then the black body, with thin black gaps between them. */
+.rs-cs .rs-stand {
+  position: relative;
+}
+.rs-cs .rs-tube {
+  position: relative;
+  border-radius: 50cqw 50cqw clamp(28px, 4cqw, 56px) clamp(28px, 4cqw, 56px);
+}
+.rs-cs .rs-t0 {
+  padding: clamp(3px, 0.6cqw, 8px);
+  background: linear-gradient(100deg, #fff, #8d8d99 14%, #f4f4fa 30%, #6e6e7b 52%, #fff 70%, #85858f 86%, #efeff5);
+}
+.rs-cs .rs-t1 {
+  padding: clamp(9px, 2cqw, 26px);
+  background: #ff5d7a;
+  box-shadow:
+    0 0 34px #ff5d7a77,
+    0 0 120px #ff5d7a33,
+    inset 0 0 0 clamp(2px, 0.35cqw, 5px) #ffb9c5,
+    inset 0 0 18px #b3123a;
+}
+.rs-cs .rs-gap {
+  padding: clamp(4px, 0.7cqw, 9px);
+  background: #000;
+}
+.rs-cs .rs-t2 {
+  padding: clamp(11px, 2.4cqw, 32px);
+  background: #e58a00;
+  box-shadow:
+    inset 0 0 0 clamp(2px, 0.35cqw, 5px) #ffe2a0,
+    inset 0 0 26px #7c4100,
+    0 0 26px #ffab1f55;
+}
+.rs-cs .rs-t3 {
+  padding: clamp(6px, 1cqw, 14px);
+  background: #3f74ff;
+  box-shadow:
+    inset 0 0 0 clamp(1.5px, 0.25cqw, 3px) #bcd0ff,
+    inset 0 0 12px #0c2c9c,
+    0 0 24px #5b8cff66;
+}
+/* Unlit tubes, while they flicker on. */
+.rs-cs .rs-t1.rs-tube--dark {
+  background: #3b0b17;
+  box-shadow: inset 0 0 0 clamp(2px, 0.35cqw, 5px) #5c2430;
+}
+.rs-cs .rs-t2.rs-tube--dark {
+  background: #3a2400;
+  box-shadow: inset 0 0 0 clamp(2px, 0.35cqw, 5px) #5b4312;
+}
+.rs-cs .rs-t3.rs-tube--dark {
+  background: #0d1c47;
+  box-shadow: inset 0 0 0 clamp(1.5px, 0.25cqw, 3px) #2a3f7a;
+}
+.rs-cs .rs-body {
+  z-index: 4;
+  background: #000;
+  overflow: hidden;
+  padding: clamp(66px, 9.4cqw, 122px) clamp(12px, 3.2cqw, 42px) clamp(20px, 3cqw, 40px);
+}
+/* 27 thin rays behind the title, masked so they fade toward the center. */
+.rs-cs .rs-fan {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 100%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+/* A ring of light over the arch that follows the beat while a record plays. */
+.rs-cs .rs-halo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.01;
+  will-change: opacity;
+}
+.rs-cs .rs-halo::before {
+  content: '';
+  position: absolute;
+  inset: -46px -46px 40%;
+  background: radial-gradient(closest-side at 50% 57%, #ff5d7a00 74%, #ff7f95 86%, #ffc44566 91%, #ff5d7a00 100%);
+}
+/* The room dims for a moment on a flop. */
+.rs-cs .rs-dimmer {
+  position: absolute;
+  inset: -60px -60px 0;
+  z-index: 3;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+.rs-cs .rs-foot {
+  position: relative;
+  width: 88%;
+  height: clamp(14px, 2cqw, 26px);
+  margin: 0 auto;
+  border-radius: 0 0 14px 14px;
+  background: linear-gradient(#fff, #8d8d99 30%, #e9e9f0 55%, #5c5c68);
+}
+/* The dance floor under the machine. */
+.rs-cs .rs-floor {
+  position: relative;
+  height: clamp(84px, 8.2vw, 118px);
+  overflow: hidden;
+  margin-top: -6px;
+  -webkit-mask: linear-gradient(#000 52%, #0000);
+  mask: linear-gradient(#000 52%, #0000);
+}
+.rs-cs .rs-floor canvas,
+.rs-cs .rs-spk canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* How-to strip: three boxes. The step that's wanted now is lit gold. */
+.rs-cs .rs-how {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: clamp(18px, 2.2cqw, 28px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rs-cs .rs-how li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 14px;
+  align-items: center;
+  border: 2px solid #55555f;
+  border-radius: 14px;
+  padding: 12px 16px;
+  font-size: 16px;
+  line-height: 1.35;
+  color: var(--t-3);
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+.rs-cs .rs-how li > span {
+  text-wrap: balance;
+}
+.rs-cs .rs-how b {
+  min-width: 24px;
+  text-align: center;
+  font-family: var(--neon);
+  font-weight: 400;
+  font-size: 38px;
+  line-height: 1;
+  color: #fff;
+}
+.rs-cs .rs-how strong {
+  display: block;
+  color: #fff;
+  font-weight: 600;
+  font-size: 18px;
+}
+.rs-cs .rs-how li[aria-current='step'] {
+  border-color: var(--gold);
+  box-shadow: 0 0 18px #ffab1f66;
+}
+.rs-cs .rs-how li[aria-current='step'] b {
+  text-shadow:
+    0 0 5px #ffab1fb3,
+    0 0 16px #ffab1fd9;
+}
+
+/* ---- Mechanism: turntable, rack and the text panel ------------------------------ */
+.rs-cs .rs-mech {
+  position: relative;
+  margin-top: clamp(18px, 3cqw, 36px);
+  border-radius: 22px;
+  border: 3px solid var(--metal);
+  background: #000;
+  padding: clamp(8px, 1.6cqw, 20px);
+}
+.rs-cs .rs-mech > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* Rack slabs: hits pop up 22 units and turn gold. */
+.rs-cs .rs-eg {
+  transition:
+    transform 0.45s var(--out),
+    fill 0.3s;
+}
+/* The record turns gold on a hit. */
+.rs-cs .rs-vin {
+  transition:
+    fill 0.5s,
+    stroke 0.5s;
+}
+.rs-cs .rs-rackcap {
+  margin-top: 8px;
+  font-size: 16px;
+  line-height: 1.4;
+  text-align: center;
+}
+/* The text panel sits over the right of the turntable on wide screens. */
+.rs-cs .rs-show {
+  position: absolute;
+  left: 51%;
+  right: 2.5%;
+  top: 3.5%;
+  height: 64%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(116px, 12.6cqw, 160px);
+  grid-template-rows: auto auto auto auto;
+  align-content: center;
+  gap: 8px 18px;
+}
+.rs-cs .rs-show .rs-wide {
+  grid-column: 1 / -1;
+}
+.rs-cs .rs-said {
+  align-self: center;
+}
+.rs-cs .rs-code {
+  font-size: 18px;
+  font-weight: 600;
+}
+.rs-cs .rs-now {
+  margin-top: 6px;
+  font-family: var(--neon);
+  font-size: clamp(32px, 3.7cqw, 46px);
+  line-height: 1.1;
+}
+.rs-cs .rs-detail {
+  max-width: 44ch;
+  min-height: 3.2em;
+  text-wrap: balance;
+}
+.rs-cs .rs-buttons {
+  min-height: 60px;
+}
+/* The sleeve, with the Hit!/Flop sticker slapped on its corner. */
+.rs-cs .rs-slv {
+  position: relative;
+  align-self: center;
+}
+.rs-cs .rs-slv > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.rs-cs .rs-slv > .rs-stk {
+  position: absolute;
+  right: -16px;
+  bottom: -20px;
+  width: 56%;
+  overflow: visible;
+}
+.rs-cs .rs-coin {
+  display: inline-block;
+  vertical-align: -7px;
+  margin-right: 10px;
+}
+
+/* ---- Panel under the mechanism: score, keys, title strips, speaker ---------------- */
+.rs-cs .rs-pan {
+  display: grid;
+  gap: 22px;
+  margin-top: clamp(18px, 2.6cqw, 32px);
+}
+.rs-cs .rs-pan-top {
+  justify-content: space-between;
+  align-items: center;
+}
+.rs-cs .rs-tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 30px;
+  margin: 0;
+  font-size: 18px;
+}
+.rs-cs .rs-tally b {
+  font-weight: 600;
+  color: var(--gold);
+}
+.rs-cs .rs-singles {
+  display: grid;
+  gap: 20px;
+}
+.rs-cs .rs-letters {
+  justify-content: space-between;
+}
+.rs-cs .rs-dots-key {
+  align-self: center;
+  font-size: 16px;
+}
+.rs-cs .rs-strips,
+.rs-cs .rs-lps {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
+/* Title strips: cream paper with two pink rules, like the labels on a real
+   jukebox. Code on top, date or company in the middle, five mood dots below. */
+.rs-cs .rs-strip {
+  position: relative;
+  display: grid;
+  grid-template-rows: 25px 1fr 22px;
+  min-height: 86px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 4px;
+  padding: 0;
+  background: var(--paper);
+  color: #000;
+  font-size: 16px;
+  text-align: center;
+  transition:
+    transform 0.16s var(--out),
+    box-shadow 0.2s;
+}
+.rs-cs .rs-strip::before,
+.rs-cs .rs-strip::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--rose);
+}
+.rs-cs .rs-strip::before {
+  top: 25px;
+}
+.rs-cs .rs-strip::after {
+  bottom: 22px;
+}
+.rs-cs .rs-strip > span {
+  align-self: center;
+  padding: 0 6px;
+  line-height: 1.15;
+}
+.rs-cs .rs-strip .rs-strip-d {
+  font-weight: 600;
+  font-size: 19px;
+}
+.rs-cs .rs-strip .rs-strip-m {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  font-size: 14px;
+}
+/* Mood dots, sized like the ● and ○ in the design's screenshots. */
+.rs-cs .rs-dot {
+  flex: none;
+  width: 0.8em;
+  height: 0.8em;
+  border: 0.09em solid currentColor;
+  border-radius: 50%;
+}
+.rs-cs .rs-dot--on {
+  background: currentColor;
+}
+.rs-cs .rs-strip[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 4px #000,
+    0 0 0 8px var(--gold);
+}
+.rs-cs .rs-strip--hit {
+  background: var(--gold);
+}
+.rs-cs .rs-strip--flop {
+  background: #b7c8ff;
+}
+.rs-cs .rs-strip:disabled {
+  background: #4b4b55;
+  color: #fff;
+  cursor: not-allowed;
+}
+.rs-cs .rs-strip:disabled::before,
+.rs-cs .rs-strip:disabled::after {
+  background: #000;
+}
+@media (hover: hover) {
+  .rs-cs .rs-strip:not(:disabled):hover {
+    transform: translateY(-4px);
+  }
+}
+/* Speaker panel: a bullseye with light bars, drawn on a canvas. */
+.rs-cs .rs-spk {
+  position: relative;
+  box-sizing: content-box;
+  height: clamp(80px, 8.6cqw, 108px);
+  border: 3px solid var(--metal);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #3a0816;
+}
 
 /* ---- Small screens ------------------------------------------------------------------ */
+/* In the design's order: each block overrides the wider ones above it. */
+@media (min-width: 761px) {
+  .rs-cs .rs-lps .rs-strip {
+    min-height: 62px;
+    grid-template-rows: 18px 1fr 17px;
+    font-size: 14px;
+  }
+  .rs-cs .rs-lps .rs-strip::before {
+    top: 18px;
+    height: 2px;
+  }
+  .rs-cs .rs-lps .rs-strip::after {
+    bottom: 17px;
+    height: 2px;
+  }
+  .rs-cs .rs-lps .rs-strip .rs-strip-d {
+    padding: 0 3px;
+    font-size: clamp(14px, 1.32vw, 18px);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .rs-cs .rs-lps .rs-strip .rs-strip-m {
+    font-size: 12px;
+  }
+}
+@media (min-width: 761px) and (max-width: 980px) {
+  .rs-cs .rs-lps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 860px) {
+  .rs-cs .rs-how {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+  .rs-cs .rs-how li {
+    padding: 9px 14px;
+  }
+}
+/* Under 1000px the text panel moves below the record, and the turntable's
+   drawing switches to its narrow layout (JukeboxStage, same breakpoint). */
+@media (max-width: 999px) {
+  .rs-cs .rs-show {
+    position: static;
+    height: auto;
+    margin: 16px 0 8px;
+    grid-template-columns: minmax(0, 1fr) 132px;
+  }
+  /* Group names and scores under the rack grow as the drawing shrinks (CSS
+     beats their SVG font-size attribute). */
+  .rs-cs .rs-lt {
+    font-size: 20px;
+  }
+}
 @media (max-width: 760px) {
+  .rs-cs .rs-show {
+    grid-template-columns: minmax(0, 1fr) 92px;
+    gap: 8px 12px;
+  }
+  .rs-cs .rs-now {
+    font-size: 24px;
+  }
+  .rs-cs .rs-strips {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .rs-cs .rs-lps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
   .rs-cs .rs-key {
     padding: 6px 14px;
     font-size: 16px;
+  }
+  .rs-cs .rs-lt {
+    font-size: 25px;
+  }
+  .rs-cs .rs-strips .rs-strip {
+    font-size: 15px;
+  }
+  .rs-cs .rs-strips .rs-strip .rs-strip-d {
+    font-size: 17px;
+    white-space: nowrap;
   }
 }
 @media (max-width: 520px) {

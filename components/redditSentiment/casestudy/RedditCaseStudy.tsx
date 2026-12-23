@@ -2,6 +2,7 @@ import '@/components/redditSentiment/styles/casestudy.css';
 import { hero } from '@/content/data/redditSentiment/caseStudy';
 import { CaseStudyShell } from './CaseStudyShell';
 import { CrateCovers } from './CrateCovers';
+import { JukeboxStage } from './JukeboxStage';
 import { Neon } from './Neon';
 import { SkipToAnswer } from './SkipToAnswer';
 
@@ -23,18 +24,22 @@ export function RedditCaseStudy() {
       {/* The 23 crate covers, drawn once and used with <use href="#rs-cover-…">. */}
       <CrateCovers />
 
-      {/* 1. Title: names the project and asks the question in plain words. */}
+      {/* 1. Title and jukebox: names the project, asks the question in plain
+          words, and lets people play with the answer. The title sits on the
+          cabinet's body. */}
       <section aria-label="Title" className="rs-title">
-        <div className="rs-wrap">
-          <div className="rs-top">
-            <Neon as="h1">{TITLE}</Neon>
-            <p className="rs-ques">{hero.question}</p>
-            <p className="rs-lede">
-              {hero.lede}
-              <SkipToAnswer>{hero.skip}</SkipToAnswer>.
-            </p>
-          </div>
-        </div>
+        <JukeboxStage
+          title={
+            <>
+              <Neon as="h1">{TITLE}</Neon>
+              <p className="rs-ques">{hero.question}</p>
+              <p className="rs-lede">
+                {hero.lede}
+                <SkipToAnswer>{hero.skip}</SkipToAnswer>.
+              </p>
+            </>
+          }
+        />
       </section>
     </CaseStudyShell>
   );

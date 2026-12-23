@@ -198,7 +198,45 @@ export const machine = {
   },
   /** "You called 1 of 2" and "Picking the opposite of Reddit 1 of 2" */
   score: { you: 'You called', opposite: 'Picking the opposite of Reddit' },
+  /** Printed on an LP's label, where a single shows its week. */
+  lpDate: 'Apr to Jun',
+  sticker: { hit: 'Hit!', flop: 'Flop' },
+  /** Names for screen readers. */
+  viewsLabel: 'Choose how long to wait',
+  stocksLabel: 'Pick a stock',
+  weeksLabel: 'Pick a week',
+  companiesLabel: 'Pick a company',
+  rackLabel: (view: View): string =>
+    `A record player and a rack of ${records(view).length} records, sorted from gloomiest to happiest.`,
+  sleeveLabel: (name: string, gloomy: boolean): string =>
+    `Record sleeve for ${name}, with a ${gloomy ? 'gloomy' : 'happy'} face`,
 } as const;
+
+/** How many of a title strip's five dots are filled: more dots, happier Reddit. */
+export const moodLevel = (mood: number): number =>
+  Math.max(0, Math.min(5, Math.round(((mood + 0.2) / 1.1) * 5)));
+
+/** Under a rack group: "Not played yet", "1 of 3 hit", then "14 hits" once all are played. */
+export function groupScore(hits: number, played: number, size: number): string {
+  if (!played) return machine.notPlayed;
+  return played === size ? `${hits} hits` : `${hits} of ${played} hit`;
+}
+
+/** A strip's top line: "B9", or "B9: hit" once played. `hit` is undefined until then. */
+export const stripCode = (code: string, hit?: boolean): string =>
+  hit === undefined ? code : `${code}: ${hit ? 'hit' : 'flop'}`;
+
+/** A strip's name for screen readers: "B9, week to June 5, mood 0.30, a hit". */
+export function stripLabel(play: Play, hit?: boolean): string {
+  const result = hit === undefined ? '' : hit ? ', a hit' : ', a flop';
+  const name = isSingle(play)
+    ? `${singleCode(play.ticker, play.week)}, week to ${weekLabel(play.week)}`
+    : companyName[play.ticker];
+  return `${name}, mood ${moodText(play.mood)}${result}`;
+}
+
+/** A missing single (Nvidia's A7 and A8). */
+export const outOfOrderLabel = (code: string): string => `${code}, out of order`;
 
 /* ---- 2. The answer --------------------------------------------------------- */
 
