@@ -15,10 +15,10 @@ export const projects: Project[] = [
     title: 'Interactivity & Interpretability',
     short: 'Interactivity & Interpretability',
     tagline:
-      'My CS senior comps: 24 people read the same charts with and without controls. Interactive felt far easier, but wasn’t more accurate.',
+      'My CS Senior Project: 24 people read the same charts with and w/o controls. Interactive felt easier, but wasn’t more accurate.',
     year: 2026,
     tier: 'hero',
-    tech: ['Python', 'Plotly Dash', 'User study', 'Statistics'],
+    tech: ['Python', 'Plotly Dash', 'User study'],
     accent: '#818cf8',
     hue: 245,
     role: 'HCI research · data viz',
