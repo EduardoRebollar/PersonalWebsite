@@ -59,7 +59,8 @@ export const entrance = {
 /* ---- 2. Study design --------------------------------------------------------- */
 
 export const studyDesign = {
-  heading: 'Each participant used both versions, in counterbalanced order',
+  /** No-break spaces keep “in counterbalanced order” on one line, as designed. */
+  heading: 'Each participant used both versions, in\u00a0counterbalanced\u00a0order',
   text: 'It was a within-subjects design: all 24 participants used both versions in one session of about 40 minutes, so each person served as their own control. Half started with the static version and half with the interactive one, with two parallel question forms, so nobody saw the same question twice.',
   drawingLabel:
     'Twelve participants use the static version and twelve the interactive version. After six questions they swap.',

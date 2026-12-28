@@ -7,7 +7,7 @@ import { LaHistoryCaseStudy } from '@/components/laHistory/casestudy/LaHistoryCa
 import { EconWagesCaseStudy } from '@/components/econWages/casestudy/EconWagesCaseStudy';
 import { BilstmCaseStudy } from '@/components/bilstm/casestudy/BilstmCaseStudy';
 import { RedditCaseStudy } from '@/components/redditSentiment/casestudy/RedditCaseStudy';
-import { SparklesCore } from '@/components/ui/backgrounds/sparkles';
+import { InteractivityCaseStudy } from '@/components/interactivity/casestudy/InteractivityCaseStudy';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { projects } from '@/content/data/projects';
 import { listMDXSlugs, projectMDX } from '@/lib/mdx';
@@ -118,29 +118,23 @@ export default async function ProjectPage({
     );
   }
 
+  // Interactivity & Interpretability is a bespoke, full-bleed "blueprint" case
+  // study (one building on one sheet, a room per section) rather than the
+  // standard MDX article. The MDX loader is still required above so the route
+  // resolves.
+  if (slug === 'interactivity-and-interpretability') {
+    return (
+      <>
+        {project && <JsonLd data={projectArticleSchema(project)} />}
+        <InteractivityCaseStudy />
+      </>
+    );
+  }
+
   const { default: MDXContent } = await loader();
 
   return (
     <article className="relative z-10 pt-32 pb-24">
-      {slug === 'interactivity-and-interpretability' && (
-        // Same sparkles field as the Work section, fixed full-bleed behind the
-        // case study. Negative-z keeps it behind the article's prose; masked
-        // top/bottom so it fades into the page edges.
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-0 -z-10 mx-auto max-w-[calc(var(--container-shell)*1.5)] overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_12%,black_88%,transparent)]"
-        >
-          <SparklesCore
-            background="transparent"
-            minSize={0.4}
-            maxSize={1}
-            particleDensity={60}
-            speed={2}
-            particleColor="#ffffff"
-            className="h-full w-full"
-          />
-        </div>
-      )}
       {project && <JsonLd data={projectArticleSchema(project)} />}
       <Container width="prose" className="flex flex-col gap-4">
         {project && (

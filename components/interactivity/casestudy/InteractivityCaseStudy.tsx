@@ -1,0 +1,56 @@
+import '@/components/interactivity/styles/casestudy.css';
+import Link from 'next/link';
+import { links, page } from '@/content/data/interactivity/caseStudy';
+import { CaseStudyShell } from './CaseStudyShell';
+import { Conclusions } from './Conclusions';
+import { ControlUse } from './ControlUse';
+import { Doorway } from './Doorway';
+import { Entrance } from './Entrance';
+import { LineChart } from './LineChart';
+import { Measures } from './Measures';
+import { HatchPattern } from './plan';
+import { Results } from './Results';
+import { StudyDesign } from './StudyDesign';
+
+/**
+ * Interactivity & Interpretability: bespoke "blueprint" case study for
+ * /work/interactivity-and-interpretability.
+ *
+ * The whole page is one building drawn on one sheet of blueprint paper, and
+ * every section is a room in it. Hatched floor is the static version, solid
+ * navy the interactive one, and yellow is kept for things you can use. Server
+ * component: it lays out the rooms and copy; the moving pieces are client
+ * islands. The layout already provides <main id="content"> and the site
+ * footer, so the root is a <div> (inside CaseStudyShell).
+ */
+export function InteractivityCaseStudy() {
+  return (
+    <CaseStudyShell>
+      <HatchPattern />
+      <div className="bp-sheet" aria-hidden="true" />
+      <div className="bp-ground" aria-hidden="true" />
+      <Link className="bp-back" href={links.work}>
+        {page.back}
+      </Link>
+      <div className="bp-house">
+        <Entrance />
+        <Doorway at="right" flip up />
+        <StudyDesign />
+        <Doorway at="right" flip up />
+        <LineChart />
+        <Doorway at="left" />
+        <Measures />
+        <Doorway at="right" flip />
+        <Results />
+        <Doorway at="right" flip up />
+        <ControlUse />
+        <Doorway at="right" flip />
+        <Conclusions />
+        <Doorway at="middle" />
+      </div>
+      <div className="bp-street">
+        <Link href={links.work}>{page.backAtEnd}</Link>
+      </div>
+    </CaseStudyShell>
+  );
+}
