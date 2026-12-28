@@ -12,6 +12,7 @@
 export const SHARE = {
   doorway: 1,
   wall: 0.45,
+  swap: 0.6,
 } as const;
 
 /** Browser zoom can leave a fully visible element a hair under a ratio of 1. */

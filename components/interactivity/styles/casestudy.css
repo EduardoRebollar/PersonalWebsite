@@ -382,9 +382,10 @@
   outline: 3px solid #fff;
   outline-offset: 5px;
 }
-/* Yellow means you can use it, and without JavaScript the wall can't move. */
+/* Yellow means you can use it, and without JavaScript the walls and buttons do nothing. */
 @media (scripting: none) {
-  .bp-cs .bp-grip {
+  .bp-cs .bp-grip,
+  .bp-cs button[type='button'] {
     display: none;
   }
   .bp-cs .bp-post {
@@ -676,13 +677,17 @@
 .bp-cs .bp-sub p {
   color: var(--soft);
 }
-/* The line under a drawing, beside its button. */
+/* The line under a drawing, beside its button. It stops short of the door that swings into the corner. */
 .bp-cs .bp-row {
   display: flex;
   align-items: center;
   gap: 26px;
   min-height: 50px;
   margin-top: 26px;
+  padding-right: 84px;
+}
+.bp-cs .bp-row .bp-btn {
+  flex: none;
 }
 .bp-cs .bp-fine {
   max-width: 760px;
@@ -722,6 +727,129 @@
 .bp-cs svg .bp-num {
   font: 800 52px var(--display);
   letter-spacing: -0.04em;
+}
+
+/* ---- The people ------------------------------------------------------------------ */
+/* Drawn by People.tsx and moved by crowd.ts. An outline is paper with white lines;
+   `.on` fills a person in with four tones of blue. `o` is anything with an outline,
+   `lo` and `lf` a limb's outline and fill, `dt` a detail, `ey` the eyes, `k` skin,
+   `sh` shoes. Tones: `f` clothes, `h` hair, `s` limbs. */
+.bp-cs .bp-p {
+  --o: var(--ink);
+  --f0: var(--paper);
+  --f1: var(--paper);
+  --f2: var(--paper);
+  --f3: var(--paper);
+  --k: var(--paper);
+  --h0: var(--paper);
+  --h1: var(--paper);
+  --h2: var(--ink);
+  --h3: var(--ink);
+}
+.bp-cs .bp-p.on {
+  --o: #0a2759;
+  --f0: #fff;
+  --f1: #cddffb;
+  --f2: #93b7f0;
+  --f3: #5b8ad6;
+  --k: #eef4ff;
+  --h0: #cddffb;
+  --h1: #b9d1f8;
+  --h2: #82aaea;
+  --h3: #4579cd;
+}
+/* One drawing at a time. */
+.bp-cs .bp-p > g {
+  display: none;
+}
+.bp-cs .bp-p[data-pose='st'] > .st,
+.bp-cs .bp-p[data-pose='sd'] > .sd,
+.bp-cs .bp-p[data-pose='si'] > .si {
+  display: inline;
+}
+.bp-cs .bp-p :is(.o, .lo, .lf, .dt, .ey) {
+  stroke: var(--o);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bp-cs .bp-p .o {
+  stroke-width: 1.7;
+}
+.bp-cs .bp-p :is(.lo, .lf, .dt, .ey) {
+  fill: none;
+}
+.bp-cs .bp-p .dt {
+  stroke-width: 1.3;
+}
+.bp-cs .bp-p .ey {
+  stroke-width: 1.9;
+}
+.bp-cs .bp-p .k {
+  fill: var(--k);
+}
+.bp-cs .bp-p .f0 {
+  fill: var(--f0);
+}
+.bp-cs .bp-p .f1 {
+  fill: var(--f1);
+}
+.bp-cs .bp-p .f2 {
+  fill: var(--f2);
+}
+.bp-cs .bp-p .f3 {
+  fill: var(--f3);
+}
+.bp-cs .bp-p .h0 {
+  fill: var(--h0);
+}
+.bp-cs .bp-p .h1 {
+  fill: var(--h1);
+}
+.bp-cs .bp-p .h2 {
+  fill: var(--h2);
+}
+.bp-cs .bp-p :is(.h3, .sh) {
+  fill: var(--h3);
+}
+.bp-cs .bp-p .lf.sk {
+  stroke: var(--k);
+}
+.bp-cs .bp-p .lf.s0 {
+  stroke: var(--f0);
+}
+.bp-cs .bp-p .lf.s1 {
+  stroke: var(--f1);
+}
+.bp-cs .bp-p .lf.s2 {
+  stroke: var(--f2);
+}
+.bp-cs .bp-p .lf.s3 {
+  stroke: var(--f3);
+}
+.bp-cs .bp-p :is(.o, .lf) {
+  transition:
+    fill 0.35s,
+    stroke 0.35s;
+}
+
+/* ---- 2. Study design ---------------------------------------------------------------- */
+.bp-cs .bp-desk :is(rect, path) {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.bp-cs .bp-desk--static rect {
+  fill: var(--paper);
+}
+.bp-cs .bp-desk--interactive rect {
+  fill: var(--floor);
+}
+.bp-cs .bp-screen {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
 }
 
 /* ---- 3. Line chart ---------------------------------------------------------------- */
@@ -1357,6 +1485,12 @@
 }
 
 /* ---- Narrower windows ------------------------------------------------------------------------------ */
+/* The line under a drawing changes, and the longer ones wrap. Room for two lines, so nothing below moves. */
+@container bp-room (max-width: 1160px) {
+  .bp-cs .bp-row {
+    min-height: 59px;
+  }
+}
 /* Drawings shrink with the building, so their labels take larger units to stay above 13px. */
 @container bp-room (max-width: 1084px) {
   .bp-cs .bp-door svg text {
