@@ -5,12 +5,21 @@ import { Hallways } from './Hallways';
 import { RoomHead } from './RoomHead';
 import { Wall } from './Wall';
 
-/** Two rooms sharing one wall. Equal counts of correct answers would put it in the middle. */
-function QuestionWall({ correct, children }: { correct: { static: number; interactive: number }; children: ReactNode }) {
+type QuestionWallProps = {
+  correct: { static: number; interactive: number };
+  label: string;
+  children: ReactNode;
+};
+
+/** Two rooms sharing one wall. Equal counts of correct answers would put it in the middle, which is where it starts from. */
+function QuestionWall({ correct, label, children }: QuestionWallProps) {
   return (
     <li>
       <Wall
         at={(correct.static / (correct.static + correct.interactive)) * 100}
+        from={50}
+        label={label}
+        value={results.byQuestion.value(correct)}
         className="bp-wall--question"
         static={<b>{correct.static}</b>}
         interactive={<b>{correct.interactive}</b>}
@@ -37,11 +46,11 @@ export function Results() {
           <p>{byQuestion.text}</p>
         </div>
         <ul className="bp-questions">
-          <QuestionWall correct={allQuestions}>
+          <QuestionWall correct={allQuestions} label={byQuestion.all.label}>
             <b>{byQuestion.all.lead}</b> {byQuestion.all.text}
           </QuestionWall>
           {questions.map((q, i) => (
-            <QuestionWall key={q.name} correct={q}>
+            <QuestionWall key={q.name} correct={q} label={byQuestion.label(i + 1, q.name)}>
               <b>{byQuestion.lead(i + 1)}</b> {q.name}
             </QuestionWall>
           ))}

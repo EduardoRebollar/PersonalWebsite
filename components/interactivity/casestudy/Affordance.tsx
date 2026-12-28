@@ -30,6 +30,8 @@ export function Affordance() {
       <div>
         <Wall
           at={WALL_AT}
+          label={affordance.wallLabel}
+          stay
           className="bp-wall--keys"
           static={<KeyVersion version="study" />}
           interactive={<KeyVersion version="marked" />}

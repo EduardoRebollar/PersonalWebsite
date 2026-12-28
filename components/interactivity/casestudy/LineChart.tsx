@@ -18,6 +18,8 @@ export function LineChart() {
       <RoomHead id="bp-line-chart" layout="justified" heading={lineChart.heading} text={lineChart.text} />
       <Wall
         at={WALL_AT}
+        label={lineChart.wallLabel}
+        stay
         className="bp-wall--chart"
         static={<b className="bp-side">{lineChart.static}</b>}
         interactive={<b className="bp-side">{lineChart.interactive}</b>}

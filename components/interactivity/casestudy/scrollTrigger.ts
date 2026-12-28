@@ -11,6 +11,7 @@
 /** How much of a piece has to be on screen before it plays, from 0 to 1. */
 export const SHARE = {
   doorway: 1,
+  wall: 0.45,
 } as const;
 
 /** Browser zoom can leave a fully visible element a hair under a ratio of 1. */

@@ -1,9 +1,8 @@
-import type { CSSProperties } from 'react';
 import { RippleLink } from '@/components/ui/cta/RippleLink';
 import { entrance, links } from '@/content/data/interactivity/caseStudy';
 import { newTab } from './newTab';
 import { TitleLetters } from './TitleLetters';
-import { Wall } from './Wall';
+import { TitleWall } from './TitleWall';
 
 /** Where the title's wall stands when the page opens, in percent from the left. */
 const WALL_AT = 47;
@@ -19,17 +18,9 @@ export function Entrance() {
       <h1 id="bp-intro" className="bp-sr">
         {entrance.title}
       </h1>
-      <div className="bp-dims" style={{ '--w': `${WALL_AT}%` } as CSSProperties} aria-hidden="true">
-        <span>
-          <b>{WALL_AT}%</b>
-        </span>
-        <span>
-          <b>{100 - WALL_AT}%</b>
-        </span>
-      </div>
-      <Wall
+      <TitleWall
         at={WALL_AT}
-        className="bp-wall--title"
+        label={entrance.wallLabel}
         static={
           <>
             <TitleLetters />
