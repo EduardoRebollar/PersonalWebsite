@@ -89,13 +89,15 @@ export const SHEETS: Readonly<Record<SheetName, Sheet>> = {
     bottom: 446,
     labelsIn: 12,
     labelsUp: 20,
-    steps: [5, 3],
+    // Every five years, the wall would stand on one of them wherever it stops.
+    steps: [10, 5],
     hasNames: true,
   },
   phone: {
     width: 360,
     height: 440,
-    left: 46,
+    // Far enough right that the wall, where it rests, clears the year 2000.
+    left: 60,
     right: 314,
     top: 137,
     bottom: 400,

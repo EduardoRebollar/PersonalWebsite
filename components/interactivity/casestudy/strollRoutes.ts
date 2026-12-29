@@ -6,17 +6,16 @@ import type { Point } from './stride';
    that way.
 
    Measured from the page, in pixels from its top left corner, so the routes
-   follow the layout. Across, everything hangs off the building's outer edges,
-   which sit in the middle of the page however wide the window is.
+   follow the layout. Across, everything hangs off the building's outer edges
+   and the right edge of the text inside, which moves with the rooms' padding.
    ========================================================================== */
 
-/** From the building's outer edge to the middle of the strip along that inner wall. The one on the left passes a door leaf. */
-const RIGHT_STRIP = 40;
+/** From the right edge of the text to someone walking between it and the wall. */
+const BESIDE_TEXT = 24;
+/** From the building's left edge to someone walking inside it, past a door leaf. */
 const LEFT_STRIP = 35;
 /** From the building's left edge to someone walking past it outside. */
 const OUTSIDE = 32;
-/** From the building's outer edge to the room's drawings: the wall and the padding. */
-const DRAWINGS = 64;
 /** Two ways along the pavement, from its top edge. The tallest head stays just under the link's yellow line. */
 const LANES = [288, 292] as const;
 /** How far past the edge of the page someone has gone once nobody can see them. */
@@ -51,10 +50,12 @@ export function measureRoutes(page: HTMLElement): StrollRoute[] {
   };
 
   const house = box('.bp-house');
-  const right = house.right - RIGHT_STRIP;
+  const plate = box('.bp-plate');
+  /** Where the text and drawings of every room end. */
+  const drawings = plate.right;
+  const right = drawings + BESIDE_TEXT;
   const left = house.left + LEFT_STRIP;
   const outside = house.left - OUTSIDE;
-  const drawings = house.right - DRAWINGS;
   const west = -PAST_EDGE;
   const east = origin.width + PAST_EDGE;
 
@@ -65,7 +66,6 @@ export function measureRoutes(page: HTMLElement): StrollRoute[] {
   const charts = box('.bp-cells');
   const verdict = box('.bp-verdict .bp-draw');
   const keys = box('.bp-wall--keys');
-  const plate = box('.bp-plate');
   const toMeasures = box('.bp-doorway', 2);
   const outdoors = box('.bp-doorway', 6);
   const street = box('.bp-street').top;

@@ -85,6 +85,13 @@
   outline: 3px solid #fff;
   outline-offset: 4px;
 }
+/* Tabbing backwards stops with the control and its ring clear of the site's fixed header. */
+.bp-cs :is(a, button, input, [tabindex]) {
+  scroll-margin-block: 80px 16px;
+}
+.bp-cs button {
+  cursor: pointer;
+}
 .bp-cs h2,
 .bp-cs h3 {
   text-wrap: balance;
@@ -610,6 +617,8 @@
 }
 .bp-cs .bp-sidemap a:focus-visible {
   z-index: 1;
+  /* It's always in the window, so the page needn't move. */
+  scroll-margin: 0;
   /* The window ends 6px from here. */
   outline-offset: 2px;
 }
@@ -1088,6 +1097,7 @@
 }
 .bp-cs .bp-tog:disabled {
   opacity: 0.5;
+  cursor: default;
 }
 .bp-cs .bp-tog i {
   width: 12px;
@@ -3000,6 +3010,12 @@
     min-height: 71px;
   }
 }
+@container bp-room (max-width: 650px) {
+  /* 13px on screen, down to where the phone's chart takes over. */
+  .bp-cs .bp-chart--middle text {
+    font-size: 17.7px;
+  }
+}
 @media (min-width: 1000px) and (max-width: 1179px) {
   .bp-cs .bp-ask > p:last-child {
     min-height: 2lh;
@@ -3078,7 +3094,8 @@
     background: linear-gradient(var(--thin), var(--thin)) 0 100% / 100% 1px no-repeat;
   }
   .bp-cs .bp-tower .bp-now {
-    background-color: rgba(255, 255, 255, 0.16);
+    /* As light as it can be behind yellow text. */
+    background-color: rgba(255, 255, 255, 0.1);
   }
   .bp-cs .bp-tower li > button {
     justify-self: start;
@@ -3600,7 +3617,7 @@
   .bp-cs .bp-wall--chart {
     --sheet: phone;
     --sheet-width: 360;
-    --plot-left: 46;
+    --plot-left: 60;
     --plot-right: 314;
     aspect-ratio: 360 / 440;
   }
