@@ -98,3 +98,6 @@ export const colorBands: readonly { from: number; color: string }[] = [
   { from: 80, color: '#9ED4FD' },
   { from: 90, color: '#CCE9FF' },
 ];
+
+/** The band a coverage value falls in, by index. */
+export const bandOf = (coverage: number): number => colorBands.findLastIndex(({ from }) => coverage >= from);

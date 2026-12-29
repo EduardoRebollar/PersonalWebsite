@@ -1,8 +1,12 @@
 import type { ReactNode } from 'react';
-import { cn } from '@/lib/cn';
 import { controls, controlUse } from '@/content/data/interactivity/caseStudy';
-import { Reserve } from './Reserve';
+import { PARTICIPANTS } from '@/content/data/interactivity/measures';
+import { cn } from '@/lib/cn';
+import { ColorKey } from './ColorKey';
+import { HuntScore, KeyHunt, PickedChart, PickedCountries } from './KeyHunt';
 import { RoomHead } from './RoomHead';
+import { SortedChart } from './SortedChart';
+import { AfricaMap, BarChart, Heatmap, ScatterPlot, mapCountries, scatterCountries } from './StudyCharts';
 
 /** One of the study's charts: its question, the chart, and what's under it. */
 function ChartCell({ question, about, children }: { question: string; about: string; children: ReactNode }) {
@@ -17,13 +21,18 @@ function ChartCell({ question, about, children }: { question: string; about: str
   );
 }
 
-/** What a color key says under its swatches while nobody has found out that it's a control. */
-function KeyUnit() {
+/** From one window to the next in the schedule. */
+const STEP = 32;
+
+/** One window per participant, filled for everyone who used the control. */
+function Windows({ filled }: { filled: number }) {
   return (
-    <div className="bp-key">
-      <Reserve h={48} />
-      <p>{controlUse.key.unit}</p>
-    </div>
+    <svg viewBox={`0 0 ${PARTICIPANTS * STEP} 28`} aria-hidden="true">
+      <path d={`M0 14H${PARTICIPANTS * STEP}`} />
+      {Array.from({ length: PARTICIPANTS }, (_, i) => (
+        <rect key={i} className={cn(i < filled && 'bp-used')} x={5 + i * STEP} y="5" width="22" height="18" />
+      ))}
+    </svg>
   );
 }
 
@@ -33,51 +42,44 @@ function KeyUnit() {
  * people used each control.
  */
 export function ControlUse() {
-  const { score, bars, heatmap, scatter, map, schedule } = controlUse;
+  const { bars, heatmap, scatter, map, schedule } = controlUse;
   return (
     <section className="bp-room" aria-labelledby="bp-control-use">
       <RoomHead id="bp-control-use" heading={controlUse.heading} text={controlUse.text} />
-      <div className="bp-row bp-score">
-        <p>
-          <b>{score.count(0)}</b> {score.none}
-        </p>
-      </div>
-      <div className="bp-cells">
-        <ChartCell question={bars.question} about={bars.about}>
-          <p className="bp-sr">{bars.label}</p>
-          <div className="bp-plot">
-            <Reserve h={422} />
-          </div>
-          <div className="bp-switch">
-            <p>{bars.used}</p>
-          </div>
-        </ChartCell>
-        <ChartCell question={heatmap.question} about={heatmap.about}>
-          <p className="bp-sr">{heatmap.label}</p>
-          <div className="bp-plot">
-            <Reserve h={316} />
-          </div>
-          <KeyUnit />
-          <div className="bp-switch">
-            <p>{heatmap.used}</p>
-          </div>
-        </ChartCell>
-        <ChartCell question={scatter.question} about={scatter.about}>
-          <p className="bp-sr">{scatter.label}</p>
-          <div className="bp-plot">
-            <Reserve h={316} />
-          </div>
-          <KeyUnit />
-        </ChartCell>
-        <ChartCell question={map.question} about={map.about}>
-          <p className="bp-sr">{map.label}</p>
-          <div className="bp-plot">
-            <Reserve h={316} />
-          </div>
-          <KeyUnit />
-          <Reserve h={30} />
-        </ChartCell>
-      </div>
+      <KeyHunt>
+        <HuntScore />
+        <div className="bp-cells">
+          <ChartCell question={bars.question} about={bars.about}>
+            <SortedChart sort={bars.sort} unsort={bars.unsort} used={bars.used}>
+              <div className="bp-plot">
+                <BarChart />
+              </div>
+            </SortedChart>
+          </ChartCell>
+          <ChartCell question={heatmap.question} about={heatmap.about}>
+            <SortedChart sort={heatmap.sort} unsort={heatmap.unsort} used={heatmap.used}>
+              <PickedChart name="heatmap">
+                <Heatmap />
+              </PickedChart>
+              <ColorKey name="heatmap" />
+            </SortedChart>
+          </ChartCell>
+          <ChartCell question={scatter.question} about={scatter.about}>
+            <PickedChart name="scatter">
+              <ScatterPlot />
+            </PickedChart>
+            <ColorKey name="scatter" />
+            <PickedCountries name="scatter" countries={scatterCountries} className="bp-sr" />
+          </ChartCell>
+          <ChartCell question={map.question} about={map.about}>
+            <PickedChart name="map">
+              <AfricaMap />
+            </PickedChart>
+            <ColorKey name="map" />
+            <PickedCountries name="map" countries={mapCountries} className="bp-picked-names" />
+          </ChartCell>
+        </div>
+      </KeyHunt>
       <div className="bp-schedule">
         <div className="bp-sub">
           <h3>{schedule.heading}</h3>
@@ -91,6 +93,7 @@ export function ControlUse() {
                 <small>{c.chart}</small>
               </span>
               <span className="bp-sr">{schedule.rowLabel(c.usedBy)}</span>
+              <Windows filled={c.usedBy} />
               <b aria-hidden="true">{c.usedBy}</b>
             </li>
           ))}

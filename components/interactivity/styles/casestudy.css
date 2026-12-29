@@ -386,6 +386,7 @@
 @media (scripting: none) {
   .bp-cs .bp-grip,
   .bp-cs .bp-hold,
+  .bp-cs .bp-leaf circle,
   .bp-cs .bp-shaft > *,
   .bp-cs button[type='button'],
   .bp-cs label.bp-years {
@@ -398,6 +399,11 @@
   .bp-cs .bp-tower li button[type='button'] {
     display: block;
     color: var(--ink);
+    pointer-events: none;
+  }
+  /* And these say what the colors mean. */
+  .bp-cs .bp-key button[type='button'] {
+    display: block;
     pointer-events: none;
   }
 }
@@ -648,11 +654,11 @@
     transform 0.12s;
 }
 @media (hover: hover) {
-  .bp-cs .bp-tog:hover:not(:disabled) {
+  .bp-cs .bp-tog:hover:not(:disabled, [aria-pressed='true'], .bp-tog--on) {
     background: rgba(255, 216, 77, 0.18);
   }
 }
-.bp-cs .bp-tog[aria-pressed='true'] {
+.bp-cs .bp-tog:is([aria-pressed='true'], .bp-tog--on) {
   background: var(--yellow);
   color: var(--on-yellow);
   text-shadow: none;
@@ -1498,6 +1504,9 @@
 .bp-cs .bp-door svg {
   display: block;
   width: 100%;
+  /* A sideways drag swings the door, and any other touch still scrolls or zooms the page. */
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
   box-shadow:
     0 0 0 8px var(--ink),
     9px 9px 0 8px var(--shade);
@@ -1507,6 +1516,58 @@
 }
 .bp-cs .bp-door svg text {
   font-size: 14.5px;
+}
+/* How far the door can swing, and where it stands when it's shut. */
+.bp-cs .bp-swing {
+  fill: none;
+  stroke: var(--thin);
+  stroke-width: 1.5;
+}
+.bp-cs .bp-shut {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.bp-cs .bp-hinge {
+  fill: var(--ink);
+}
+.bp-cs .bp-leaf {
+  cursor: grab;
+}
+.bp-cs .bp-leaf:active {
+  cursor: grabbing;
+}
+.bp-cs .bp-leaf rect {
+  fill: transparent;
+}
+.bp-cs .bp-leaf path {
+  stroke: var(--yellow);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+.bp-cs .bp-leaf circle {
+  fill: var(--yellow);
+  stroke: var(--on-yellow);
+  stroke-width: 3;
+}
+.bp-cs .bp-leaf .bp-leaf-ring {
+  fill: none;
+  stroke: none;
+}
+.bp-cs .bp-leaf:focus {
+  outline: 0;
+}
+.bp-cs .bp-leaf:focus-visible path,
+.bp-cs .bp-leaf:focus-visible .bp-leaf-ring {
+  stroke: #fff;
+}
+/* Without JavaScript the leaf still shows the estimate, but it isn't something to use. */
+@media (scripting: none) {
+  .bp-cs .bp-leaf {
+    cursor: auto;
+  }
+  .bp-cs .bp-leaf path {
+    stroke: var(--ink);
+  }
 }
 .bp-cs .bp-door h3 {
   margin-top: 22px;
@@ -1603,6 +1664,13 @@
 }
 .bp-cs svg .bp-clock {
   font: 800 24px var(--display);
+  font-variant-numeric: tabular-nums;
+}
+/* The line under the hallways is about the walk. Where nobody walks, it keeps its place and says nothing. */
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .bp-cs .bp-halls .bp-row {
+    visibility: hidden;
+  }
 }
 
 /* ---- 6. Control use ------------------------------------------------------------------------ */
@@ -1610,6 +1678,7 @@
   justify-content: space-between;
   min-height: 48px;
   margin: -14px 0 24px;
+  padding-right: 0;
 }
 .bp-cs .bp-score p {
   font-size: 20px;
@@ -1643,7 +1712,139 @@
   margin-top: 5px;
 }
 .bp-cs .bp-plot {
+  position: relative;
   margin-top: 18px;
+}
+/* Ten bars, 3.6px per percent, or as much as fits. Rows hold both of their places, and `data-sorted` picks one. */
+.bp-cs .bp-bars,
+.bp-cs .bp-heatmap {
+  position: relative;
+  width: min(var(--full), 100%);
+  margin: 0 auto;
+  font-size: 15px;
+}
+.bp-cs .bp-bars {
+  --full: 448px;
+  --names: 91px;
+  height: 422px;
+}
+.bp-cs :is(.bp-bars, .bp-heatmap) > div {
+  --place: var(--listed);
+  position: absolute;
+  left: 0;
+  width: 100%;
+  align-items: center;
+  transform: translateY(calc(var(--place) * var(--row)));
+  transition: transform 0.7s cubic-bezier(0.5, 0, 0.1, 1);
+}
+.bp-cs [data-sorted] :is(.bp-bars, .bp-heatmap) > div {
+  --place: var(--ranked);
+}
+.bp-cs :is(.bp-bars, .bp-heatmap) span {
+  padding-right: 10px;
+  text-align: right;
+  white-space: nowrap;
+}
+.bp-cs .bp-bars > div {
+  --row: 39px;
+  top: 19px;
+  display: flex;
+  height: 39px;
+}
+.bp-cs .bp-bars span {
+  flex: none;
+  width: var(--names);
+  padding-right: 12px;
+}
+.bp-cs .bp-bars i {
+  width: calc(var(--percent) * min(3.6px, (100% - var(--names)) / 99));
+  height: 25px;
+  background: #9ed4fd;
+}
+/* Twelve countries by six years. */
+.bp-cs .bp-heatmap {
+  --full: 504px;
+  --faded: 0.14;
+  height: 316px;
+}
+.bp-cs .bp-heatmap > :is(p, div) {
+  display: grid;
+  grid-template-columns: 96px repeat(6, minmax(0, 66px));
+  gap: 2px;
+}
+.bp-cs .bp-heatmap > div {
+  --row: 23px;
+  top: 32px;
+  height: 23px;
+}
+.bp-cs .bp-heatmap b {
+  font: 500 15px/1.4 var(--text);
+}
+.bp-cs .bp-heatmap b:first-child {
+  grid-column: 2;
+}
+.bp-cs .bp-heatmap i {
+  height: 21px;
+  box-shadow: var(--edge, inset 0 0 0 1px rgba(255, 255, 255, 0.26));
+}
+.bp-cs :is(.bp-scatter, .bp-map) {
+  display: block;
+  max-width: 100%;
+  margin: 0 auto;
+  overflow: visible;
+}
+.bp-cs .bp-scatter {
+  --faded: 0.22;
+  width: 419px;
+}
+.bp-cs .bp-scatter text {
+  font-size: 14.5px;
+}
+.bp-cs .bp-scatter circle {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.bp-cs .bp-diagonal {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.bp-cs .bp-dot-name path {
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+.bp-cs .bp-map {
+  --faded: 0.18;
+  width: 288px;
+  height: 316px;
+}
+.bp-cs .bp-map path {
+  stroke: var(--ink);
+  stroke-width: 1.3;
+}
+.bp-cs .bp-map .bp-land {
+  fill: none;
+  stroke: var(--thin);
+  stroke-opacity: 0.7;
+  stroke-width: 0.8;
+}
+/* Picking bands in a color key fades everything else in its chart. */
+.bp-cs .bp-plot [data-band] {
+  transition: opacity 0.25s;
+}
+.bp-cs [data-picked] [data-band] {
+  opacity: var(--faded);
+}
+.bp-cs :is(
+  [data-picked~='0'] [data-band='0'],
+  [data-picked~='1'] [data-band='1'],
+  [data-picked~='2'] [data-band='2'],
+  [data-picked~='3'] [data-band='3'],
+  [data-picked~='4'] [data-band='4'],
+  [data-picked~='5'] [data-band='5'],
+  [data-picked~='6'] [data-band='6']
+) {
+  --edge: inset 0 0 0 2px var(--ink);
+  opacity: 1;
 }
 .bp-cs .bp-key {
   display: flex;
@@ -1651,6 +1852,53 @@
   align-items: center;
   gap: 8px;
   margin-top: 16px;
+  font-size: 16px;
+  line-height: 26px;
+}
+/* Seven bands, each with the coverage it starts from. They're buttons, and nothing you can see says so
+   until somebody presses one: that's what most participants missed. */
+.bp-cs .bp-key > div {
+  display: flex;
+  border-radius: 3px;
+}
+.bp-cs .bp-key button {
+  width: 44px;
+  font: 500 14px/1.5 var(--text);
+  text-align: left;
+  cursor: default;
+}
+.bp-cs .bp-key button:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+.bp-cs .bp-key i {
+  display: block;
+  height: 24px;
+  margin-bottom: 3px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.26);
+}
+/* Found: a yellow outline. Shown by the button instead: a dashed one. */
+.bp-cs .bp-key--out > div {
+  outline: 6px solid var(--yellow);
+  outline-offset: 5px;
+}
+.bp-cs .bp-key--shown > div {
+  outline: 3px dashed var(--yellow);
+}
+.bp-cs .bp-key--out button {
+  cursor: pointer;
+}
+.bp-cs .bp-key button[aria-pressed='true'] i {
+  position: relative;
+  box-shadow:
+    0 0 0 2.5px var(--on-yellow),
+    0 0 0 5px var(--yellow);
+}
+/* The highlighted countries, under the map. */
+.bp-cs .bp-picked-names {
+  min-height: 26px;
+  margin-top: 4px;
+  font-weight: 600;
   font-size: 16px;
   line-height: 26px;
 }
@@ -1686,6 +1934,30 @@
 .bp-cs .bp-schedule li small {
   display: inline;
   margin-left: 10px;
+}
+.bp-cs .bp-schedule svg {
+  display: block;
+  width: 100%;
+}
+.bp-cs .bp-schedule path {
+  stroke: var(--thin);
+  stroke-width: 1.5;
+}
+.bp-cs .bp-schedule rect {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.8;
+}
+.bp-cs .bp-schedule .bp-used {
+  fill: var(--ink);
+}
+.bp-cs .bp-schedule .bp-in-key path {
+  stroke: var(--ink);
+  stroke-dasharray: 6 7;
+  opacity: 0.7;
+}
+.bp-cs .bp-schedule .bp-in-key rect:not(.bp-used) {
+  stroke-dasharray: 3 3;
 }
 .bp-cs .bp-schedule li > b {
   grid-column: 3;
@@ -1927,6 +2199,9 @@
   }
   .bp-cs .bp-halls svg text:not(.bp-clock) {
     font-size: 17.5px;
+  }
+  .bp-cs .bp-cell {
+    padding-inline: 20px;
   }
   /* Room for a second line above and below the keys. Both sides get it, so the keys stay level across the wall. */
   .bp-cs .bp-version-top {

@@ -235,9 +235,12 @@ export const results = {
     value: (t: HypothesisTest): string => `${t.estimateText}, 95% confidence interval ${t.interval}`,
     staticHigher: 'static higher',
     interactiveHigher: 'interactive higher',
-    interval: (t: HypothesisTest): string => `95% CI, ${t.interval}. Holm p = ${t.p}`,
+    /** Where the line has to wrap, it wraps between the two results. */
+    interval: (t: HypothesisTest): string => `95% CI, ${t.interval}. Holm\u00a0p\u00a0=\u00a0${t.p}`,
     inside: 'Inside the 95% CI',
     outside: 'Outside the 95% CI',
+    /** For screen readers, while the door is somewhere else than its estimate. */
+    movedTo: (reading: string, place: string): string => `${reading}. ${place}`,
   },
   byQuestion: {
     heading: 'Correct answers by question',
@@ -344,11 +347,6 @@ export const controlUse = {
     label:
       'Vaccine coverage in 18 African countries, 2013. Chad, Nigeria and the Central African Republic are below 50%.',
     key: { chart: 'the map', usedBy: usedBy.mapKey },
-    /** Under the map: the picked countries by name, or how many there are past four. */
-    picked: (hits: readonly { country: string; coverage: number }[]): string =>
-      hits.length > 4
-        ? `${hits.length} countries highlighted`
-        : hits.map((h) => `${h.country} ${h.coverage}%`).join(', '),
   },
   /** Under a color key: its unit until it's found, then what it was. */
   key: {
@@ -357,6 +355,11 @@ export const controlUse = {
     found: 'You found one.',
     shown: 'The key was a control.',
     used: (n: number): string => `Used by ${n} of 24.`,
+    /** The picked countries by name, or how many there are past four. */
+    picked: (hits: readonly { country: string; coverage: number }[]): string =>
+      hits.length > 4
+        ? `${hits.length} countries highlighted`
+        : hits.map((h) => `${h.country} ${h.coverage}%`).join(', '),
   },
   schedule: {
     heading: 'Participants who used each control',

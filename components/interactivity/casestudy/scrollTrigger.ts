@@ -15,6 +15,8 @@ export const SHARE = {
   swap: 0.6,
   tooltip: 0.4,
   tower: 0.2,
+  door: 0.6,
+  halls: 0.7,
 } as const;
 
 /** Browser zoom can leave a fully visible element a hair under a ratio of 1. */

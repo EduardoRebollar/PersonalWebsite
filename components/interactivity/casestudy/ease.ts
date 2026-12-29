@@ -8,3 +8,8 @@ export function walkingPace(k: number): number {
   if (k > 1 - SOFT) return 1 - (PACE * (1 - k) * (1 - k)) / (2 * SOFT);
   return PACE * (k - SOFT / 2);
 }
+
+/** A door on a spring: past its mark, back, and still by the end. */
+export function doorSpring(k: number): number {
+  return 1 - Math.exp(-5 * k) * Math.cos(11 * k);
+}
