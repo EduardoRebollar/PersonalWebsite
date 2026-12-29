@@ -1,139 +1,38 @@
 ## The question
 
-Dashboards have moved from analyst tools into everyday decisions. Doctors triage with them, newsrooms explain elections with them, and the Johns Hopkins COVID-19 dashboard shaped how millions of people read a pandemic. Most of them are interactive: you can hover for exact numbers, switch countries off, sort the bars. The usual assumption is that all of this helps people understand the data.
+Do interactive charts help people read data more accurately, or do they only make it feel easier? My senior comps study at Occidental College tested that.
 
-My senior comprehensive project in Computer Science at Occidental (Fall 2026, advised by Hector Camarillo) put that assumption to a test: **do interactive dashboards help people read data correctly, or do they just make it feel easier?**
+## How it worked
+
+24 participants answered questions with a static and an interactive version of the same charts, in one session of about 40 minutes. Everyone used both versions, so each person served as their own control. Half started with the static version and half with the interactive one, and nobody saw the same question twice.
+
+**The static version** is an image. Nothing responds.
+
+**The interactive version** is the same chart, with tooltips and controls: filtering, zooming, focusing, sorting and highlighting. Every question could be answered from either version.
 
 <TechStack items={['Python', 'Plotly Dash', 'WHO/UNICEF vaccination data', 'Within-subjects user study', 'Blind grading']} />
 
-<RepoLink href="https://github.com/EduardoRebollar/Interactivity-and-Interpretability-in-Data-Visualization-Dashboards">Code, data and paper on GitHub</RepoLink>
-
-## Try it yourself
-
-This is the study's line chart, redrawn with the same eight countries and the same numbers. Answer the question once in **Static**, then switch to **Interactive** and answer it again. Notice which one feels easier, and whether your answer changes.
-
-<InteractivityViz />
-
-Every question in the study could be answered without the controls. That was deliberate: if the interactive version scored higher, it had to be because the controls helped people think, not because they unlocked something the static chart hid.
-
-## How the study worked
-
-Twenty-four people took part, each in one session of about 40 minutes. Everyone used **both** versions: six questions on one, a short survey and a break, then six matched questions on the other. Half started with static and half with interactive, and the two question sets swapped as well, so neither version always had the advantage of going second.
-
-- **One switch.** Both versions drew identical charts. The interactive one added hover read-outs, country toggles, focusing on a single line, sorting and highlights. Nothing else changed.
-- **Five kinds of chart** about childhood vaccination coverage: a line chart, a bar chart, a scatter plot, a heatmap and a map.
-- **Six questions per version.** One asked people to describe a trend in their own words; the other five were multiple choice, and every answer came with a one-sentence reason.
-- **What I measured:** how many answers were right; how deep the reasoning was (a point for citing a value, a point for comparing countries); how much mental effort each version took, on a 1–9 scale; how long each question took; and which controls people actually used.
-- **Graded blind.** I scored the written reasons without knowing which version they came from.
-
-The participants were unpaid volunteers I could reach, mostly undergraduates aged 18 to 27 (median 21). Seven studied CS, math or statistics, fifteen read charts at least weekly, and all of them knew I had built the study.
-
 ## What I found
 
-On the three things the study set out to test, **the interactive version made no difference I could detect.** People were about as accurate with it, reasoned about as deeply, and didn't rate it clearly less effortful. It did take longer: about 17% more time per question.
+**No difference detected in accuracy, reasoning depth or mental effort.** All three 95% confidence intervals include zero, and none was significant after Holm's correction.
 
-<StatTable
-  columns={['Measure', 'Interactive vs. static', 'Likely range (95% CI)', 'Result']}
-  rows={[
-    ['Accuracy (questions right, of 6)', '+0.33', '−0.21 to +0.88', 'No difference detected (Holm p = 0.433)'],
-    ['Reasoning depth (0–2 per answer)', '+0.05', '−0.13 to +0.23', 'No difference detected (Holm p = 0.560)'],
-    ['Mental effort (1–9 rating)', '−0.63', '−1.35 to +0.10', 'No difference detected (Holm p = 0.264)'],
-    ['Time per question', '×1.17', '×1.05 to ×1.30', 'About 17% longer (exploratory, not tested)'],
-  ]}
-  align={['left', 'right', 'right', 'left']}
-  caption="Each row compares the same 24 people on both versions. The range is where the true difference plausibly sits."
-/>
+**Interactive took longer.** Time per question was about 17% longer with it. That's an estimate, not a hypothesis test.
 
-Every tested range includes zero, so none of the three is a detected effect. That isn't proof that interactivity does nothing. The accuracy range runs from a small loss to a gain of almost one question out of six, and a bigger study could land anywhere in it.
+**It felt more accurate than it was.** 20 of 24 participants said the interactive version helped them answer more accurately. Of those, 6 scored higher with it. 22 of 24 preferred it.
 
-**But it felt very different.** After each version, people rated how it went on a 1–7 scale, and the interactive version came out ahead on all nine statements:
+**Most participants missed the unmarked controls.** 23 of 24 used the country buttons under the line chart. Only 4 of 24 used the scatter plot's color key, which nothing marked as clickable.
 
-<StatTable
-  columns={['Statement', 'Change with interactive']}
-  rows={[
-    ['Easy to compare countries', '+2.88'],
-    ['Could quickly find what I needed', '+2.54'],
-    ['Could read values precisely enough', '+2.54'],
-    ['Easy to see rises and falls', '+2.54'],
-    ['Charts were easy to understand', '+2.08'],
-    ['Confident my answers were correct', '+0.75'],
-    ['Took a lot of mental effort', '−1.83'],
-    ['Felt frustrated', '−1.62'],
-    ['Felt rushed', '−0.25'],
-  ]}
-  caption="Change in mean agreement on a 1–7 scale (n = 24). Higher is better for the first six, lower for the last three. Self-described, not tested."
-/>
+## Limitations
 
-Those survey numbers weren't part of the statistical tests, so read them as how people described the experience. They also show a gap: the mental-effort rating that *was* tested didn't clearly fall, but the survey's "took a lot of mental effort" dropped by almost two points.
+- **One platform.** Plotly Dash.
+- **One grader.** Me, blind to version.
+- **Convenience sample.** Volunteers, mostly undergraduates.
+- **They knew I built it.** That could bias the survey ratings.
 
-## Did it feel more accurate than it was?
+"No difference detected" doesn't mean there is no effect.
 
-At the end, I asked everyone which version helped them answer more accurately. Twenty of the 24 said interactive. Their scores told a different story: 8 did better with interactive, 11 scored the same on both, and 5 did better with static. **Of the 20 who credited the controls, 6 actually scored higher with them.**
+[Read the paper (PDF) ↗](/projects/interactivity-and-interpretability/paper.pdf)
 
-One of the three who said there was no difference still preferred the interactive version:
+[View the poster (PDF) ↗](/projects/interactivity-and-interpretability/poster.pdf)
 
-> "…there's no difference, it's just, I prefer using the ones with controls, it's just help me solve it faster."
-
-## Which controls people found
-
-The study app logged every control people used in the interactive version. Controls placed under a chart were found by most people. Controls hidden in a chart's clickable color key mostly weren't.
-
-<StatTable
-  columns={['Control', 'Where it sat', 'Found by']}
-  rows={[
-    ['Country buttons (line chart)', 'Under the chart', '23 of 24'],
-    ['Years narrowed to 2000+', 'Under the chart', '21 of 24'],
-    ['Bar sort', 'Under the chart', '15 of 24'],
-    ['Row sort (heatmap)', 'Under the chart', '12 of 24'],
-    ['Map key', 'Inside the chart', '11 of 24'],
-    ['Heatmap key', 'Inside the chart', '5 of 24'],
-    ['Scatter-plot key', 'Inside the chart', '4 of 24'],
-  ]}
-  align={['left', 'left', 'right']}
-  caption="Hovering wasn't logged. People rated their own hovering 6.33 out of 7, and 23 of 24 said they hovered at least once."
-/>
-
-## What participants said
-
-From a first pass through the session recordings:
-
-- **Interactivity meant getting rid of lines.** For most people the controls were a way to clear a crowded line chart down to the few countries a question was about.
-- **The key read as a reference.** Several people never discovered that the colors in a chart's key could be clicked.
-- **Exact values changed the method.** On the scatter plot, hovering replaced judging by eye: people read off two numbers and subtracted.
-- **Wording caused errors in both versions.** "Single lowest" and color meanings that shifted from chart to chart tripped people up with or without controls.
-
-## What I take from it
-
-- **Put controls where people will look.** A control inside a chart needs a visible sign that it can be clicked. The country buttons under the line chart were found by 23 of 24 people; the clickable scatter-plot key by 4.
-- **Preference is weak evidence of accuracy.** People strongly preferred the interactive version and believed it made them more accurate. Mostly it didn't. Asking users how a dashboard felt measures comfort, not understanding.
-
-<Aside tone="warn" title="Limits">
-  One platform, one community and one grader. The participants were volunteers
-  I could reach, mostly undergraduates, and all of them knew I had built the
-  study. Some sessions drifted from the protocol (different settings, varied
-  cues). "No difference detected" means the study couldn't rule out a small
-  effect in either direction, not that interactivity does nothing.
-</Aside>
-
-## Where it started
-
-The comps grew out of a four-week mini-project in Spring 2026. Six people used either a static or an interactive Tableau dashboard of per-capita energy use. The interactive group said the charts felt far less overwhelming (5.50 → 2.75 on a 7-point scale) but were no more accurate, and they took longer (8:40 vs. 6:37 on average).
-
-With six people split across two versions, that was a hint, not a result. The senior comps rebuilt the study around its weak spots:
-
-- **Four times the people:** 24 instead of 6.
-- **Everyone sees both versions,** in balanced orders, so each person is compared with themselves.
-- **Reasoning gets scored,** not only right or wrong, and graded blind.
-- **A subject with higher stakes:** childhood vaccination instead of energy use, across five chart types instead of two.
-- **Control use logged by the study app** instead of self-reported.
-
-The mini-project's pattern held: interactivity changed how the charts felt far more than what people got right.
-
-## Read more
-
-- [The repository (GitHub) ↗](https://github.com/EduardoRebollar/Interactivity-and-Interpretability-in-Data-Visualization-Dashboards): the study app, analysis scripts, de-identified data and the full protocol
-- [Senior comps paper (PDF) ↗](/projects/interactivity-and-interpretability/paper.pdf)
-- [Senior comps poster (PDF) ↗](/projects/interactivity-and-interpretability/poster.pdf)
-- [Senior comps proposal (PDF) ↗](/projects/interactivity-and-interpretability/senior-comps-proposal.pdf)
-- [Mini-project report (PDF) ↗](/projects/interactivity-and-interpretability/mini-project-report.pdf)
-- [Ethics considerations (PDF) ↗](/projects/interactivity-and-interpretability/ethics-considerations.pdf)
+[View the code and data on GitHub ↗](https://github.com/EduardoRebollar/Interactivity-and-Interpretability-in-Data-Visualization-Dashboards)

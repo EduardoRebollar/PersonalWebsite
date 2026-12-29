@@ -2,7 +2,7 @@
 
 Personal portfolio for Eduardo Rebollar — Computer Science & Economics @ Occidental College.
 
-A single-page atmospheric portfolio that opens with a full-bleed `SpiralSplash` intro, then animates the hero in over a starfield and orbital backdrop. Three projects get bespoke, full-bleed case-study pages: LA History (an editorial broadsheet), BiLSTM vs FFNN (a "sewn" textile treatment), and AI & Developer Wages (a newspaper front page). Built with Next.js 16 (App Router, Turbopack), React 19, Tailwind v4 (CSS-first), `motion`, GSAP and TypeScript strict mode.
+A single-page atmospheric portfolio that opens with a full-bleed `SpiralSplash` intro, then animates the hero in over a starfield and orbital backdrop. Five projects get bespoke, full-bleed case-study pages: Interactivity & Interpretability (a building drawn as a blueprint), LA History (an editorial broadsheet), BiLSTM vs FFNN (a "sewn" textile treatment), Reddit Sentiment (a playable jukebox), and AI & Developer Wages (a newspaper front page). Built with Next.js 16 (App Router, Turbopack), React 19, Tailwind v4 (CSS-first), `motion`, GSAP and TypeScript strict mode.
 
 **Live:** [eduardorebollar.vercel.app](https://eduardorebollar.vercel.app/)
 
@@ -32,8 +32,8 @@ app/                  Next.js App Router
   providers.tsx       Client boundary — MotionConfig + DeviceDetector
   globals.css         Tailwind v4 + @theme tokens + keyframes + base type
   sitemap.ts, robots.ts, opengraph-image.tsx, icon.tsx
-  work/[slug]/        Project case-study route — MDX by default; LA History,
-                        BiLSTM and AI Wages branch to bespoke pages — + per-route OG
+  work/[slug]/        Project case-study route — the five case studies branch
+                        to bespoke pages (MDX is the fallback) — + per-route OG
   api/contact/        Contact form → email via Resend
   api/la-history/     LA History tutor + concept-map chat (AI SDK)
 mdx-components.tsx    Next.js convention — MDX element + component map
@@ -44,8 +44,8 @@ components/
                         nav/ (Nav, FloatingDock, ScrollHint), cta/ (RippleButton,
                         RippleLink, ShinyButton), three/ (SplineScene, Spotlight),
                         backgrounds/ (SpiralSplash, OrbitalField, PageStarfield,
-                        stars-background, shooting-stars, sparkles,
-                        Particles, gradient-dots, SkillsBackdrop) — plus flat
+                        stars-background, shooting-stars, Particles,
+                        gradient-dots, SkillsBackdrop) — plus flat
                         section widgets (Journey timeline, Skills orbit + marquee,
                         Hero text effects)
   a11y/               DeviceDetector, SkipToContent
@@ -54,13 +54,14 @@ components/
   econWages/          Bespoke "broadsheet" AI & Developer Wages case study (scoped .ew-cs):
                         interactive years slider, regression table, coefficient bars,
                         press-clipping literature timeline
-  viz-interactivity/  Interactivity dashboard (Nivo + SVG)
+  interactivity/      Bespoke "blueprint" Interactivity case study (scoped .bp-cs, GSAP + SVG)
+  redditSentiment/    Bespoke "jukebox" Reddit Sentiment case study (scoped .rs-cs, GSAP + Web Audio)
   laHistory/          Native LA History port (Leaflet map, Cytoscape concept map, AI chat)
                         + its bespoke broadsheet case study (casestudy/, scoped .lah-cs)
   seo/                JsonLd
 content/
   data/               Typed TS content (site, projects, experience, education, skills,
-                        plus per-case-study data in bilstm/ and econWages/)
+                        plus per-case-study data in its own folder)
   projects/           MDX case studies (slug-by-slug, registered in lib/mdx.ts)
 lib/                  cn, device, mdx, motion, seo, useRipple, useInViewport,
                         useOutsideClick, contact (form ↔ API shared limits)
@@ -75,7 +76,7 @@ scripts/              optimize-images.mjs (one-off sharp image pipeline)
 - **Intro splash:** `SpiralSplash` overlays a full-bleed animation on first load. Dismissing it (Enter / Esc / click) fades it out and starts the hero's staged entrance.
 - **No persistent canvas, native scroll.** The homepage backdrop is a static canvas starfield plus an SVG `OrbitalField`; every always-on animation loop pauses offscreen (`lib/useInViewport.ts`). The only Spline scene left is `SkillsBackdrop` on standard `/work/[slug]` pages, self-hosted as `public/spline/skills.splinecode`.
 - **Device gating:** `components/a11y/DeviceDetector.tsx` detects WebGL2 + viewport + `prefers-reduced-motion` on mount and writes to `useSceneStore`. The Spline runtime only loads when `initialized && hasWebGL2 && !isMobile && !reducedMotion`; everyone else gets a lightweight static fallback.
-- **Bespoke case studies:** LA History, BiLSTM and AI Wages each render a full-bleed page with its CSS scoped under one root class. A shell adds `.anim-ok` before paint only when motion is allowed, so reduced-motion and no-JS visitors get the finished, static page.
+- **Bespoke case studies:** all five render a full-bleed page with its CSS scoped under one root class. A shell adds `.anim-ok` before paint only when motion is allowed, so reduced-motion and no-JS visitors get the finished, static page.
 - **Content is hybrid:** structured data (experience, education, skills, project metadata) in typed TS files; project case studies are MDX in `content/projects/`, registered in `lib/mdx.ts`.
 
 ## Deploy

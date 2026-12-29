@@ -1,8 +1,7 @@
 import type { MDXComponents } from 'mdx/types';
 import type { ComponentPropsWithoutRef } from 'react';
 import Link from 'next/link';
-import { Figure, Aside, TechStack, Lessons, RepoLink, DemoLink, StatTable } from '@/components/mdx';
-import { InteractivityViz } from '@/components/viz-interactivity';
+import { Figure, Aside, TechStack, Lessons, RepoLink, DemoLink } from '@/components/mdx';
 import { cn } from '@/lib/cn';
 
 /**
@@ -131,10 +130,6 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     Lessons,
     RepoLink,
     DemoLink,
-    StatTable,
-
-    // Interactivity & Interpretability case-study viz
-    InteractivityViz,
 
     ...components,
   };

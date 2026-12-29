@@ -9,4 +9,3 @@ export { TechStack } from './TechStack';
 export { Lessons } from './Lessons';
 export { RepoLink } from './RepoLink';
 export { DemoLink } from './DemoLink';
-export { StatTable } from './StatTable';

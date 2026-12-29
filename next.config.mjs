@@ -22,8 +22,6 @@ const nextConfig = {
     optimizePackageImports: [
       'motion',
       'lucide-react',
-      '@nivo/bar',
-      '@nivo/line',
     ],
   },
   images: {
