@@ -1,6 +1,7 @@
 import '@/components/interactivity/styles/casestudy.css';
 import Link from 'next/link';
 import { links, page } from '@/content/data/interactivity/caseStudy';
+import { Background } from './Background';
 import { CaseStudyShell } from './CaseStudyShell';
 import { Conclusions } from './Conclusions';
 import { ControlUse } from './ControlUse';
@@ -9,10 +10,14 @@ import { Entrance } from './Entrance';
 import { Garden } from './Garden';
 import { LineChart } from './LineChart';
 import { Measures } from './Measures';
+import { Person } from './People';
 import { HatchPattern } from './plan';
 import { Results } from './Results';
 import { SideMap } from './SideMap';
 import { StudyDesign } from './StudyDesign';
+
+/** The people who go for a walk, by their look. */
+const STROLLERS = [1, 4, 6, 9, 11, 13] as const;
 
 /**
  * Interactivity & Interpretability: bespoke "blueprint" case study for
@@ -31,10 +36,18 @@ export function InteractivityCaseStudy() {
       <HatchPattern />
       <div className="bp-sheet" aria-hidden="true" />
       <div className="bp-ground" aria-hidden="true" />
+      <div className="bp-undeveloped" aria-hidden="true" />
       <Garden />
       <Link className="bp-back" href={links.work}>
         {page.back}
       </Link>
+      <Background>
+        {STROLLERS.map((k) => (
+          <svg key={k} width="1" height="1">
+            <Person k={k} />
+          </svg>
+        ))}
+      </Background>
       <SideMap />
       <div className="bp-house">
         <Entrance />

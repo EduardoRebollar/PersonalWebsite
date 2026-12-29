@@ -20,7 +20,7 @@ const TURN_PAST = 3;
 /** Anything shorter than this isn't worth a walk. */
 const NO_WALK = 2;
 
-type SetStride = (phase: number, pushing?: boolean) => void;
+export type SetStride = (phase: number, pushing?: boolean) => void;
 
 /**
  * Takes hold of the arms and legs of one person's side view. The function it
@@ -227,8 +227,11 @@ const distance = (a: Point, b: Point): number => Math.hypot(b[0] - a[0], b[1] - 
 export const pathLength = (corners: readonly Point[]): number =>
   corners.slice(1).reduce((sum, corner, i) => sum + distance(corners[i]!, corner), 0);
 
-/** The point `covered` along a path, and how far sideways the leg it's on goes. */
-function alongPath(corners: readonly Point[], covered: number): { at: Point; sideways: number } {
+/** The point `covered` along a path, and which way the leg it's on goes. */
+export function alongPath(
+  corners: readonly Point[],
+  covered: number,
+): { at: Point; sideways: number; down: number } {
   let left = covered;
   let i = 1;
   for (; i < corners.length - 1; i++) {
@@ -241,5 +244,6 @@ function alongPath(corners: readonly Point[], covered: number): { at: Point; sid
   const leg = distance(a, b);
   const k = leg ? Math.min(1, left / leg) : 1;
   const sideways = b[0] - a[0];
-  return { at: [a[0] + sideways * k, a[1] + (b[1] - a[1]) * k], sideways };
+  const down = b[1] - a[1];
+  return { at: [a[0] + sideways * k, a[1] + down * k], sideways, down };
 }

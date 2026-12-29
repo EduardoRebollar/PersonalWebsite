@@ -2,6 +2,7 @@ import { RippleLink } from '@/components/ui/cta/RippleLink';
 import { entrance, links, roomAnchor } from '@/content/data/interactivity/caseStudy';
 import { newTab } from './newTab';
 import { TitleLetters } from './TitleLetters';
+import { TitleSketch } from './TitleSketch';
 import { TitleWall } from './TitleWall';
 
 /** Where the title's wall stands when the page opens, in percent from the left. */
@@ -23,6 +24,7 @@ export function Entrance() {
         label={entrance.wallLabel}
         static={
           <>
+            <TitleSketch />
             <TitleLetters />
             <p className="bp-tag">
               <b>{entrance.static.lead}</b> {entrance.static.text}
@@ -31,6 +33,7 @@ export function Entrance() {
         }
         interactive={
           <>
+            <TitleSketch />
             <TitleLetters />
             <p className="bp-tag">
               <b>{entrance.interactive.lead}</b> {entrance.interactive.text}
