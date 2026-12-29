@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { cn } from '@/lib/cn';
+import { useGameLayout } from '@/lib/laHistory/layout';
 import { useLaHistoryStore } from '@/stores/useLaHistoryStore';
 import type { ViewKey } from './LaHistoryApp';
 
@@ -26,6 +27,7 @@ export function Navbar({
   onOpenShortcuts: () => void;
 }) {
   const points = useLaHistoryStore((s) => s.points);
+  const { touch } = useGameLayout();
 
   return (
     <nav className="navbar">
@@ -88,8 +90,8 @@ export function Navbar({
       <button
         type="button"
         id="help-btn"
-        title="Keyboard shortcuts"
-        aria-label="Show keyboard shortcuts"
+        title={touch ? 'Touch controls' : 'Keyboard shortcuts'}
+        aria-label={touch ? 'Show touch controls' : 'Show keyboard shortcuts'}
         onClick={onOpenShortcuts}
       >
         ?

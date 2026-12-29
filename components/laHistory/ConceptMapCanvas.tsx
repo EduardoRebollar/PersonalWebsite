@@ -11,6 +11,8 @@ type InnerProps = {
   pendingSourceId: string | null;
   accentColor: string;
   isDark: boolean;
+  largeType: boolean;
+  toolRoom: number;
   onNodeTap: (id: string, pos: { x: number; y: number }) => void;
   onEdgeTap: (id: string, pos: { x: number; y: number }) => void;
   onBackgroundTap: () => void;

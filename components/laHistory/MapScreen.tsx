@@ -1,8 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { cn } from '@/lib/cn';
 import { playSfx } from '@/lib/laHistory/sfx';
+import { mapShortcut } from '@/lib/laHistory/keys';
+import { useGameLayout } from '@/lib/laHistory/layout';
 import { Sidebar } from './Sidebar';
 import { MapView } from './MapView';
 import { LocationDetail } from './LocationDetail';
@@ -14,6 +16,8 @@ import { LocationDetail } from './LocationDetail';
 
 type Props = {
   selectedLocationId: number | null;
+  sidebarOpen: boolean;
+  onSidebarOpenChange: (open: boolean) => void;
   onSelect: (id: number) => void;
   onClose: () => void;
   onOpenQuiz: (id: number) => void;
@@ -22,40 +26,48 @@ type Props = {
 
 export function MapScreen({
   selectedLocationId,
+  sidebarOpen,
+  onSidebarOpenChange,
   onSelect,
   onClose,
   onOpenQuiz,
   onOpenConceptMap,
 }: Props) {
-  const [collapsed, setCollapsed] = useState(false);
+  const { drawer, phone } = useGameLayout();
+  const drawerOpen = drawer && !phone && sidebarOpen;
 
-  // The tutorial's "Your Progress" / "Earn Badges" steps need the sidebar open
-  // to measure it (mirrors the original `_ensureSidebarOpen` hook).
+  // S: toggle the sidebar. Esc puts it away where it covers the map.
   useEffect(() => {
-    function openSidebar() {
-      setCollapsed(false);
+    function onKey(e: KeyboardEvent) {
+      const key = mapShortcut(e);
+      if (key !== 's' && !(key === 'escape' && drawerOpen)) return;
+      playSfx('sidebar-toggle');
+      onSidebarOpenChange(!sidebarOpen);
     }
-    window.addEventListener('lah:tutorial-open-sidebar', openSidebar);
-    return () =>
-      window.removeEventListener('lah:tutorial-open-sidebar', openSidebar);
-  }, []);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [sidebarOpen, drawerOpen, onSidebarOpenChange]);
 
   return (
     <div className="map-layout">
-      <Sidebar collapsed={collapsed} onOpenConceptMap={onOpenConceptMap} />
+      {drawerOpen ? (
+        <div className="sidebar-scrim" onClick={() => onSidebarOpenChange(false)} />
+      ) : null}
+      <Sidebar collapsed={!sidebarOpen} onOpenConceptMap={onOpenConceptMap} />
 
       <button
         type="button"
         id="sidebar-toggle"
-        className={cn('sidebar-toggle', collapsed && 'collapsed')}
+        className={cn('sidebar-toggle', !sidebarOpen && 'collapsed')}
         title="Toggle sidebar"
         aria-label="Toggle sidebar"
+        aria-expanded={sidebarOpen}
         onClick={() => {
           playSfx('sidebar-toggle');
-          setCollapsed((c) => !c);
+          onSidebarOpenChange(!sidebarOpen);
         }}
       >
-        {collapsed ? '›' : '‹'}
+        {sidebarOpen ? '‹' : '›'}
       </button>
 
       <div id="map">

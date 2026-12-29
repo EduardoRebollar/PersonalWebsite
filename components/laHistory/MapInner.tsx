@@ -6,7 +6,7 @@
 // teardrop `.map-marker` icons with fog-of-war states, rich thumbnail
 // tooltips, an era-filter pill bar, and a location search box.
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
 import {
   MapContainer,
@@ -18,10 +18,13 @@ import {
   useMapEvents,
 } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
+import { Maximize } from 'lucide-react';
 
 import { cn } from '@/lib/cn';
 import { locations } from '@/content/data/laHistory/locations';
 import { ERA_META } from '@/lib/laHistory/display';
+import { mapShortcut } from '@/lib/laHistory/keys';
+import { useGameLayout } from '@/lib/laHistory/layout';
 import { playSfx } from '@/lib/laHistory/sfx';
 import { Music } from '@/lib/laHistory/music';
 import {
@@ -34,6 +37,8 @@ import {
   type MapTile,
 } from '@/stores/useLaHistorySettings';
 import { ERA_KEYS, type EraKey, type Location } from '@/types/laHistory';
+import { PinList } from './PinList';
+import { ALL_PINS, LA_CENTER, LA_ZOOM, useMapCamera } from './useMapCamera';
 
 // CARTO's basemaps started requiring an API key (tiles render an "API KEY
 // REQUIRED" watermark), so the three styles map onto keyless Esri ArcGIS
@@ -55,12 +60,19 @@ const TILE_LAYERS: Record<MapTile, { base: string; labels?: string }> = {
 const TILE_ATTRIBUTION =
   'Tiles &copy; <a href="https://www.esri.com/">Esri</a> &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors, and the GIS user community';
 
-const LA_CENTER: [number, number] = [34.05, -118.25];
-const LA_ZOOM = 11;
 const LA_MAX_BOUNDS: [[number, number], [number, number]] = [
   [33.65, -118.8],
   [34.45, -117.55],
 ];
+// A phone has to zoom out further to hold every pin, and has to slide a pin near
+// the edge of the city up above the open sheet.
+const SMALL_MAX_BOUNDS: [[number, number], [number, number]] = [
+  [33.2, -119.3],
+  [34.9, -117.1],
+];
+
+/** Pins closer than this on screen can't be told apart with a finger. */
+const CROWDED = 30;
 
 type Props = {
   selectedLocationId: number | null;
@@ -119,16 +131,9 @@ function ZoomSound() {
   return null;
 }
 
-function FlyToSelected({ selectedId }: { selectedId: number | null }) {
-  const map = useMap();
-  useEffect(() => {
-    if (selectedId == null) return;
-    const loc = locations.find((l) => l.id === selectedId);
-    if (!loc) return;
-    map.flyTo([loc.latitude, loc.longitude], Math.max(map.getZoom(), 13), {
-      duration: 0.9,
-    });
-  }, [selectedId, map]);
+/** Put the pin list away as soon as the map moves or is tapped. */
+function CloseOnMove({ onMove }: { onMove: () => void }) {
+  useMapEvents({ click: onMove, dragstart: onMove, zoomstart: onMove });
   return null;
 }
 
@@ -144,6 +149,27 @@ export function MapInner({ selectedLocationId, onSelect }: Props) {
     () => new Set<EraKey>(ERA_KEYS),
   );
   const [query, setQuery] = useState('');
+
+  const { small, phone, touch } = useGameLayout();
+  const [map, setMap] = useState<L.Map | null>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const showAllPins = useMapCamera(map, { selectedId: selectedLocationId, small, phone });
+  // The places a tap found under one finger (small screens only).
+  const [tapped, setTapped] = useState<number[]>([]);
+  const clearTapped = useCallback(() => setTapped([]), []);
+
+  // Slash: search. R: back to the starting view.
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      const key = mapShortcut(e);
+      if (key === '/') {
+        e.preventDefault(); // or the slash is typed into the box
+        searchInput.current?.focus();
+      } else if (key === 'r') showAllPins();
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [showAllPins]);
 
   const markers = useMemo(() => {
     return (locations as readonly Location[]).map((loc) => {
@@ -178,8 +204,31 @@ export function MapInner({ selectedLocationId, onSelect }: Props) {
       .slice(0, 6);
   }, [markers, query]);
 
+  function openPlace(loc: Location) {
+    setTapped([]);
+    playSfx('marker-click');
+    Music.play(loc.era);
+    onSelect(loc.id);
+  }
+
+  function pressPin({ loc, unlocked }: { loc: Location; unlocked: boolean }) {
+    if (small && map) {
+      const at = (l: Location) => map.latLngToContainerPoint([l.latitude, l.longitude]);
+      const here = at(loc);
+      const near = visibleMarkers.filter((m) => at(m.loc).distanceTo(here) < CROWDED);
+      if (near.length > 1 || !unlocked) {
+        playSfx(near.some((m) => m.unlocked) ? 'panel-open' : 'locked');
+        setTapped(near.map((m) => m.loc.id));
+        return;
+      }
+    }
+    if (unlocked) openPlace(loc);
+    else playSfx('locked');
+  }
+
   function toggleEra(era: EraKey) {
     playSfx('filter-toggle');
+    setTapped([]);
     setActiveEras((prev) => {
       const next = new Set(prev);
       if (next.has(era)) next.delete(era);
@@ -188,13 +237,27 @@ export function MapInner({ selectedLocationId, onSelect }: Props) {
     });
   }
 
+  const tappedPins = markers.filter((m) => tapped.includes(m.loc.id));
+
   return (
     <>
       <MapContainer
-        center={LA_CENTER}
-        zoom={LA_ZOOM}
-        minZoom={11}
-        maxBounds={LA_MAX_BOUNDS}
+        key={small ? 'small' : 'wide'}
+        ref={setMap}
+        {...(small
+          ? {
+              bounds: ALL_PINS,
+              boundsOptions: { paddingTopLeft: [28, 160], paddingBottomRight: [28, 44] },
+              minZoom: 9,
+              zoomSnap: 0.25,
+              maxBounds: SMALL_MAX_BOUNDS,
+            }
+          : {
+              center: LA_CENTER,
+              zoom: LA_ZOOM,
+              minZoom: 11,
+              maxBounds: LA_MAX_BOUNDS,
+            })}
         maxBoundsViscosity={1.0}
         scrollWheelZoom
         zoomControl
@@ -215,49 +278,43 @@ export function MapInner({ selectedLocationId, onSelect }: Props) {
         )}
         <ResizeInvalidator />
         <ZoomSound />
-        <FlyToSelected selectedId={selectedLocationId} />
+        <CloseOnMove onMove={clearTapped} />
         {visibleMarkers.map(({ loc, unlocked, visited: v, color, emoji }) => (
           <Marker
             key={loc.id}
             position={[loc.latitude, loc.longitude]}
             icon={buildIcon({ color, emoji, visited: v, unlocked, padded: dims.padded })}
             eventHandlers={{
-              click: () => {
-                if (unlocked) {
-                  playSfx('marker-click');
-                  Music.play(loc.era);
-                  onSelect(loc.id);
-                } else {
-                  playSfx('locked');
-                }
-              },
+              click: () => pressPin({ loc, unlocked }),
             }}
             keyboard
             alt={`${loc.name}${unlocked ? '' : ' (locked)'}`}
           >
-            <Tooltip
-              direction="top"
-              offset={dims.offset}
-              opacity={0.97}
-              className={loc.imageUrl ? 'marker-tooltip-with-thumb' : ''}
-            >
-              {loc.imageUrl ? (
-                <div className="marker-tooltip-rich">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={loc.imageUrl}
-                    className="marker-tooltip-thumb"
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <span className="marker-tooltip-name">{loc.name}</span>
-                </div>
-              ) : (
-                loc.name
-              )}
-            </Tooltip>
-            {!unlocked ? (
+            {touch ? null : (
+              <Tooltip
+                direction="top"
+                offset={dims.offset}
+                opacity={0.97}
+                className={loc.imageUrl ? 'marker-tooltip-with-thumb' : ''}
+              >
+                {loc.imageUrl ? (
+                  <div className="marker-tooltip-rich">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={loc.imageUrl}
+                      className="marker-tooltip-thumb"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span className="marker-tooltip-name">{loc.name}</span>
+                  </div>
+                ) : (
+                  loc.name
+                )}
+              </Tooltip>
+            )}
+            {!unlocked && !small ? (
               <Popup maxWidth={240}>
                 <div className="map-popup-name">🔒 {loc.name}</div>
                 <div className="map-popup-locked">
@@ -268,6 +325,18 @@ export function MapInner({ selectedLocationId, onSelect }: Props) {
           </Marker>
         ))}
       </MapContainer>
+
+      {small ? (
+        <button
+          type="button"
+          id="map-reset-btn"
+          aria-label="Show every pin"
+          title="Show every pin"
+          onClick={showAllPins}
+        >
+          <Maximize aria-hidden />
+        </button>
+      ) : null}
 
       <div id="era-filter-bar">
         {ERA_KEYS.map((key) => {
@@ -292,6 +361,7 @@ export function MapInner({ selectedLocationId, onSelect }: Props) {
 
       <div id="map-search-wrap">
         <input
+          ref={searchInput}
           id="map-search-input"
           type="search"
           placeholder="Search locations…"
@@ -301,6 +371,8 @@ export function MapInner({ selectedLocationId, onSelect }: Props) {
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Escape') setQuery('');
+            // Put the on-screen keyboard away so the results aren't behind it.
+            if (e.key === 'Enter' && touch) e.currentTarget.blur();
           }}
           aria-label="Search locations"
         />
@@ -313,6 +385,8 @@ export function MapInner({ selectedLocationId, onSelect }: Props) {
                 className="map-search-result"
                 onClick={() => {
                   playSfx('search-ping');
+                  setTapped([]);
+                  searchInput.current?.blur();
                   onSelect(m.loc.id);
                   setQuery('');
                 }}
@@ -326,6 +400,19 @@ export function MapInner({ selectedLocationId, onSelect }: Props) {
           </div>
         ) : null}
       </div>
+
+      {tappedPins.length > 0 ? (
+        <PinList
+          key={tapped.join()}
+          pins={tappedPins.map(({ loc, unlocked }) => ({
+            loc,
+            unlocked,
+            hint: unlocked ? '' : lockedHint(loc, { quizPasses, conceptMaps }),
+          }))}
+          onPick={openPlace}
+          onClose={clearTapped}
+        />
+      ) : null}
     </>
   );
 }

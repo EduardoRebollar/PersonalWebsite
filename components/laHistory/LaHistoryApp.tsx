@@ -1,6 +1,6 @@
 'use client';
 
-import { type CSSProperties, useEffect, useState } from 'react';
+import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { HydrationGate } from './HydrationGate';
 import { Navbar } from './Navbar';
 import { MapScreen } from './MapScreen';
@@ -11,9 +11,15 @@ import { SettingsPanel } from './SettingsPanel';
 import { KeyboardShortcuts } from './KeyboardShortcuts';
 import { Tutorial } from './Tutorial';
 import { MusicEngine } from './MusicEngine';
+import { TabBar, type TabKey } from './TabBar';
 import { useLaHistorySettings } from '@/stores/useLaHistorySettings';
+import { isTyping } from '@/lib/laHistory/keys';
+import { useGameLayout } from '@/lib/laHistory/layout';
 
 export type ViewKey = 'map' | 'dashboard';
+
+/** The Font Size setting's default. Reading text in the game is in rem, drawn at this setting. */
+const BASE_FONT_SIZE = 15;
 
 export function LaHistoryApp() {
   const [view, setView] = useState<ViewKey>('map');
@@ -28,6 +34,52 @@ export function LaHistoryApp() {
   // from the sidebar / dashboard), matching the original.
   const [conceptMapEra, setConceptMapEra] = useState<number | null>(null);
 
+  // The journey sidebar. Beside the map it starts open; as a drawer, or as the
+  // Journey tab on a phone, it starts closed.
+  const { drawer, phone } = useGameLayout();
+  const [sidebarOpen, setSidebarOpen] = useState(!drawer);
+  const [wasDrawer, setWasDrawer] = useState(drawer);
+  if (drawer !== wasDrawer) {
+    setWasDrawer(drawer);
+    setSidebarOpen(!drawer);
+  }
+
+  const showView = useCallback(
+    (next: ViewKey) => {
+      // Where the sidebar covers the map, going to the map puts it away.
+      if (next === 'map' && (view !== 'map' || drawer)) setSidebarOpen(!drawer);
+      setView(next);
+    },
+    [view, drawer],
+  );
+
+  const selectLocation = useCallback(
+    (id: number) => {
+      setSelectedLocationId(id);
+      if (drawer) setSidebarOpen(false);
+    },
+    [drawer],
+  );
+
+  const tab: TabKey = view === 'dashboard' ? 'dashboard' : sidebarOpen ? 'journey' : 'map';
+  function openTab(next: TabKey) {
+    // Tapping Map again puts an open place away.
+    if (next === 'map' && tab === 'map') setSelectedLocationId(null);
+    setView(next === 'dashboard' ? 'dashboard' : 'map');
+    setSidebarOpen(next === 'journey');
+  }
+
+  // The tour opens the sidebar for the steps about it, and puts it away again
+  // where it would cover the map.
+  useEffect(() => {
+    function onTour(e: Event) {
+      const open = (e as CustomEvent<boolean>).detail;
+      if (open || drawer) setSidebarOpen(open);
+    }
+    window.addEventListener('lah:tutorial-sidebar', onTour);
+    return () => window.removeEventListener('lah:tutorial-sidebar', onTour);
+  }, [drawer]);
+
   // UI preferences applied to the scoped `.lah-root` element.
   const theme = useLaHistorySettings((s) => s.theme);
   const animations = useLaHistorySettings((s) => s.animations);
@@ -36,20 +88,20 @@ export function LaHistoryApp() {
   const themeAttr = theme === 'light' ? 'light' : 'dark';
   const mapDark = theme === 'dark';
 
+  // Rem sizes follow the page's root, so that is where the Font Size setting goes.
+  useLayoutEffect(() => {
+    if (fontSize === BASE_FONT_SIZE) return;
+    const root = document.documentElement;
+    root.style.fontSize = `${(fontSize / BASE_FONT_SIZE) * 100}%`;
+    return () => {
+      root.style.removeProperty('font-size');
+    };
+  }, [fontSize]);
+
   // Global `?` toggles the keyboard-shortcuts overlay.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.key !== '?') return;
-      const t = e.target as HTMLElement | null;
-      if (
-        t &&
-        (t.tagName === 'INPUT' ||
-          t.tagName === 'TEXTAREA' ||
-          t.tagName === 'SELECT' ||
-          t.isContentEditable)
-      ) {
-        return;
-      }
+      if (e.key !== '?' || isTyping(e.target)) return;
       e.preventDefault();
       setShortcutsOpen((o) => !o);
     }
@@ -73,7 +125,7 @@ export function LaHistoryApp() {
       >
         <Navbar
           view={view}
-          onViewChange={setView}
+          onViewChange={showView}
           onOpenSettings={() => setSettingsOpen(true)}
           onOpenShortcuts={() => setShortcutsOpen(true)}
         />
@@ -81,23 +133,34 @@ export function LaHistoryApp() {
         {view === 'map' ? (
           <MapScreen
             selectedLocationId={selectedLocationId}
-            onSelect={(id) => setSelectedLocationId(id)}
+            sidebarOpen={sidebarOpen}
+            onSidebarOpenChange={setSidebarOpen}
+            onSelect={selectLocation}
             onClose={() => setSelectedLocationId(null)}
             onOpenQuiz={(id) => setQuizLocationId(id)}
             onOpenConceptMap={(eraOrder) => setConceptMapEra(eraOrder)}
           />
         ) : (
-          <div style={{ paddingTop: 'var(--nav-height)' }}>
+          <div className="dashboard-view" style={{ paddingTop: 'var(--nav-height)' }}>
             <Dashboard
               onOpenConceptMap={(eraOrder) => setConceptMapEra(eraOrder)}
-              onGoToMap={() => setView('map')}
+              onGoToMap={() => showView('map')}
               onOpenLocation={(id) => {
-                setSelectedLocationId(id);
-                setView('map');
+                showView('map');
+                selectLocation(id);
               }}
             />
           </div>
         )}
+
+        {phone ? (
+          <TabBar
+            current={tab}
+            onTab={openTab}
+            onOpenHelp={() => setShortcutsOpen(true)}
+            onOpenSettings={() => setSettingsOpen(true)}
+          />
+        ) : null}
 
         {conceptMapEra != null ? (
           <ConceptMapView
@@ -118,7 +181,11 @@ export function LaHistoryApp() {
         {settingsOpen ? (
           <SettingsPanel
             onClose={() => setSettingsOpen(false)}
-            onReplayTutorial={() => setTutorialForce(true)}
+            onReplayTutorial={() => {
+              // The tour points at the map, so that has to be what's showing.
+              showView('map');
+              setTutorialForce(true);
+            }}
           />
         ) : null}
 

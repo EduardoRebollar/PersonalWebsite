@@ -1,5 +1,17 @@
 @import "tailwindcss";
 
+/* Arrows, ticks and shapes for the code font, which has none of its own (see app/fonts.ts).
+ * Letters are left out on purpose: they come from the device's code font. */
+@font-face {
+  font-family: 'JetBrains Mono Symbols';
+  src: local(Arial);
+  unicode-range: U+2190-2BFF;
+  ascent-override: 75.79%;
+  descent-override: 22.29%;
+  line-gap-override: 0%;
+  size-adjust: 134.59%;
+}
+
 /* -----------------------------------------------------------------------------
  * Design tokens — shadcn-style palette (dark-only).
  * Legacy custom tokens (--color-base, --color-fg, etc.) are aliased in the

@@ -1,11 +1,12 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { cn } from '@/lib/cn';
 import { eras } from '@/content/data/laHistory/eras';
 import { locations } from '@/content/data/laHistory/locations';
 import { isEraUnlocked, locationsInEra } from '@/lib/laHistory/gamification';
 import { ERA_META, badgeIcon } from '@/lib/laHistory/display';
+import { useGameLayout } from '@/lib/laHistory/layout';
 import { useLaHistoryStore } from '@/stores/useLaHistoryStore';
 import type { Location } from '@/types/laHistory';
 
@@ -28,6 +29,12 @@ export function Sidebar({
   const quizPasses = useLaHistoryStore((s) => s.quizPasses);
   const conceptMaps = useLaHistoryStore((s) => s.conceptMaps);
   const badges = useLaHistoryStore((s) => s.badges);
+
+  // Hover text can't be reached with a finger, so there a badge is a button that
+  // spells itself out under the grid.
+  const { small } = useGameLayout();
+  const [openBadge, setOpenBadge] = useState<string | null>(null);
+  const badge = small ? badges.find((b) => b.id === openBadge) : undefined;
 
   const visitedCount = useMemo(
     () => Object.values(visited).filter(Boolean).length,
@@ -69,6 +76,7 @@ export function Sidebar({
             <div className="sidebar-ring-text">
               <span className="sidebar-ring-pct">{completionPct}%</span>
             </div>
+            {small ? <span className="sidebar-ring-label">Complete</span> : null}
           </div>
         </div>
         <div className="sidebar-points">
@@ -170,7 +178,19 @@ export function Sidebar({
                 No badges earned yet — keep exploring!
               </span>
             ) : (
-              badges.map((b) => (
+              badges.map((b) =>
+                small ? (
+                  <button
+                    key={b.id}
+                    type="button"
+                    className={cn('badge-item', openBadge === b.id && 'active')}
+                    aria-expanded={openBadge === b.id}
+                    onClick={() => setOpenBadge(openBadge === b.id ? null : b.id)}
+                  >
+                    <span className="badge-icon">{badgeIcon(b.id)}</span>
+                    <span className="badge-name">{b.name}</span>
+                  </button>
+                ) : (
                 <div
                   key={b.id}
                   className="badge-item"
@@ -179,9 +199,15 @@ export function Sidebar({
                   <div className="badge-icon">{badgeIcon(b.id)}</div>
                   <span className="badge-name">{b.name}</span>
                 </div>
-              ))
+                ),
+              )
             )}
           </div>
+          {badge ? (
+            <p className="badge-note" role="status">
+              <strong>{badge.name}:</strong> {badge.description}
+            </p>
+          ) : null}
         </div>
       </div>
     </aside>

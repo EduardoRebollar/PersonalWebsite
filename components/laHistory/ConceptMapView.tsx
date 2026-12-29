@@ -2,11 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ElementDefinition } from 'cytoscape';
+import { Maximize, Redo2, RotateCw, Trash2, Undo2 } from 'lucide-react';
 
 import { cn } from '@/lib/cn';
 import { eras, eraByOrder } from '@/content/data/laHistory/eras';
 import { ERA_META } from '@/lib/laHistory/display';
+import { useGameLayout } from '@/lib/laHistory/layout';
 import { playSfx } from '@/lib/laHistory/sfx';
+import { useKeyboardInset } from '@/lib/laHistory/useKeyboardInset';
 import {
   INSIGHT_MAX_USES,
   POINTS,
@@ -23,7 +26,8 @@ import type {
 } from '@/types/laHistory';
 import { ConceptMapCanvas } from './ConceptMapCanvas';
 import { ConceptMapChat } from './ConceptMapChat';
-import { TutorialTour, CM_STEPS } from './Tutorial';
+import { Sheet } from './Sheet';
+import { TutorialTour, cmSteps } from './Tutorial';
 import type { CyApi } from './ConceptMapInner';
 
 const CM_TUTORIAL_KEY = 'la-history:cm_tutorial_completed';
@@ -62,13 +66,12 @@ function isEdgeEl(el: ElementDefinition): boolean {
 function shortLabel(s: string): string {
   return s.length > 22 ? `${s.slice(0, 21)}…` : s;
 }
-function jitteredPosition(graph: ConceptMapGraph): Pos {
-  const ps = graph.elements
-    .map((el) => (el as { position?: Pos }).position)
-    .filter((p): p is Pos => !!p);
-  const cx = ps.length ? ps.reduce((a, p) => a + p.x, 0) / ps.length : 0;
-  const cy = ps.length ? ps.reduce((a, p) => a + p.y, 0) / ps.length : 0;
-  return { x: cx + (Math.random() - 0.5) * 120, y: cy + (Math.random() - 0.5) * 120 };
+/** Where a tap landed, moved in from the right and bottom edges so the card fits. */
+function besideNode(pos: Pos, width: number, height: number) {
+  return {
+    left: `min(${pos.x}px, calc(100% - ${width}px))`,
+    top: `min(${pos.y}px, calc(100% - ${height}px))`,
+  };
 }
 
 export function ConceptMapView({
@@ -96,10 +99,23 @@ export function ConceptMapView({
   const [graph, setGraph] = useState<ConceptMapGraph>(
     () => conceptMap?.graph ?? emptyGraph(),
   );
-  // Undo/redo history — read only through the setters' callback args
-  // (no toolbar buttons; Ctrl+Z / Ctrl+Shift+Z drive it, like the original).
-  const [, setPastStack] = useState<ConceptMapGraph[]>([]);
-  const [, setFutureStack] = useState<ConceptMapGraph[]>([]);
+  // Undo/redo history: Ctrl+Z / Ctrl+Shift+Z, like the original, and buttons on
+  // small screens, where there may be no keyboard.
+  const [past, setPast] = useState<ConceptMapGraph[]>([]);
+  const [future, setFuture] = useState<ConceptMapGraph[]>([]);
+
+  // The palette, the tutor and the feedback are columns on a big screen. As it
+  // narrows, first the tutor and then the others become sheets over the canvas.
+  const { small, drawer, sheets, touch } = useGameLayout();
+  const [sheet, setSheet] = useState<'add' | 'tutor' | 'results' | null>(null);
+  const closeSheet = useCallback(() => setSheet(null), []);
+  const tutorInSheet = drawer || sheets;
+  const tourSteps = useMemo(
+    () => cmSteps({ sheets, tutorInSheet, touch }),
+    [sheets, tutorInSheet, touch],
+  );
+  const overlay = useRef<HTMLDivElement>(null);
+  useKeyboardInset(overlay);
 
   const [pendingSource, setPendingSource] = useState<string | null>(null);
   const [contextMenu, setContextMenu] = useState<
@@ -119,7 +135,7 @@ export function ConceptMapView({
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [savedFlash, setSavedFlash] = useState(false);
 
-  const apiRef = useRef<CyApi | null>(null);
+  const [api, setApi] = useState<CyApi | null>(null);
 
   // Concept-map walkthrough — auto-shows the first time the map opens, and is
   // replayable via the header "?" button (mirrors the original CM tour).
@@ -160,8 +176,8 @@ export function ConceptMapView({
 
   const commit = useCallback(
     (next: ConceptMapGraph) => {
-      setPastStack((p) => [...p, cloneGraph(graph)].slice(-HISTORY_LIMIT));
-      setFutureStack([]);
+      setPast((p) => [...p, cloneGraph(graph)].slice(-HISTORY_LIMIT));
+      setFuture([]);
       setGraph(next);
       saveConceptMap(eraOrder, next);
     },
@@ -186,12 +202,12 @@ export function ConceptMapView({
               borderColor: color,
               ...(crossEra ? { cross_era: true } : {}),
             },
-            position: jitteredPosition(graph),
+            position: api?.freeSpot() ?? { x: 0, y: 0 },
           },
         ],
       });
     },
-    [graph, commit],
+    [graph, commit, api],
   );
 
   const addCustomNode = useCallback(
@@ -211,12 +227,12 @@ export function ConceptMapView({
               color: '#7c4daf',
               borderColor: '#a070d0',
             },
-            position: jitteredPosition(graph),
+            position: api?.freeSpot() ?? { x: 0, y: 0 },
           },
         ],
       });
     },
-    [graph, commit],
+    [graph, commit, api],
   );
 
   const addEdge = useCallback(
@@ -278,28 +294,24 @@ export function ConceptMapView({
   );
 
   const undo = useCallback(() => {
-    setPastStack((past) => {
-      if (past.length === 0) return past;
-      const prev = past[past.length - 1]!;
-      playSfx('undo');
-      setFutureStack((f) => [...f, cloneGraph(graph)]);
-      setGraph(prev);
-      saveConceptMap(eraOrder, prev);
-      return past.slice(0, -1);
-    });
-  }, [graph, saveConceptMap, eraOrder]);
+    const prev = past.at(-1);
+    if (!prev) return;
+    playSfx('undo');
+    setPast(past.slice(0, -1));
+    setFuture([...future, cloneGraph(graph)]);
+    setGraph(prev);
+    saveConceptMap(eraOrder, prev);
+  }, [past, future, graph, saveConceptMap, eraOrder]);
 
   const redo = useCallback(() => {
-    setFutureStack((future) => {
-      if (future.length === 0) return future;
-      const next = future[future.length - 1]!;
-      playSfx('undo');
-      setPastStack((p) => [...p, cloneGraph(graph)]);
-      setGraph(next);
-      saveConceptMap(eraOrder, next);
-      return future.slice(0, -1);
-    });
-  }, [graph, saveConceptMap, eraOrder]);
+    const next = future.at(-1);
+    if (!next) return;
+    playSfx('undo');
+    setFuture(future.slice(0, -1));
+    setPast([...past, cloneGraph(graph)]);
+    setGraph(next);
+    saveConceptMap(eraOrder, next);
+  }, [past, future, graph, saveConceptMap, eraOrder]);
 
   const commitPositions = useCallback(
     (elements: ElementDefinition[]) => {
@@ -341,7 +353,7 @@ export function ConceptMapView({
     clearOverlays();
   }, []);
 
-  // Keyboard: undo/redo/escape.
+  // Keyboard: undo/redo/delete/escape.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       const t = e.target as HTMLElement | null;
@@ -356,12 +368,24 @@ export function ConceptMapView({
         } else if (crossEraOpen || customOpen) {
           setCrossEraOpen(false);
           setCustomOpen(false);
+        } else if (sheet) {
+          setSheet(null);
         } else {
           closeMap();
         }
         return;
       }
       if (locked) return;
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        const target = contextMenu ?? api?.selected();
+        if (!target) return;
+        e.preventDefault();
+        setPendingSource(null);
+        clearOverlays();
+        if (target.kind === 'node') removeNode(target.id);
+        else removeEdge(target.id);
+        return;
+      }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault();
         if (e.shiftKey) redo();
@@ -370,7 +394,21 @@ export function ConceptMapView({
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [contextMenu, edgePopup, pendingSource, crossEraOpen, customOpen, locked, undo, redo, closeMap]);
+  }, [
+    contextMenu,
+    edgePopup,
+    pendingSource,
+    crossEraOpen,
+    customOpen,
+    sheet,
+    api,
+    locked,
+    undo,
+    redo,
+    removeNode,
+    removeEdge,
+    closeMap,
+  ]);
 
   async function fetchInsight() {
     setStatusMsg(null);
@@ -460,6 +498,7 @@ export function ConceptMapView({
       if (outcome.newBadges.length > 0) {
         window.setTimeout(() => playSfx('badge-earned'), 850);
       }
+      if (sheets) setSheet('results');
     } catch {
       setStatusMsg('Network error submitting your map.');
     } finally {
@@ -509,8 +548,194 @@ export function ConceptMapView({
       ? `Add at least ${MIN_EDGES_TO_SUBMIT} connections to submit`
       : '';
 
+  const toSubmit = MIN_EDGES_TO_SUBMIT - edgeCount;
+  const press = touch ? 'Tap' : 'Click';
+  const labelOf = (id: string) =>
+    dataOf(graph.elements.find((e) => dataOf(e).id === id) ?? { data: {} }).label ?? '';
+
+  const toSubmitText = `${toSubmit} more connection${toSubmit === 1 ? '' : 's'} to submit`;
+
+  const tutorButton = (
+    <button
+      type="button"
+      id="cm-tutor-btn"
+      className="cm-btn cm-btn-secondary"
+      onClick={() => setSheet('tutor')}
+    >
+      🎓 Tutor
+    </button>
+  );
+
+  const statusLine = statusMsg ? (
+    <div
+      role="status"
+      style={{
+        padding: '8px 18px',
+        fontSize: '0.8rem',
+        color: 'var(--danger)',
+        borderTop: '1px solid var(--border)',
+      }}
+    >
+      {statusMsg}
+    </div>
+  ) : null;
+
+  const palette = (
+    <aside id="cm-palette" className="cm-palette" aria-label="Location palette">
+      <div className="cm-palette-section cm-section--era">
+        <h4 className="cm-palette-heading">
+          <span className="cm-section-icon" aria-hidden>
+            📍
+          </span>
+          Era Locations
+        </h4>
+        {visitedEraLocs.length === 0 ? (
+          <p className="cm-palette-empty">
+            Visit locations on the map to add them here.
+          </p>
+        ) : (
+          visitedEraLocs.map((loc) => {
+            const added = onCanvas.has(`loc-${loc.id}`);
+            return (
+              <div className="cm-palette-item" key={loc.id}>
+                <span
+                  className="cm-palette-dot"
+                  style={{ background: ERA_META[loc.era].color }}
+                  aria-hidden
+                />
+                <span
+                  className={cn('cm-palette-item-name', added && 'on-map')}
+                  title={loc.name}
+                >
+                  {loc.name}
+                </span>
+                <button
+                  type="button"
+                  className="cm-btn cm-btn-secondary cm-palette-add-btn"
+                  disabled={locked || added}
+                  onClick={() => addLocationNode(loc)}
+                  aria-label={`Add ${loc.name}`}
+                >
+                  +
+                </button>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      <div className="cm-palette-section cm-section--cross">
+        <h4 className="cm-palette-heading">
+          <span className="cm-section-icon" aria-hidden>
+            🔗
+          </span>
+          Cross-Era
+        </h4>
+        <button
+          type="button"
+          className="cm-palette-action-btn cm-palette-action-btn--cross"
+          disabled={locked || crossEraLocs.length === 0}
+          onClick={() => {
+                setSheet(null);
+                setCrossEraOpen(true);
+              }}
+        >
+          <span className="cm-action-plus" aria-hidden>
+            ＋
+          </span>
+          Add from another era
+        </button>
+      </div>
+
+      <div className="cm-palette-section cm-section--custom">
+        <h4 className="cm-palette-heading">
+          <span className="cm-section-icon" aria-hidden>
+            ✦
+          </span>
+          Custom Nodes
+        </h4>
+        <button
+          type="button"
+          className="cm-palette-action-btn cm-palette-action-btn--custom"
+          disabled={locked}
+          onClick={() => {
+                setSheet(null);
+                setCustomOpen(true);
+              }}
+        >
+          <span className="cm-action-plus" aria-hidden>
+            ＋
+          </span>
+          Create custom node
+        </button>
+        {customNodes.map((n) => (
+          <div className="cm-custom-palette-item" key={n.id}>
+            <span className="cm-custom-palette-dot" aria-hidden />
+            <span className="cm-custom-palette-name on-map" title={n.label}>
+              {n.label}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      <div className="cm-instructions">
+        <strong>💡 Quick Start</strong>
+        <div className="cm-steps">
+          <div className="cm-step">
+            <span className="cm-step-n">1</span>
+            <span>
+              {press} <strong>+</strong> beside a location to add it
+            </span>
+          </div>
+          <div className="cm-step">
+            <span className="cm-step-n">2</span>
+            <span>
+              {press} a node, then <strong>Start connection</strong>
+            </span>
+          </div>
+          <div className="cm-step">
+            <span className="cm-step-n">3</span>
+            <span>{press} the destination node</span>
+          </div>
+          <div className="cm-step">
+            <span className="cm-step-n">4</span>
+            <span>Describe the relationship, then add it</span>
+          </div>
+        </div>
+        <div className="cm-instructions-tip">
+          {press} any edge to edit its label or delete it
+        </div>
+      </div>
+    </aside>
+  );
+
+  const feedback = evaluation ? (
+    <>
+      <div className="cm-edge-feedback-list">
+        {evaluation.edgeFeedback.map((ef, i) => (
+          <EdgeFeedbackItem key={i} ef={ef} />
+        ))}
+      </div>
+      <div className="cm-results-overall">
+        <span className="cm-results-overall-icon" aria-hidden>
+          📝
+        </span>
+        <span>{evaluation.overallComment}</span>
+      </div>
+      {evaluation.followUpQuestion ? (
+        <div className="cm-results-follow-up">
+          <span className="cm-results-follow-up-icon" aria-hidden>
+            ❓
+          </span>
+          <span>{evaluation.followUpQuestion}</span>
+        </div>
+      ) : null}
+    </>
+  ) : null;
+
   return (
     <div
+      ref={overlay}
       className="cm-overlay open"
       role="dialog"
       aria-modal="true"
@@ -525,7 +750,7 @@ export function ConceptMapView({
             <span className="cm-panel-title-icon" aria-hidden>
               🗺️
             </span>
-            <span>Concept Map</span>
+            <span className="cm-panel-title-text">Concept Map</span>
             <span className="cm-era-pill" style={{ background: meta.color }}>
               {era.name}
             </span>
@@ -554,127 +779,7 @@ export function ConceptMapView({
         </div>
 
         <div className="cm-body">
-          {/* Palette */}
-          <aside id="cm-palette" className="cm-palette" aria-label="Location palette">
-            <div className="cm-palette-section cm-section--era">
-              <h4 className="cm-palette-heading">
-                <span className="cm-section-icon" aria-hidden>
-                  📍
-                </span>
-                Era Locations
-              </h4>
-              {visitedEraLocs.length === 0 ? (
-                <p className="cm-palette-empty">
-                  Visit locations on the map to add them here.
-                </p>
-              ) : (
-                visitedEraLocs.map((loc) => {
-                  const added = onCanvas.has(`loc-${loc.id}`);
-                  return (
-                    <div className="cm-palette-item" key={loc.id}>
-                      <span
-                        className="cm-palette-dot"
-                        style={{ background: ERA_META[loc.era].color }}
-                        aria-hidden
-                      />
-                      <span
-                        className={cn('cm-palette-item-name', added && 'on-map')}
-                        title={loc.name}
-                      >
-                        {loc.name}
-                      </span>
-                      <button
-                        type="button"
-                        className="cm-btn cm-btn-secondary cm-palette-add-btn"
-                        disabled={locked || added}
-                        onClick={() => addLocationNode(loc)}
-                        aria-label={`Add ${loc.name}`}
-                      >
-                        +
-                      </button>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-
-            <div className="cm-palette-section cm-section--cross">
-              <h4 className="cm-palette-heading">
-                <span className="cm-section-icon" aria-hidden>
-                  🔗
-                </span>
-                Cross-Era
-              </h4>
-              <button
-                type="button"
-                className="cm-palette-action-btn cm-palette-action-btn--cross"
-                disabled={locked || crossEraLocs.length === 0}
-                onClick={() => setCrossEraOpen(true)}
-              >
-                <span className="cm-action-plus" aria-hidden>
-                  ＋
-                </span>
-                Add from another era
-              </button>
-            </div>
-
-            <div className="cm-palette-section cm-section--custom">
-              <h4 className="cm-palette-heading">
-                <span className="cm-section-icon" aria-hidden>
-                  ✦
-                </span>
-                Custom Nodes
-              </h4>
-              <button
-                type="button"
-                className="cm-palette-action-btn cm-palette-action-btn--custom"
-                disabled={locked}
-                onClick={() => setCustomOpen(true)}
-              >
-                <span className="cm-action-plus" aria-hidden>
-                  ＋
-                </span>
-                Create custom node
-              </button>
-              {customNodes.map((n) => (
-                <div className="cm-custom-palette-item" key={n.id}>
-                  <span className="cm-custom-palette-dot" aria-hidden />
-                  <span className="cm-custom-palette-name on-map" title={n.label}>
-                    {n.label}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            <div className="cm-instructions">
-              <strong>💡 Quick Start</strong>
-              <div className="cm-steps">
-                <div className="cm-step">
-                  <span className="cm-step-n">1</span>
-                  <span>
-                    Click <strong>+</strong> beside a location to add it
-                  </span>
-                </div>
-                <div className="cm-step">
-                  <span className="cm-step-n">2</span>
-                  <span>
-                    Click a node, then <strong>Start connection</strong>
-                  </span>
-                </div>
-                <div className="cm-step">
-                  <span className="cm-step-n">3</span>
-                  <span>Click the destination node</span>
-                </div>
-                <div className="cm-step">
-                  <span className="cm-step-n">4</span>
-                  <span>Describe the relationship, then add it</span>
-                </div>
-              </div>
-              <div className="cm-instructions-tip">
-                Click any edge to edit its label or delete it
-              </div>
-            </div>
-          </aside>
+          {sheets ? null : palette}
 
           {/* Canvas */}
           <div className={cn('cm-canvas-area', pendingSource && 'source-pending')}>
@@ -684,13 +789,13 @@ export function ConceptMapView({
               pendingSourceId={pendingSource}
               accentColor={meta.color}
               isDark={isDark}
+              largeType={small}
+              toolRoom={sheets ? 60 : 0}
               onNodeTap={onNodeTap}
               onEdgeTap={onEdgeTap}
               onBackgroundTap={onBackgroundTap}
               onCommitPositions={commitPositions}
-              onApiReady={(api) => {
-                apiRef.current = api;
-              }}
+              onApiReady={setApi}
             />
 
             <div className={cn('cm-empty-state', graph.elements.length > 0 && 'hidden')}>
@@ -698,8 +803,9 @@ export function ConceptMapView({
                 🕸️
               </div>
               <div className="cm-empty-state-text">
-                Add locations from the sidebar to start building your concept
-                map
+                {sheets
+                  ? 'Tap Add below to start building your concept map'
+                  : 'Add locations from the sidebar to start building your concept map'}
               </div>
             </div>
 
@@ -709,7 +815,7 @@ export function ConceptMapView({
                 className="cm-zoom-btn"
                 title="Zoom in"
                 aria-label="Zoom in"
-                onClick={() => apiRef.current?.zoomIn()}
+                onClick={() => api?.zoomIn()}
               >
                 +
               </button>
@@ -718,16 +824,52 @@ export function ConceptMapView({
                 className="cm-zoom-btn"
                 title="Zoom out"
                 aria-label="Zoom out"
-                onClick={() => apiRef.current?.zoomOut()}
+                onClick={() => api?.zoomOut()}
               >
                 −
               </button>
             </div>
 
+            {sheets ? (
+              <div className="cm-canvas-tools">
+                <button type="button" aria-label="Undo" disabled={locked || past.length === 0} onClick={undo}>
+                  <Undo2 aria-hidden />
+                </button>
+                <button type="button" aria-label="Redo" disabled={locked || future.length === 0} onClick={redo}>
+                  <Redo2 aria-hidden />
+                </button>
+                <button type="button" aria-label="Fit all nodes in view" onClick={() => api?.fit()}>
+                  <Maximize aria-hidden />
+                </button>
+                <button type="button" aria-label="Auto-arrange nodes" onClick={() => api?.layout()}>
+                  <RotateCw aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Clear all"
+                  disabled={locked || graph.elements.length === 0}
+                  onClick={() => commit(emptyGraph())}
+                >
+                  <Trash2 aria-hidden />
+                </button>
+              </div>
+            ) : null}
+
+            {small && pendingSource && !edgePopup ? (
+              <div className="cm-banner" role="status">
+                <span>
+                  Connecting from <strong>{labelOf(pendingSource)}</strong>. {press} another node.
+                </span>
+                <button type="button" className="cm-btn cm-btn-secondary" onClick={() => setPendingSource(null)}>
+                  Cancel
+                </button>
+              </div>
+            ) : null}
+
             {insightText ? (
               <div
                 className="cm-edge-popup visible"
-                style={{ left: 16, top: 16, width: 320 }}
+                style={{ left: 16, top: 16, width: 'min(320px, calc(100% - 32px))' }}
                 role="status"
               >
                 <span className="cm-edge-popup-label">💡 AI Hint</span>
@@ -748,10 +890,26 @@ export function ConceptMapView({
 
             {contextMenu ? (
               <div
-                className="cm-context-menu visible"
-                style={{ left: contextMenu.pos.x, top: contextMenu.pos.y }}
+                className={cn('cm-context-menu visible', sheets && 'docked')}
+                style={sheets ? undefined : besideNode(contextMenu.pos, small ? 262 : 200, small ? 112 : 100)}
                 role="menu"
               >
+                {sheets ? (
+                  <div className="cm-context-menu-title">
+                    <span>
+                      {labelOf(contextMenu.id) ||
+                        (contextMenu.kind === 'node' ? 'Node' : 'Connection')}
+                    </span>
+                    <button
+                      type="button"
+                      className="cm-close-btn"
+                      aria-label="Close menu"
+                      onClick={() => setContextMenu(null)}
+                    >
+                      ×
+                    </button>
+                  </div>
+                ) : null}
                 {contextMenu.kind === 'node' ? (
                   <>
                     <button
@@ -818,9 +976,14 @@ export function ConceptMapView({
 
             {edgePopup ? (
               <div
-                className="cm-edge-popup visible"
-                style={{ left: edgePopup.pos.x, top: edgePopup.pos.y }}
+                className={cn('cm-edge-popup visible', sheets && 'docked')}
+                style={sheets ? undefined : besideNode(edgePopup.pos, 310, 150)}
               >
+                {sheets ? (
+                  <p className="cm-edge-popup-between">
+                    {labelOf(edgePopup.source)} → {labelOf(edgePopup.target)}
+                  </p>
+                ) : null}
                 <label className="cm-edge-popup-label" htmlFor="cm-edge-label-input">
                   Relationship label
                 </label>
@@ -989,11 +1152,11 @@ export function ConceptMapView({
           </div>
 
           {/* Tutor */}
-          <ConceptMapChat eraOrder={eraOrder} graph={graph} />
+          {tutorInSheet ? null : <ConceptMapChat eraOrder={eraOrder} graph={graph} />}
         </div>
 
         {/* AI feedback results */}
-        {evaluation ? (
+        {evaluation && !sheets ? (
           <div className="cm-results-panel">
             <div className="cm-results-header">
               <div className="cm-results-header-title">
@@ -1006,122 +1169,204 @@ export function ConceptMapView({
                 {evaluation.synthesisScore}/100
               </span>
             </div>
-            <div className="cm-edge-feedback-list">
-              {evaluation.edgeFeedback.map((ef, i) => (
-                <EdgeFeedbackItem key={i} ef={ef} />
-              ))}
-            </div>
-            <div className="cm-results-overall">
-              <span className="cm-results-overall-icon" aria-hidden>
-                📝
-              </span>
-              <span>{evaluation.overallComment}</span>
-            </div>
-            {evaluation.followUpQuestion ? (
-              <div className="cm-results-follow-up">
-                <span className="cm-results-follow-up-icon" aria-hidden>
-                  ❓
-                </span>
-                <span>{evaluation.followUpQuestion}</span>
-              </div>
-            ) : null}
+            {feedback}
           </div>
         ) : null}
 
+        {sheets ? statusLine : null}
         {/* Footer */}
-        <div className="cm-panel-footer">
-          <div className="cm-footer-left">
-            <span className="cm-edge-count">
-              {nodeCount} nodes · {edgeCount} connections
-            </span>
-            <span className={cn('cm-save-indicator', savedFlash && 'visible')}>
-              ✓ Saved
-            </span>
-            <button
-              type="button"
-              className="cm-btn cm-btn-secondary"
-              title="Fit all nodes in view"
-              onClick={() => apiRef.current?.fit()}
-            >
-              ⤢ Fit
-            </button>
-            <button
-              type="button"
-              className="cm-btn cm-btn-secondary"
-              title="Auto-arrange nodes"
-              onClick={() => apiRef.current?.layout()}
-            >
-              ⟳ Auto-arrange
-            </button>
-            <button
-              type="button"
-              className="cm-btn cm-btn-secondary cm-clear-all-btn"
-              disabled={locked || graph.elements.length === 0}
-              onClick={() => commit(emptyGraph())}
-            >
-              Clear All
-            </button>
-            {!locked ? (
+        {sheets ? (
+          <div className="cm-panel-footer">
+            <p className="cm-footer-status">
+              <span>
+                {nodeCount} nodes · {edgeCount} connections
+              </span>
+              <span role="status">
+                {savedFlash ? '✓ Saved' : !locked && toSubmit > 0 ? toSubmitText : statusText}
+              </span>
+            </p>
+            {locked ? null : (
               <button
                 type="button"
-                id="cm-insight-btn"
-                className="cm-btn cm-btn-insight"
-                disabled={insightLoading || insightUsesLeft <= 0}
-                onClick={fetchInsight}
-                title={`Spend ${POINTS.insight} pts for a direct hint`}
-              >
-                {insightLoading
-                  ? 'Loading…'
-                  : `💡 AI Hint (${POINTS.insight} pts) — ${insightUsesLeft} left`}
-              </button>
-            ) : null}
-          </div>
-          <div className="cm-footer-right">
-            {!locked ? (
-              <button
-                type="button"
+                id="cm-add-btn"
                 className="cm-btn cm-btn-secondary"
-                onClick={flashSaved}
+                onClick={() => setSheet('add')}
               >
-                💾 Save
+                ＋ Add
               </button>
-            ) : null}
-            {!locked ? (
-              <div className="cm-submit-wrapper">
+            )}
+            {tutorButton}
+            {locked ? (
+              <button
+                type="button"
+                className="cm-btn cm-btn-primary"
+                onClick={() => setSheet('results')}
+              >
+                ✨ AI Feedback{evaluation ? ` · ${evaluation.synthesisScore}/100` : ''}
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  id="cm-insight-btn"
+                  className="cm-btn cm-btn-insight"
+                  disabled={insightLoading || insightUsesLeft <= 0}
+                  onClick={fetchInsight}
+                >
+                  {insightLoading ? 'Loading…' : '💡 AI Hint'}
+                  <small>
+                    {POINTS.insight} pts · {insightUsesLeft} left
+                  </small>
+                </button>
+                <button type="button" className="cm-btn cm-btn-secondary" onClick={flashSaved}>
+                  💾 Save
+                </button>
                 <button
                   type="button"
                   className="cm-btn cm-btn-primary"
-                  disabled={submitLoading || edgeCount < MIN_EDGES_TO_SUBMIT}
+                  disabled={submitLoading || toSubmit > 0}
                   onClick={submit}
                 >
                   {submitLoading ? 'Grading…' : 'Submit for Feedback'}
                 </button>
-                <span className="cm-submit-tooltip" role="tooltip">
-                  {submitTooltip}
-                </span>
-              </div>
-            ) : (
-              <span className="cm-status">Submitted ✓</span>
+              </>
             )}
           </div>
-        </div>
-
-        {statusMsg ? (
-          <div
-            role="status"
-            style={{
-              padding: '8px 18px',
-              fontSize: '0.8rem',
-              color: 'var(--danger)',
-              borderTop: '1px solid var(--border)',
-            }}
-          >
-            {statusMsg}
+        ) : (
+          <div className="cm-panel-footer">
+            <div className="cm-footer-left">
+              <span className="cm-edge-count">
+                {nodeCount} nodes · {edgeCount} connections
+              </span>
+              <span className={cn('cm-save-indicator', savedFlash && 'visible')}>
+                ✓ Saved
+              </span>
+              {small ? (
+                <>
+                  <button
+                    type="button"
+                    className="cm-btn cm-btn-secondary cm-icon-btn"
+                    aria-label="Undo"
+                    disabled={locked || past.length === 0}
+                    onClick={undo}
+                  >
+                    <Undo2 aria-hidden />
+                  </button>
+                  <button
+                    type="button"
+                    className="cm-btn cm-btn-secondary cm-icon-btn"
+                    aria-label="Redo"
+                    disabled={locked || future.length === 0}
+                    onClick={redo}
+                  >
+                    <Redo2 aria-hidden />
+                  </button>
+                </>
+              ) : null}
+              <button
+                type="button"
+                className="cm-btn cm-btn-secondary"
+                title="Fit all nodes in view"
+                onClick={() => api?.fit()}
+              >
+                ⤢ Fit
+              </button>
+              <button
+                type="button"
+                className="cm-btn cm-btn-secondary"
+                title="Auto-arrange nodes"
+                onClick={() => api?.layout()}
+              >
+                ⟳ Auto-arrange
+              </button>
+              <button
+                type="button"
+                className="cm-btn cm-btn-secondary cm-clear-all-btn"
+                disabled={locked || graph.elements.length === 0}
+                onClick={() => commit(emptyGraph())}
+              >
+                Clear All
+              </button>
+              {!locked ? (
+                <button
+                  type="button"
+                  id="cm-insight-btn"
+                  className="cm-btn cm-btn-insight"
+                  disabled={insightLoading || insightUsesLeft <= 0}
+                  onClick={fetchInsight}
+                  title={`Spend ${POINTS.insight} pts for a direct hint`}
+                >
+                  {insightLoading
+                    ? 'Loading…'
+                    : `💡 AI Hint (${POINTS.insight} pts) — ${insightUsesLeft} left`}
+                </button>
+              ) : null}
+            </div>
+            <div className="cm-footer-right">
+              {small && !locked && toSubmit > 0 ? (
+                <span className="cm-status">{toSubmitText}</span>
+              ) : null}
+              {tutorInSheet ? tutorButton : null}
+              {!locked ? (
+                <button
+                  type="button"
+                  className="cm-btn cm-btn-secondary"
+                  onClick={flashSaved}
+                >
+                  💾 Save
+                </button>
+              ) : null}
+              {!locked ? (
+                <div className="cm-submit-wrapper">
+                  <button
+                    type="button"
+                    className="cm-btn cm-btn-primary"
+                    disabled={submitLoading || edgeCount < MIN_EDGES_TO_SUBMIT}
+                    onClick={submit}
+                  >
+                    {submitLoading ? 'Grading…' : 'Submit for Feedback'}
+                  </button>
+                  <span className="cm-submit-tooltip" role="tooltip">
+                    {submitTooltip}
+                  </span>
+                </div>
+              ) : (
+                <span className="cm-status">Submitted ✓</span>
+              )}
+            </div>
           </div>
+        )}
+
+        {sheets ? null : statusLine}
+
+        {sheets ? (
+          <Sheet label="Add to your map" title="Add to your map" open={sheet === 'add'} onClose={closeSheet}>
+            {palette}
+          </Sheet>
+        ) : null}
+        {tutorInSheet ? (
+          <Sheet label="AI Tutor" open={sheet === 'tutor'} onClose={closeSheet}>
+            <ConceptMapChat eraOrder={eraOrder} graph={graph} onClose={closeSheet} />
+          </Sheet>
+        ) : null}
+        {sheets && evaluation ? (
+          <Sheet
+            label="AI Feedback"
+            title={
+              <>
+                ✨ AI Feedback{' '}
+                <span className="cm-synthesis-score">{evaluation.synthesisScore}/100</span>
+              </>
+            }
+            open={sheet === 'results'}
+            onClose={closeSheet}
+          >
+            <div className="cm-results-panel">{feedback}</div>
+          </Sheet>
         ) : null}
       </div>
 
-      <TutorialTour steps={CM_STEPS} open={cmTourOpen} onClose={closeCmTour} />
+      <TutorialTour steps={tourSteps} open={cmTourOpen} onClose={closeCmTour} />
     </div>
   );
 

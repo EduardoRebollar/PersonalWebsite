@@ -2,9 +2,11 @@
 
 import { useEffect } from 'react';
 import { cn } from '@/lib/cn';
+import { useGameLayout } from '@/lib/laHistory/layout';
 
 // Keyboard-shortcuts overlay — 1:1 port of the original `.shortcut-overlay`
-// (templates/base.html). Toggled by `?` / the navbar help button.
+// (templates/base.html). Toggled by `?` / the navbar help button. A touch screen
+// gets the same list as gestures.
 
 type Row = { keys: string[]; desc: string; context?: string; plus?: boolean };
 type Group = { label?: string; rows: Row[] };
@@ -35,6 +37,30 @@ const GROUPS: Group[] = [
   },
 ];
 
+const TOUCH_GROUPS: Group[] = [
+  {
+    label: 'Map',
+    rows: [
+      { keys: ['Drag'], desc: 'Move around the map' },
+      { keys: ['Pinch'], desc: 'Zoom in and out' },
+      { keys: ['Tap a pin'], desc: 'Open that place, or see how to unlock it' },
+      { keys: ['Tap a group'], desc: 'Pick from the places pinned close together' },
+      { keys: ['⤢'], desc: 'Show every pin again' },
+    ],
+  },
+  {
+    label: 'Concept Map',
+    rows: [
+      { keys: ['Tap a node'], desc: 'Connect it or remove it' },
+      { keys: ['Drag a node'], desc: 'Move it' },
+      { keys: ['Tap a line'], desc: 'Edit its label or delete it' },
+      { keys: ['↶', '↷'], desc: 'Undo and redo' },
+      { keys: ['⤢'], desc: 'Fit every node on screen' },
+      { keys: ['⟳'], desc: 'Auto-arrange the nodes' },
+    ],
+  },
+];
+
 export function KeyboardShortcuts({
   open,
   onClose,
@@ -42,6 +68,9 @@ export function KeyboardShortcuts({
   open: boolean;
   onClose: () => void;
 }) {
+  const { touch } = useGameLayout();
+  const title = touch ? 'Touch Controls' : 'Keyboard Shortcuts';
+
   useEffect(() => {
     if (!open) return;
     function onKey(e: KeyboardEvent) {
@@ -56,7 +85,7 @@ export function KeyboardShortcuts({
       className={cn('shortcut-overlay', open && 'open')}
       role="dialog"
       aria-modal="true"
-      aria-label="Keyboard shortcuts"
+      aria-label={title}
       aria-hidden={!open}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -64,18 +93,18 @@ export function KeyboardShortcuts({
     >
       <div className="shortcut-modal">
         <div className="shortcut-modal-header">
-          <span>Keyboard Shortcuts</span>
+          <span>{title}</span>
           <button
             type="button"
             className="settings-close"
-            aria-label="Close shortcuts"
+            aria-label={touch ? 'Close touch controls' : 'Close shortcuts'}
             onClick={onClose}
           >
             ×
           </button>
         </div>
         <div className="shortcut-body">
-          {GROUPS.map((group, gi) => (
+          {(touch ? TOUCH_GROUPS : GROUPS).map((group, gi) => (
             <div className="shortcut-group" key={gi}>
               {group.label ? (
                 <div className="shortcut-group-label">{group.label}</div>

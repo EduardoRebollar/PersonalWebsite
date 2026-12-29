@@ -386,20 +386,6 @@
   border-color: rgba(224, 184, 74, 0.7);
 }
 
-/* ---- Mobile: force centered layout ---- */
-@media (max-width: 600px) {
-  .lah-root #tutorial-tooltip {
-    top: 50% !important;
-    left: 50% !important;
-    transform: translate(-50%, -50%) !important;
-    width: calc(100vw - 32px) !important;
-    max-width: 360px;
-  }
-  .lah-root #tutorial-spotlight { outline: none; }
-  .lah-root #tutorial-arrow-svg,
-  .lah-root #tutorial-pulse-ring { display: none !important; }
-}
-
 /* ---- Reduced motion ---- */
 @media (prefers-reduced-motion: reduce) {
   .lah-root #tutorial-spotlight { transition: opacity 0.01ms !important; }

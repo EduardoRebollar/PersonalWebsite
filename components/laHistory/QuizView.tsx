@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { cn } from '@/lib/cn';
 import {
   PASSING_SCORE,
@@ -156,6 +156,12 @@ export function QuizView({ locationId, onClose }: Props) {
     return () => clearTimeout(t);
   }, [revealedCorrect, result, advance]);
 
+  // Whatever the last press revealed can be below the edge of a short screen.
+  const feedback = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (reveal || hasHint || hintError) feedback.current?.scrollIntoView({ block: 'nearest' });
+  }, [reveal, hasHint, hintError]);
+
   useEffect(() => {
     playSfx('quiz-open');
   }, []);
@@ -281,7 +287,8 @@ export function QuizView({ locationId, onClose }: Props) {
           />
         ) : (
           <>
-            <div className="quiz-body">
+            {/* Keyed so each question starts from the top. */}
+            <div key={index} className="quiz-body">
               <div className="quiz-question-counter">
                 Question {index + 1} of {total}
               </div>
@@ -318,7 +325,7 @@ export function QuizView({ locationId, onClose }: Props) {
                 ))}
               </div>
 
-              <div className="quiz-explanation-slot">
+              <div ref={feedback} className="quiz-explanation-slot">
                 {!reveal && hasHint ? (
                   <div className="quiz-hint-text">
                     <strong>Hint:</strong> {cachedHint}

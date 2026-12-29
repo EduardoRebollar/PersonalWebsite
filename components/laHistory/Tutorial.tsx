@@ -4,16 +4,21 @@
 // static/js/tutorial.js. A fixed overlay dims the page, a spotlight cutout
 // highlights the step's target element, a hand-drawn SVG arrow + pulse ring
 // point at it, and a parchment tooltip card explains it. Two tours share the
-// engine: the map walkthrough (MAIN_STEPS, auto-shown once) and the concept-map
-// walkthrough (CM_STEPS, shown when the concept map first opens).
+// engine: the map walkthrough (mainSteps, auto-shown once) and the concept-map
+// walkthrough (cmSteps, shown when the concept map first opens). Both are built
+// for the layout on screen, so they point at what is really there.
+//
+// There is no room beside anything on a phone, so there the card docks against
+// whichever edge of the screen is away from the thing it is describing.
 //
 // React owns the tooltip's text/dots/progress; an effect owns all geometry
 // (spotlight + tooltip + arrow + ring positioning), mirroring the original's
 // imperative measure-and-place logic. Geometry classes are applied via refs so
 // re-renders don't clobber them.
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { prefersReducedMotion } from '@/lib/motion';
+import { useGameLayout, type GameLayout } from '@/lib/laHistory/layout';
 import { playSfx } from '@/lib/laHistory/sfx';
 import { useLaHistorySettings } from '@/stores/useLaHistorySettings';
 import { useLaHistoryStore } from '@/stores/useLaHistoryStore';
@@ -29,14 +34,14 @@ export type TutorialStep = {
   placement: Placement;
   spotlightPadding: number;
   noArrow?: boolean;
-  /** Open the (collapsed) map sidebar before measuring this step. */
+  /** Open the map sidebar (a drawer or a tab on small screens) for this step. */
   ensureSidebar?: boolean;
   /** Selector to pulse-highlight while this step is active (CM AI-tools step). */
   highlight?: string;
 };
 
 /* ---- Map walkthrough ---- */
-export const MAIN_STEPS: TutorialStep[] = [
+const mainSteps = ({ phone, touch }: Pick<GameLayout, 'phone' | 'touch'>): TutorialStep[] => [
   {
     id: 'welcome',
     icon: '🗺️',
@@ -50,7 +55,7 @@ export const MAIN_STEPS: TutorialStep[] = [
     id: 'map',
     icon: '🏙️',
     title: 'Navigate the Map',
-    body: '<b>Drag</b> to pan around LA · <b>Scroll</b> to zoom in and out · <b>Click any marker</b> to explore that historical location.',
+    body: `<b>Drag</b> to pan around LA · <b>${touch ? 'Pinch' : 'Scroll'}</b> to zoom in and out · <b>${touch ? 'Tap' : 'Click'} any marker</b> to explore that historical location.`,
     targetSelector: '#map',
     placement: 'center',
     spotlightPadding: 0,
@@ -70,7 +75,7 @@ export const MAIN_STEPS: TutorialStep[] = [
     icon: '📊',
     title: 'Your Progress',
     body: "Track your <b>points</b>, visited locations, and overall completion here. The ring fills as you explore more of LA's history.",
-    targetSelector: '#sidebar',
+    targetSelector: phone ? '.sidebar-header' : '#sidebar',
     placement: 'right',
     spotlightPadding: 6,
     noArrow: true,
@@ -100,7 +105,7 @@ export const MAIN_STEPS: TutorialStep[] = [
     id: 'done',
     icon: '🎉',
     title: "You're Ready to Explore!",
-    body: 'Click any marker on the map to get started. Good luck, historian!',
+    body: `${touch ? 'Tap' : 'Click'} any marker on the map to get started. Good luck, historian!`,
     targetSelector: null,
     placement: 'center',
     spotlightPadding: 0,
@@ -108,7 +113,11 @@ export const MAIN_STEPS: TutorialStep[] = [
 ];
 
 /* ---- Concept-map walkthrough ---- */
-export const CM_STEPS: TutorialStep[] = [
+export const cmSteps = ({
+  sheets,
+  tutorInSheet,
+  touch,
+}: Pick<GameLayout, 'sheets' | 'touch'> & { tutorInSheet: boolean }): TutorialStep[] => [
   {
     id: 'cm-welcome',
     icon: '🕸️',
@@ -122,16 +131,20 @@ export const CM_STEPS: TutorialStep[] = [
     id: 'cm-palette',
     icon: '📍',
     title: 'Add Locations',
-    body: "Click <b>+</b> next to any location you've visited to place it on the canvas. Use <b>Cross-Era</b> to add locations from other eras.",
-    targetSelector: '#cm-palette',
-    placement: 'right',
+    body: `${
+      sheets
+        ? "<b>Add</b> lists the locations you've visited. Tap <b>+</b> to place one on the canvas."
+        : `${touch ? 'Tap' : 'Click'} <b>+</b> next to any location you've visited to place it on the canvas.`
+    } Use <b>Cross-Era</b> to add locations from other eras.`,
+    targetSelector: sheets ? '#cm-add-btn' : '#cm-palette',
+    placement: sheets ? 'top' : 'right',
     spotlightPadding: 8,
   },
   {
     id: 'cm-canvas',
     icon: '🔗',
     title: 'Connect the Dots',
-    body: '<b>Click a node</b> to open its menu → choose <em>Start connection</em> → click a second node. Label the relationship (e.g. <em>“both displaced by Mission system”</em>). Richer labels earn higher scores.',
+    body: `<b>${touch ? 'Tap' : 'Click'} a node</b> to open its menu → choose <em>Start connection</em> → ${touch ? 'tap' : 'click'} a second node. Label the relationship (e.g. <em>“both displaced by Mission system”</em>). Richer labels earn higher scores.`,
     targetSelector: '#cm-canvas',
     placement: 'center',
     spotlightPadding: 6,
@@ -140,7 +153,11 @@ export const CM_STEPS: TutorialStep[] = [
     id: 'cm-footer',
     icon: '💾',
     title: 'Save, Arrange & Submit',
-    body: '<b>Save</b> your work any time (auto-saves every 30 s). <b>Fit</b> re-centers the canvas. <b>Auto-arrange</b> tidies nodes. Once you have ≥ 3 connections and have passed all era quizzes, <b>Submit for Feedback</b> unlocks.',
+    body: `<b>Save</b> your work any time (auto-saves every 30 s). ${
+      sheets
+        ? 'The buttons on the canvas <b>undo</b>, <b>redo</b>, <b>fit</b> everything on screen and <b>auto-arrange</b> your nodes.'
+        : '<b>Fit</b> re-centers the canvas. <b>Auto-arrange</b> tidies nodes.'
+    } Once you have ≥ 3 connections and have passed all era quizzes, <b>Submit for Feedback</b> unlocks.`,
     targetSelector: '.cm-panel-footer',
     placement: 'top',
     spotlightPadding: 6,
@@ -150,9 +167,9 @@ export const CM_STEPS: TutorialStep[] = [
     id: 'cm-ai-tools',
     icon: '🤖',
     title: 'Two AI Tools, Two Different Roles',
-    body: '<b>🎓 AI Tutor</b> (right panel) guides your thinking with Socratic questions — it will never just hand you an answer.<br><br><b>💡 AI Hint</b> (footer, 15 pts) gives a direct, concrete suggestion about a connection you might be missing.<br><br>Use the Tutor to think things through; use Hints when you\'re genuinely stuck.',
-    targetSelector: '#cm-chat-panel',
-    placement: 'left',
+    body: `<b>🎓 AI Tutor</b> (${tutorInSheet ? 'the Tutor button' : 'right panel'}) guides your thinking with Socratic questions — it will never just hand you an answer.<br><br><b>💡 AI Hint</b> (footer, 15 pts) gives a direct, concrete suggestion about a connection you might be missing.<br><br>Use the Tutor to think things through; use Hints when you're genuinely stuck.`,
+    targetSelector: tutorInSheet ? '#cm-tutor-btn' : '#cm-chat-panel',
+    placement: tutorInSheet ? 'top' : 'left',
     spotlightPadding: 6,
     noArrow: true,
     highlight: '#cm-insight-btn',
@@ -161,7 +178,7 @@ export const CM_STEPS: TutorialStep[] = [
     id: 'cm-done',
     icon: '🎉',
     title: "You're Ready to Map History!",
-    body: 'Start with a few locations, connect them with meaningful labels, and listen to the tutor. The richer your reasoning, the higher your synthesis score. Good luck! <br><br>Missed something? Click the <b>?</b> button in the header to replay this tour any time.',
+    body: `Start with a few locations, connect them with meaningful labels, and listen to the tutor. The richer your reasoning, the higher your synthesis score. Good luck! <br><br>Missed something? ${touch ? 'Tap' : 'Click'} the <b>?</b> button in the header to replay this tour any time.`,
     targetSelector: '#cm-tour-btn',
     placement: 'left',
     spotlightPadding: 6,
@@ -234,7 +251,7 @@ function positionTooltip(
   z: number,
 ) {
   const gap = 14;
-  const tooltipW = 340; // keep in sync with #tutorial-tooltip width in tutorial.css
+  const tooltipW = tooltip.offsetWidth || 340;
   const tooltipH = tooltip.offsetHeight || 180;
   // Local-space viewport (offsetHeight / written styles are already local).
   const vw = window.innerWidth / z;
@@ -276,6 +293,30 @@ function positionTooltip(
   tooltip.style.transform = '';
 }
 
+/**
+ * Put the card against the edge furthest from its target (styles/touch.css draws each
+ * one), no taller than leaves the target in sight: past that, its text scrolls.
+ */
+function dockTooltip(tooltip: HTMLElement, targetRect: Rect) {
+  tooltip.style.top = '';
+  tooltip.style.left = '';
+  tooltip.style.transform = '';
+  const { innerWidth: vw, innerHeight: vh } = window;
+  if (vw > vh) {
+    tooltip.dataset.dock = targetRect.left + targetRect.width / 2 < vw / 2 ? 'right' : 'left';
+  } else {
+    const above = targetRect.top;
+    const below = vh - targetRect.top - targetRect.height;
+    tooltip.dataset.dock = above < below ? 'bottom' : 'top';
+    const room = Math.max(above, below) - 24;
+    // A target as big as the screen has no room beside it, so the card stands over it.
+    if (room > 240) {
+      tooltip.toggleAttribute('data-tight', tooltip.offsetHeight > room);
+      tooltip.style.maxHeight = `${room}px`;
+    }
+  }
+}
+
 type ArrowEls = {
   svg: SVGSVGElement;
   path: SVGPathElement;
@@ -289,14 +330,12 @@ function updateArrow(
   spotlight: HTMLElement,
   step: TutorialStep,
   reduced: boolean,
+  docked: boolean,
   z: number,
 ) {
   const { svg, path, head, dot } = els;
-  const isCentered =
-    !step.targetSelector ||
-    step.placement === 'center' ||
-    window.innerWidth < 600;
-  if (isCentered || reduced || step.noArrow) {
+  const isCentered = !step.targetSelector || step.placement === 'center';
+  if (isCentered || docked || reduced || step.noArrow) {
     svg.style.opacity = '0';
     return;
   }
@@ -404,10 +443,7 @@ function updatePulseRing(
   step: TutorialStep,
   reduced: boolean,
 ) {
-  const isCentered =
-    !step.targetSelector ||
-    step.placement === 'center' ||
-    window.innerWidth < 600;
+  const isCentered = !step.targetSelector || step.placement === 'center';
   if (isCentered || reduced || spotlight.classList.contains('tutorial-hidden')) {
     ring.style.display = 'none';
     return;
@@ -422,6 +458,11 @@ function updatePulseRing(
   ring.style.animation = '';
 }
 
+/** LaHistoryApp owns the sidebar; it only acts on `false` where the sidebar covers the map. */
+function showSidebar(open: boolean) {
+  window.dispatchEvent(new CustomEvent('lah:tutorial-sidebar', { detail: open }));
+}
+
 /* ---- The tour engine ---- */
 
 export function TutorialTour({
@@ -434,6 +475,7 @@ export function TutorialTour({
   onClose: () => void;
 }) {
   const animations = useLaHistorySettings((s) => s.animations);
+  const { small, sheets: docked } = useGameLayout();
   const [index, setIndex] = useState(0);
 
   const spotlightRef = useRef<HTMLDivElement | null>(null);
@@ -447,6 +489,7 @@ export function TutorialTour({
   const prevFocusRef = useRef<HTMLElement | null>(null);
 
   const reduced = animations !== 'normal' || prefersReducedMotion();
+  const usesSidebar = steps.some((s) => s.ensureSidebar);
 
   // Reset to the first step each time the tour opens (pure state adjustment).
   const [wasOpen, setWasOpen] = useState(open);
@@ -504,13 +547,16 @@ export function TutorialTour({
 
     function place() {
       if (!spotlight || !tooltip) return;
+      if (small && cur.targetSelector) {
+        document.querySelector(cur.targetSelector)?.scrollIntoView({ block: 'nearest' });
+      }
       positionSpotlight(spotlight, cur.targetSelector, cur.spotlightPadding, z);
 
-      const isCentered =
-        !cur.targetSelector ||
-        cur.placement === 'center' ||
-        window.innerWidth < 600;
+      const isCentered = !cur.targetSelector || cur.placement === 'center';
 
+      tooltip.removeAttribute('data-dock');
+      tooltip.removeAttribute('data-tight');
+      tooltip.style.maxHeight = '';
       if (isCentered) {
         tooltip.classList.add('tutorial-centered');
         tooltip.style.top = '';
@@ -519,7 +565,9 @@ export function TutorialTour({
       } else {
         tooltip.classList.remove('tutorial-centered');
         const targetEl = document.querySelector(cur.targetSelector!);
-        if (targetEl) {
+        if (targetEl && docked) {
+          dockTooltip(tooltip, readLocalRect(targetEl, z));
+        } else if (targetEl) {
           positionTooltip(
             tooltip,
             readLocalRect(targetEl, z),
@@ -555,22 +603,17 @@ export function TutorialTour({
 
       requestAnimationFrame(() => {
         if (svg && path && head && dot) {
-          updateArrow({ svg, path, head, dot }, tooltip, spotlight, cur, reduced, z);
+          updateArrow({ svg, path, head, dot }, tooltip, spotlight, cur, reduced, docked, z);
         }
         if (ring) updatePulseRing(ring, spotlight, cur, reduced);
       });
 
-      nextBtn?.focus();
+      nextBtn?.focus({ preventScroll: true });
     }
 
-    // Optionally open the sidebar first, then wait for its transition.
-    let timer: number | null = null;
-    if (cur.ensureSidebar) {
-      window.dispatchEvent(new CustomEvent('lah:tutorial-open-sidebar'));
-      timer = window.setTimeout(place, 360);
-    } else {
-      timer = window.setTimeout(place, 0);
-    }
+    // Open the sidebar for the steps about it, and wait for its transition.
+    if (usesSidebar) showSidebar(!!cur.ensureSidebar);
+    const timer = window.setTimeout(place, cur.ensureSidebar ? 360 : 0);
 
     // Highlight a secondary element (CM AI-tools step) while active.
     const highlightEl = cur.highlight
@@ -584,11 +627,16 @@ export function TutorialTour({
     window.addEventListener('resize', onResize);
 
     return () => {
-      if (timer) window.clearTimeout(timer);
+      window.clearTimeout(timer);
       window.removeEventListener('resize', onResize);
       highlightEl?.classList.remove('tutorial-hint-highlight');
     };
-  }, [open, index, step, reduced]);
+  }, [open, index, step, reduced, small, docked, usesSidebar]);
+
+  // However the tour ends, don't leave the sidebar over the map.
+  useEffect(() => {
+    if (open && usesSidebar) return () => showSidebar(false);
+  }, [open, usesSidebar]);
 
   // ---- Keyboard: arrows / Enter / Escape / focus trap ----
   useEffect(() => {
@@ -767,5 +815,8 @@ export function Tutorial({
     if (forceOpen) onForceClose();
   }
 
-  return <TutorialTour steps={MAIN_STEPS} open={open} onClose={close} />;
+  const { phone, touch } = useGameLayout();
+  const steps = useMemo(() => mainSteps({ phone, touch }), [phone, touch]);
+
+  return <TutorialTour steps={steps} open={open} onClose={close} />;
 }

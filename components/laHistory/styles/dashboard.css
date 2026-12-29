@@ -208,10 +208,13 @@
   border: 6px solid transparent;
   border-bottom-color: rgba(212,168,67,0.25);
 }
-.lah-root .era-card:hover .era-card-tip {
+.lah-root .era-card.has-open-tip .era-card-tip {
   display: flex;
 }
 @media (hover: hover) {
+  .lah-root .era-card:hover .era-card-tip {
+    display: flex;
+  }
   .lah-root .era-card:hover {
     transform: translateY(-3px);
     box-shadow: var(--shadow-lg);
@@ -529,12 +532,21 @@
   border-bottom-color: rgba(212,168,67,0.25);
 }
 
-.lah-root .hero-stat-points:hover .points-breakdown-tip,
-.lah-root .hero-stat-has-tip:hover .hero-stat-tip {
+.lah-root .hero-stat.has-open-tip .points-breakdown-tip,
+.lah-root .hero-stat.has-open-tip .hero-stat-tip,
+.lah-root .hero-stat:focus-visible .points-breakdown-tip,
+.lah-root .hero-stat:focus-visible .hero-stat-tip {
   display: flex;
+}
+@media (hover: hover) {
+  .lah-root .hero-stat-points:hover .points-breakdown-tip,
+  .lah-root .hero-stat-has-tip:hover .hero-stat-tip {
+    display: flex;
+  }
 }
 
 /* ---- Location map link button ---- */
+.lah-root .location-name-cell { display: contents; } /* a row of its own on small screens */
 .lah-root .loc-map-btn {
   display: inline-flex;
   align-items: center;

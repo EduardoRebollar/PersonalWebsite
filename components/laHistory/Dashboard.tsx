@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Image from 'next/image';
 import { cn } from '@/lib/cn';
 import { useOutsideClick } from '@/lib/useOutsideClick';
 import { eras } from '@/content/data/laHistory/eras';
@@ -11,6 +12,7 @@ import {
   locationsInEra,
 } from '@/lib/laHistory/gamification';
 import { ERA_META, badgeIcon } from '@/lib/laHistory/display';
+import { useGameLayout } from '@/lib/laHistory/layout';
 import { useLaHistoryStore } from '@/stores/useLaHistoryStore';
 import { useLaHistorySettings } from '@/stores/useLaHistorySettings';
 import type { ConceptMapGraph, EraKey, Location } from '@/types/laHistory';
@@ -61,6 +63,29 @@ export function Dashboard({ onOpenConceptMap, onGoToMap, onOpenLocation }: Props
   const showcaseRef = useRef<HTMLDivElement>(null);
   const closeBadge = useCallback(() => setOpenBadge(null), []);
   useOutsideClick(showcaseRef, closeBadge);
+  // The figures' and era cards' notes work the same way.
+  const [openTip, setOpenTip] = useState<string | null>(null);
+  useEffect(() => {
+    if (!openTip) return;
+    function onPress(e: PointerEvent) {
+      if (!(e.target as Element).closest('.has-open-tip')) setOpenTip(null);
+    }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') setOpenTip(null);
+    }
+    document.addEventListener('pointerdown', onPress);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPress);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [openTip]);
+  const tip = (id: string, className: string) => ({
+    className: cn(className, openTip === id && 'has-open-tip'),
+    onClick: () => setOpenTip(openTip === id ? null : id),
+  });
+
+  const { small, phone, touch } = useGameLayout();
   const [locSort, setLocSort] = useState<LocSort>('era');
   const [preview, setPreview] = useState<
     { src: string; name: string; x: number; y: number } | null
@@ -177,7 +202,7 @@ export function Dashboard({ onOpenConceptMap, onGoToMap, onOpenLocation }: Props
           <p>Your Los Angeles history journey</p>
         </div>
         <div className="hero-stats">
-          <div className="hero-stat hero-stat-has-tip hero-stat-completion" tabIndex={0}>
+          <div {...tip('complete', 'hero-stat hero-stat-has-tip hero-stat-completion')} tabIndex={0}>
             <div className="hero-completion-ring">
               <svg width="54" height="54" viewBox="0 0 52 52">
                 <circle className="hero-ring-bg" cx="26" cy="26" r="20" />
@@ -199,7 +224,7 @@ export function Dashboard({ onOpenConceptMap, onGoToMap, onOpenLocation }: Props
               <span>📍 {totalVisited} / {TOTAL} locations visited</span>
             </div>
           </div>
-          <div className="hero-stat hero-stat-points" tabIndex={0}>
+          <div {...tip('points', 'hero-stat hero-stat-points')} tabIndex={0}>
             <span className="hero-stat-value">{points}</span>
             <span className="hero-stat-label">Points</span>
             <div className="points-breakdown-tip">
@@ -207,7 +232,7 @@ export function Dashboard({ onOpenConceptMap, onGoToMap, onOpenLocation }: Props
               <span>📝 {quizPts} quiz pts</span>
             </div>
           </div>
-          <div className="hero-stat hero-stat-has-tip" tabIndex={0}>
+          <div {...tip('visited', 'hero-stat hero-stat-has-tip')} tabIndex={0}>
             <span className="hero-stat-value">{totalVisited}</span>
             <span className="hero-stat-label">Visited</span>
             <div className="hero-stat-tip">
@@ -215,7 +240,7 @@ export function Dashboard({ onOpenConceptMap, onGoToMap, onOpenLocation }: Props
               <span>⬜ {TOTAL - totalVisited} remaining</span>
             </div>
           </div>
-          <div className="hero-stat hero-stat-has-tip" tabIndex={0}>
+          <div {...tip('passed', 'hero-stat hero-stat-has-tip')} tabIndex={0}>
             <span className="hero-stat-value">{totalPassed}</span>
             <span className="hero-stat-label">Quizzes Passed</span>
             <div className="hero-stat-tip">
@@ -223,7 +248,7 @@ export function Dashboard({ onOpenConceptMap, onGoToMap, onOpenLocation }: Props
               <span>❌ {TOTAL - totalPassed} not yet passed</span>
             </div>
           </div>
-          <div className="hero-stat hero-stat-has-tip" tabIndex={0}>
+          <div {...tip('badges', 'hero-stat hero-stat-has-tip')} tabIndex={0}>
             <span className="hero-stat-value">{earnedCount}</span>
             <span className="hero-stat-label">Badges</span>
             <div className="hero-stat-tip">
@@ -246,7 +271,7 @@ export function Dashboard({ onOpenConceptMap, onGoToMap, onOpenLocation }: Props
           const unlocked = isEraUnlocked(era.order, { quizPasses, conceptMaps });
           const meta = ERA_META[era.key];
           return (
-            <div className={cn('era-card', era.key)} key={era.order}>
+            <div key={era.order} {...tip(era.key, cn('era-card', era.key))}>
               <div className="era-card-name">
                 Era {era.order}: {meta.label}
               </div>
@@ -391,89 +416,115 @@ export function Dashboard({ onOpenConceptMap, onGoToMap, onOpenLocation }: Props
           <option value="points">Points ↓</option>
         </select>
       </div>
-      <table className="location-table">
-        <thead>
-          <tr>
-            <th>Location</th>
-            <th>Era</th>
-            <th>Status</th>
-            <th>Quiz</th>
-            <th>Tries</th>
-            <th>Points</th>
-          </tr>
-        </thead>
-        <tbody>
+      {phone ? (
+        <ul className="location-list">
           {rows.map((r) => (
-            <tr
-              key={r.loc.id}
-              onMouseEnter={(e) =>
-                r.loc.imageUrl &&
-                setPreview({
-                  src: r.loc.imageUrl,
-                  name: r.loc.name,
-                  x: e.clientX,
-                  y: e.clientY,
-                })
-              }
-              onMouseMove={(e) =>
-                setPreview((p) => (p ? { ...p, x: e.clientX, y: e.clientY } : p))
-              }
-              onMouseLeave={() => setPreview(null)}
-            >
-              <td style={{ fontWeight: 500 }}>
+            <li key={r.loc.id} className="location-block">
+              {r.loc.imageUrl ? (
+                <Image src={r.loc.imageUrl} alt="" width={64} height={84} sizes="64px" />
+              ) : null}
+              <div className="location-block-name">
                 {r.loc.name}
                 {r.unlocked ? (
-                  <button
-                    type="button"
-                    className="loc-map-btn"
-                    title="View on map"
-                    onClick={() => onOpenLocation(r.loc.id)}
-                  >
+                  <button type="button" className="loc-map-btn" onClick={() => onOpenLocation(r.loc.id)}>
                     ↗ Map
                   </button>
                 ) : null}
-              </td>
-              <td>
+              </div>
+              <div className="location-block-line">
                 <span className={cn('era-badge', r.eraKey)}>{r.eraKey}</span>
-              </td>
-              <td>
-                {!r.unlocked ? (
-                  <span style={{ color: 'var(--era-locked)', fontSize: '0.8rem' }}>
-                    🔒 Locked
+                <span>
+                  <RowStatus row={r} />
+                </span>
+              </div>
+              <div className="location-block-line">
+                {r.unlocked ? (
+                  <span>
+                    Quiz: <RowQuiz row={r} />
                   </span>
-                ) : r.visited ? (
-                  <>
-                    <span className="status-dot visited" />
-                    Visited
-                  </>
-                ) : (
-                  <>
-                    <span className="status-dot unvisited" />
-                    Unvisited
-                  </>
-                )}
-              </td>
-              <td>
-                {r.quizPassed ? (
-                  <span className="quiz-passed-badge">✓ {r.quizScore}%</span>
-                ) : r.unlocked ? (
-                  <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>
-                    Not taken
-                  </span>
-                ) : (
-                  <span style={{ color: 'var(--border)' }}>—</span>
-                )}
-              </td>
-              <td style={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>
-                {r.attempts > 0 ? `${r.attempts}×` : '—'}
-              </td>
-              <td style={{ fontWeight: 600, color: 'var(--accent)' }}>
-                {r.points}
-              </td>
-            </tr>
+                ) : null}
+                {r.attempts > 0 ? <span>Tries: {r.attempts}</span> : null}
+                <strong>{r.points} pts</strong>
+              </div>
+            </li>
           ))}
-        </tbody>
-      </table>
+        </ul>
+      ) : (
+        <div className="location-table-box">
+          <table className="location-table">
+            <thead>
+              <tr>
+                <th>Location</th>
+                <th>Era</th>
+                <th>Status</th>
+                <th>Quiz</th>
+                <th>Tries</th>
+                <th>Points</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr
+                  key={r.loc.id}
+                  onPointerEnter={(e) =>
+                    e.pointerType === 'mouse' &&
+                    r.loc.imageUrl &&
+                    setPreview({
+                      src: r.loc.imageUrl,
+                      name: r.loc.name,
+                      x: e.clientX,
+                      y: e.clientY,
+                    })
+                  }
+                  onPointerMove={(e) =>
+                    setPreview((p) => (p ? { ...p, x: e.clientX, y: e.clientY } : p))
+                  }
+                  onPointerLeave={() => setPreview(null)}
+                >
+                  <td style={{ fontWeight: 500 }}>
+                    <div className="location-name-cell">
+                      {touch && r.loc.imageUrl ? (
+                        <Image
+                          className="loc-thumb"
+                          src={r.loc.imageUrl}
+                          alt=""
+                          width={44}
+                          height={44}
+                          sizes="44px"
+                        />
+                      ) : null}
+                      {r.loc.name}
+                      {r.unlocked ? (
+                        <button
+                          type="button"
+                          className="loc-map-btn"
+                          title="View on map"
+                          onClick={() => onOpenLocation(r.loc.id)}
+                        >
+                          ↗ Map
+                        </button>
+                      ) : null}
+                    </div>
+                  </td>
+                  <td>
+                    <span className={cn('era-badge', r.eraKey)}>{r.eraKey}</span>
+                  </td>
+                  <td>
+                    <RowStatus row={r} />
+                  </td>
+                  <td>
+                    <RowQuiz row={r} />
+                  </td>
+                  <td style={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>
+                    {r.attempts > 0 ? `${r.attempts}×` : '—'}
+                  </td>
+                  <td style={{ fontWeight: 600, color: 'var(--accent)' }}>{r.points}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       {/* Concept maps */}
       <h2 className="section-title">Concept Maps</h2>
@@ -539,7 +590,13 @@ export function Dashboard({ onOpenConceptMap, onGoToMap, onOpenLocation }: Props
 
               {unlocked ? (
                 <div className="cm-mini-preview">
-                  <CmMini nodes={nodes} edges={edges} color={meta.color} isDark={isDark} />
+                  <CmMini
+                    nodes={nodes}
+                    edges={edges}
+                    color={meta.color}
+                    isDark={isDark}
+                    numbered={small}
+                  />
                 </div>
               ) : null}
 
@@ -588,6 +645,28 @@ export function Dashboard({ onOpenConceptMap, onGoToMap, onOpenLocation }: Props
   );
 }
 
+type RowState = { unlocked: boolean; visited: boolean; quizPassed: boolean; quizScore: number };
+
+function RowStatus({ row }: { row: RowState }) {
+  if (!row.unlocked) {
+    return <span style={{ color: 'var(--era-locked)', fontSize: '0.8rem' }}>🔒 Locked</span>;
+  }
+  return (
+    <>
+      <span className={cn('status-dot', row.visited ? 'visited' : 'unvisited')} />
+      {row.visited ? 'Visited' : 'Unvisited'}
+    </>
+  );
+}
+
+function RowQuiz({ row }: { row: RowState }) {
+  if (row.quizPassed) return <span className="quiz-passed-badge">✓ {row.quizScore}%</span>;
+  if (row.unlocked) {
+    return <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>Not taken</span>;
+  }
+  return <span style={{ color: 'var(--border)' }}>—</span>;
+}
+
 function graphSummary(graph: ConceptMapGraph | undefined): {
   nodes: string[];
   edges: [number, number][];
@@ -616,65 +695,88 @@ function graphSummary(graph: ConceptMapGraph | undefined): {
   return { nodes, edges };
 }
 
+/**
+ * A picture of a saved map: its concepts in a ring, joined up. `numbered` puts
+ * numbers in the circles and the names in a list, because names that fit inside a
+ * circle are far too small to read on a phone.
+ */
 function CmMini({
   nodes,
   edges,
   color,
   isDark,
+  numbered,
 }: {
   nodes: string[];
   edges: [number, number][];
   color: string;
   isDark: boolean;
+  numbered: boolean;
 }) {
   if (nodes.length === 0) {
     return <div className="cm-mini-preview-empty">No concepts added yet</div>;
   }
+  const n = nodes.length;
+  // Full-size circles need a wider ring once there are more than nine.
+  const r = numbered ? Math.max(47, (n * 33) / (2 * Math.PI)) : 130 * 0.36;
   const W = 200;
-  const H = 130;
+  const H = numbered ? Math.ceil(2 * r + 36) : 130;
   const cx = W / 2;
   const cy = H / 2;
-  const n = nodes.length;
   const pos = nodes.map((_, i) => {
     if (n === 1) return { x: cx, y: cy };
     const angle = (2 * Math.PI * i) / n - Math.PI / 2;
-    const r = Math.min(W, H) * 0.36;
     return { x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) };
   });
   const nodeFill = isDark ? '#2e2820' : '#f8f4ec';
   const textFill = isDark ? '#d4c4a8' : '#5a4535';
   const edgeStroke = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)';
   return (
-    <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} xmlns="http://www.w3.org/2000/svg">
-      {edges.map(([s, t], i) =>
-        s < 0 || t < 0 || s >= n || t >= n ? null : (
-          <line
-            key={`e${i}`}
-            x1={pos[s]!.x}
-            y1={pos[s]!.y}
-            x2={pos[t]!.x}
-            y2={pos[t]!.y}
-            stroke={edgeStroke}
-            strokeWidth={1.5}
-          />
-        ),
-      )}
-      {nodes.map((label, i) => (
-        <g key={`n${i}`}>
-          <circle cx={pos[i]!.x} cy={pos[i]!.y} r={15} fill={nodeFill} stroke={color} strokeWidth={1.5} />
-          <text
-            x={pos[i]!.x}
-            y={pos[i]!.y}
-            textAnchor="middle"
-            dominantBaseline="middle"
-            fontSize={5.5}
-            fontFamily="sans-serif"
-            fill={textFill}
-          >
-            {label.length > 9 ? `${label.slice(0, 8)}…` : label}
-          </text>
-        </g>
-      ))}
-    </svg>
+    <>
+      <svg
+        width={W}
+        height={H}
+        viewBox={`0 0 ${W} ${H}`}
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden={numbered || undefined}
+      >
+        {edges.map(([s, t], i) =>
+          s < 0 || t < 0 || s >= n || t >= n ? null : (
+            <line
+              key={`e${i}`}
+              x1={pos[s]!.x}
+              y1={pos[s]!.y}
+              x2={pos[t]!.x}
+              y2={pos[t]!.y}
+              stroke={edgeStroke}
+              strokeWidth={1.5}
+            />
+          ),
+        )}
+        {nodes.map((label, i) => (
+          <g key={`n${i}`}>
+            <circle cx={pos[i]!.x} cy={pos[i]!.y} r={15} fill={nodeFill} stroke={color} strokeWidth={1.5} />
+            <text
+              x={pos[i]!.x}
+              y={pos[i]!.y}
+              textAnchor="middle"
+              dominantBaseline="middle"
+              fontSize={numbered ? 13 : 5.5}
+              fontFamily="sans-serif"
+              fill={textFill}
+            >
+              {numbered ? i + 1 : label.length > 9 ? `${label.slice(0, 8)}…` : label}
+            </text>
+          </g>
+        ))}
+      </svg>
+      {numbered ? (
+        <ol className="cm-mini-names">
+          {nodes.map((label, i) => (
+            <li key={i}>{label}</li>
+          ))}
+        </ol>
+      ) : null}
+    </>
   );
 }

@@ -49,9 +49,12 @@ function tutorToUi(m: TutorMessage, idx: number): UIMessage {
 export function ConceptMapChat({
   eraOrder,
   graph,
+  onClose,
 }: {
   eraOrder: number;
   graph: ConceptMapGraph;
+  /** Given when the tutor is a sheet over the map instead of a column beside it. */
+  onClose?: () => void;
 }) {
   const [draft, setDraft] = useState('');
   const voice = useVoiceInput((text) =>
@@ -105,7 +108,7 @@ export function ConceptMapChat({
 
   return (
     <aside id="cm-chat-panel" className="cm-chat-panel" aria-label="AI Tutor">
-      <div className="cm-chat-header">
+      <div className="cm-chat-header" data-sheet-header>
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" style={{ flexShrink: 0, opacity: 0.8 }} aria-hidden>
           <path
             d="M14 1H2C1.45 1 1 1.45 1 2v8c0 .55.45 1 1 1h2v3l3.5-3H14c.55 0 1-.45 1-1V2c0-.55-.45-1-1-1z"
@@ -137,6 +140,11 @@ export function ConceptMapChat({
             />
           </svg>
         </button>
+        {onClose ? (
+          <button type="button" className="cm-close-btn" aria-label="Close tutor" onClick={onClose}>
+            ×
+          </button>
+        ) : null}
       </div>
 
       <div className="cm-chat-messages">
@@ -147,8 +155,8 @@ export function ConceptMapChat({
             </div>
             <strong>AI Tutor</strong>
             I guide your thinking with questions — I won’t give answers
-            directly. Use the <strong>💡 AI Hint</strong> button below for
-            direct suggestions.
+            directly. Use the <strong>💡 AI Hint</strong> button{' '}
+            {onClose ? 'under the map' : 'below'} for direct suggestions.
           </div>
         ) : (
           messages.map((m) => {

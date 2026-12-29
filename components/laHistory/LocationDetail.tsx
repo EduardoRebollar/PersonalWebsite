@@ -1,23 +1,28 @@
 'use client';
 
-import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { cn } from '@/lib/cn';
 import {
   isLocationUnlocked,
   locationForId,
   quizForSlug,
 } from '@/lib/laHistory/gamification';
+import { isCovered, mapShortcut } from '@/lib/laHistory/keys';
+import { useGameLayout } from '@/lib/laHistory/layout';
 import { useTts } from '@/lib/laHistory/tts';
 import { playSfx } from '@/lib/laHistory/sfx';
 import { extractYouTubeId } from '@/lib/laHistory/youtube';
 import { useLaHistoryStore } from '@/stores/useLaHistoryStore';
 import { useLaHistorySettings } from '@/stores/useLaHistorySettings';
 import type { Location } from '@/types/laHistory';
+import { SheetDrag } from './sheetDrag';
 
 // Sliding right detail panel — 1:1 port of the original `.detail-panel`
 // (static/js/map.js openDetailPanel): era pill, image figure + lightbox,
 // description, historical timeline, YouTube video embed, and quiz actions.
-// TTS read-aloud + copy-link are added in Step 7.
+// TTS read-aloud + copy-link are added in Step 7. On an upright phone the panel
+// is a sheet that slides up from below: drag its top edge up to fill the screen,
+// or down to put it away.
 
 type Props = {
   locationId: number | null;
@@ -40,6 +45,13 @@ export function LocationDetail({ locationId, onClose, onOpenQuiz }: Props) {
   } | null>(null);
   const [videoPlaying, setVideoPlaying] = useState(false);
 
+  const { phone } = useGameLayout();
+  const panel = useRef<HTMLElement>(null);
+  const header = useRef<HTMLDivElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const drag = useRef<SheetDrag | null>(null);
+  const [tall, setTall] = useState(false);
+
   // Reset transient UI when the open location changes — the documented
   // "adjust state during render" pattern (avoids a setState-in-effect).
   const [prevLocationId, setPrevLocationId] = useState(locationId);
@@ -47,6 +59,7 @@ export function LocationDetail({ locationId, onClose, onOpenQuiz }: Props) {
     setPrevLocationId(locationId);
     setVideoPlaying(false);
     setLightbox(null);
+    setTall(false);
   }
 
   const location = useMemo<Location | undefined>(
@@ -74,21 +87,53 @@ export function LocationDetail({ locationId, onClose, onOpenQuiz }: Props) {
     }
   }, [location, isUnlocked, recordVisit]);
 
+  useEffect(() => {
+    if (!phone || !panel.current || !header.current) return;
+    const sheet = new SheetDrag(panel.current, header.current, {
+      canGrow: true,
+      onTall: setTall,
+      onClosing: () => playSfx('panel-close'),
+      onClose,
+    });
+    drag.current = sheet;
+    return () => {
+      sheet.destroy();
+      drag.current = null;
+    };
+  }, [phone, onClose]);
+
+  // Every place opens at the low size, from its top.
+  useLayoutEffect(() => {
+    drag.current?.reset();
+    body.current?.scrollTo(0, 0);
+  }, [locationId]);
+
   const closePanel = useCallback(() => {
+    if (drag.current) {
+      drag.current.close();
+      return;
+    }
     playSfx('panel-close');
     onClose();
   }, [onClose]);
 
+  // Esc closes, Q opens the quiz, T reads aloud.
   useEffect(() => {
     if (locationId == null && !lightbox) return;
     function onKey(e: KeyboardEvent) {
-      if (e.key !== 'Escape') return;
-      if (lightbox) setLightbox(null);
-      else closePanel();
+      if (e.key === 'Escape') {
+        if (lightbox) setLightbox(null);
+        else if (!isCovered()) closePanel();
+        return;
+      }
+      if (!location || lightbox) return;
+      const key = mapShortcut(e);
+      if (key === 'q' && quiz && !passedQuiz) onOpenQuiz(location.id);
+      else if (key === 't' && tts.supported) tts.toggle('desc', location.fullDescription);
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [locationId, lightbox, closePanel]);
+  }, [locationId, location, lightbox, closePanel, quiz, passedQuiz, onOpenQuiz, tts]);
 
   const open = locationId != null && location != null;
   const videoId = location?.videoUrl ? extractYouTubeId(location.videoUrl) : null;
@@ -99,13 +144,24 @@ export function LocationDetail({ locationId, onClose, onOpenQuiz }: Props) {
   return (
     <>
       <aside
+        ref={panel}
         className={cn('detail-panel', open && 'open')}
         role="dialog"
         aria-modal="false"
         aria-label={location?.name ?? 'Location details'}
-        aria-hidden={!open}
+        inert={!open}
       >
-        <div className="detail-panel-header">
+        <div ref={header} className="detail-panel-header">
+          {phone ? (
+            <button
+              type="button"
+              className="sheet-grip"
+              data-grip
+              aria-label={tall ? 'Make smaller' : 'Fill the screen'}
+              aria-expanded={tall}
+              onClick={() => drag.current?.toggle()}
+            />
+          ) : null}
           <span>
             {location ? (
               <span className={cn('era-badge', location.era)}>
@@ -125,7 +181,7 @@ export function LocationDetail({ locationId, onClose, onOpenQuiz }: Props) {
         </div>
 
         {location ? (
-          <div className="detail-panel-body">
+          <div ref={body} className="detail-panel-body">
             <div className="detail-era-header">
               <h2 className="detail-name">{location.name}</h2>
               <div className="detail-header-meta">
@@ -322,7 +378,7 @@ export function LocationDetail({ locationId, onClose, onOpenQuiz }: Props) {
         onClick={(e) => {
           if (e.target === e.currentTarget) setLightbox(null);
         }}
-        aria-hidden={!lightbox}
+        inert={!lightbox}
       >
         <div className="image-lightbox-box">
           <button
