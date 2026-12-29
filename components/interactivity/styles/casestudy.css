@@ -385,12 +385,20 @@
 /* Yellow means you can use it, and without JavaScript the walls and buttons do nothing. */
 @media (scripting: none) {
   .bp-cs .bp-grip,
+  .bp-cs .bp-hold,
+  .bp-cs .bp-shaft > *,
   .bp-cs button[type='button'],
   .bp-cs label.bp-years {
     display: none;
   }
-  .bp-cs :is(.bp-post, .bp-live) {
+  .bp-cs :is(.bp-post, .bp-live, .bp-shaft) {
     cursor: auto;
+  }
+  /* These name the rows. */
+  .bp-cs .bp-tower li button[type='button'] {
+    display: block;
+    color: var(--ink);
+    pointer-events: none;
   }
 }
 
@@ -795,6 +803,13 @@
   --h2: #82aaea;
   --h3: #4579cd;
 }
+/* Not on this floor. */
+.bp-cs .bp-p {
+  transition: opacity 0.4s;
+}
+.bp-cs .bp-p.gone {
+  opacity: 0;
+}
 /* One drawing at a time. */
 .bp-cs .bp-p > g {
   display: none;
@@ -1176,10 +1191,59 @@
   stroke: var(--ink);
   stroke-width: 4;
 }
-/* The building from the street: a name, 24 windows and three counts per floor. */
+/* Doors stand open while people walk to another floor's places. */
+.bp-cs .bp-floor-plan.open .bp-gap-door {
+  opacity: 0;
+}
+/* Where the plan stops when it's brought back into view: clear of the site's fixed header. */
+.bp-cs .bp-measure-plan {
+  scroll-margin-top: 74px;
+}
+/* A sideways drag pushes the wall, and any other touch still scrolls or zooms the page. Browsers only
+   look for this on the drawing itself, not on a shape inside it. */
+.bp-cs .bp-floor-plan {
+  touch-action: pan-y pinch-zoom;
+}
+/* The wall you can push, and its handle. */
+.bp-cs .bp-hold {
+  cursor: ew-resize;
+}
+.bp-cs .bp-hold rect {
+  fill: transparent;
+}
+.bp-cs .bp-hold circle {
+  fill: var(--yellow);
+  stroke: var(--floor);
+  stroke-width: 5;
+}
+.bp-cs .bp-hold path {
+  fill: none;
+  stroke: var(--on-yellow);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bp-cs .bp-hold .bp-hold-ring {
+  fill: none;
+  stroke: none;
+}
+.bp-cs .bp-hold:focus {
+  outline: 0;
+}
+.bp-cs .bp-hold:focus-visible .bp-hold-ring {
+  stroke: #fff;
+  stroke-width: 3;
+}
+/* The building from the street: a name, 24 windows and three counts per floor. The shaft stands
+   between the names and the windows. */
 .bp-cs .bp-tower {
   --floor-h: 24px;
+  --floor-gap: 20px;
+  --names: 250px;
+  --shaft: 60px;
   --columns: 48px 56px 88px;
+  /* The counts reach this far past the text, to end level with the plan's outer wall. */
+  --past: 6px;
   position: relative;
   margin: 24px 0 0 40px;
 }
@@ -1188,21 +1252,25 @@
 }
 .bp-cs .bp-tower li {
   display: grid;
-  grid-template-columns: 250px 60px minmax(0, 1fr) var(--columns);
+  grid-template-columns: var(--names) var(--shaft) minmax(0, 1fr) var(--columns);
   align-items: center;
   height: var(--floor-h);
-  margin-right: -6px;
+  margin-right: calc(-1 * var(--past));
 }
 .bp-cs .bp-tower .bp-first-outcome {
-  margin-top: 20px;
+  margin-top: var(--floor-gap);
 }
-.bp-cs .bp-tower li > span {
+.bp-cs .bp-tower li > button {
   justify-self: end;
+  height: var(--floor-h);
   padding: 0 14px 0 6px;
-  font-weight: 500;
-  font-size: 15.5px;
-  line-height: 1;
+  font: 500 15.5px/1 var(--text);
   white-space: nowrap;
+}
+@media (hover: hover) {
+  .bp-cs .bp-tower li > button:hover {
+    color: var(--yellow);
+  }
 }
 .bp-cs .bp-tower li > b {
   color: var(--soft);
@@ -1210,16 +1278,150 @@
   font: 500 16px/1 var(--text);
   font-variant-numeric: tabular-nums;
 }
-.bp-cs .bp-tower li > b:nth-last-child(3) {
-  grid-column: 4;
-}
-.bp-cs .bp-tower .bp-now > span {
+.bp-cs .bp-tower .bp-now > button {
+  color: var(--yellow);
   font-weight: 700;
   letter-spacing: -0.02em;
 }
 .bp-cs .bp-tower .bp-now > b {
   color: var(--ink);
   font-weight: 700;
+}
+/* One floor between the building's side walls, with a thin line for the slab under it. */
+.bp-cs .bp-windows {
+  grid-column: 3;
+  height: 100%;
+  border: solid var(--ink);
+  border-width: 0 5px;
+  background: linear-gradient(var(--thin), var(--thin)) 0 100% / 100% 1px no-repeat;
+}
+.bp-cs .bp-now > .bp-windows {
+  background: rgba(255, 255, 255, 0.16);
+}
+.bp-cs .bp-windows > span {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  place-items: center;
+  height: 100%;
+}
+.bp-cs .bp-windows i {
+  width: min(19px, 72%);
+  height: 14px;
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.bp-cs .bp-windows .i {
+  background: var(--ink);
+}
+.bp-cs .bp-windows .s {
+  background: repeating-linear-gradient(135deg, var(--ink) 0 1.5px, transparent 1.5px 5px);
+}
+.bp-cs .bp-windows .x {
+  background:
+    linear-gradient(to top right, transparent 46%, var(--ink) 46% 54%, transparent 54%),
+    linear-gradient(to bottom right, transparent 46%, var(--ink) 46% 54%, transparent 54%);
+}
+/* Dark until Tower adds `.on`, then lit floor by floor from the ground up. Only lighting up moves. */
+.bp-cs.anim-ok .bp-windows > span {
+  opacity: 0.12;
+}
+.bp-cs.anim-ok .bp-tower.on .bp-windows > span {
+  opacity: 1;
+  transition: opacity 0.5s ease-out calc((16 - var(--n)) * 60ms);
+}
+.bp-cs .bp-shaft {
+  position: absolute;
+  left: calc(var(--names) + 8px);
+  top: 0;
+  bottom: 0;
+  width: 44px;
+  border: solid var(--ink);
+  border-width: 0 4px;
+  background: var(--floor);
+  cursor: ns-resize;
+  touch-action: none;
+}
+/* The cable, up into the top of the shaft. */
+.bp-cs .bp-shaft::before {
+  content: '';
+  position: absolute;
+  left: calc(50% - 0.75px);
+  top: -20px;
+  bottom: 0;
+  width: 1.5px;
+  background: var(--thin);
+}
+.bp-cs .bp-shaft > * {
+  position: absolute;
+  top: 0;
+  transform: translateY(calc(var(--n) * var(--floor-h) + var(--gaps) * var(--floor-gap)));
+}
+/* Each floor's stop. */
+.bp-cs .bp-shaft > i {
+  left: calc(50% - 4.5px);
+  width: 9px;
+  height: 9px;
+  margin-top: calc(var(--floor-h) / 2 - 4.5px);
+  border: 2px solid var(--yellow);
+  border-radius: 50%;
+  background: var(--floor);
+}
+.bp-cs .bp-lift {
+  left: 1px;
+  right: 1px;
+  height: var(--floor-h);
+  border-radius: 2px;
+  background: var(--yellow);
+}
+.bp-cs.anim-ok .bp-lift {
+  transition: transform 0.55s cubic-bezier(0.5, 0, 0.1, 1);
+}
+.bp-cs .bp-lift svg {
+  display: block;
+  height: 100%;
+  margin: 0 auto;
+}
+.bp-cs .bp-lift path {
+  fill: none;
+  stroke: var(--on-yellow);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bp-cs .bp-roof {
+  position: relative;
+  height: 34px;
+  margin: 0 186px 0 calc(var(--names) + var(--shaft));
+}
+.bp-cs .bp-roof svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.bp-cs .bp-roof path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 5;
+  vector-effect: non-scaling-stroke;
+}
+/* The top of the lift shaft. */
+.bp-cs .bp-roof i {
+  position: absolute;
+  right: calc(100% + 8px);
+  bottom: 0;
+  width: 44px;
+  height: 26px;
+  border: 4px solid var(--ink);
+  border-bottom: 0;
+  background: var(--floor);
+}
+/* The ground the building stands on, from wall to wall of the room. */
+.bp-cs .bp-tower-ground {
+  height: 14px;
+  margin: 0 -48px 0 -88px;
+  border-top: 5px solid var(--ink);
+  background: repeating-linear-gradient(135deg, var(--ink) 0 2px, transparent 2px 8px);
 }
 /* Dimension lines down the left side, one per group of floors. */
 .bp-cs .bp-tower-group {
@@ -1266,7 +1468,7 @@
 }
 .bp-cs .bp-tower-columns {
   position: absolute;
-  right: -6px;
+  right: calc(-1 * var(--past));
   top: -4px;
   display: grid;
   grid-template-columns: var(--columns);
@@ -1698,6 +1900,24 @@
 @container bp-room (max-width: 1160px) {
   .bp-cs .bp-row {
     min-height: 59px;
+  }
+}
+/* A measure's name, counts and definition keep the same height for all 17, or the lift would move away
+   under the pointer. The counts go under the name before the longest pair stops fitting, and each line
+   that wraps for some measures holds room for two. */
+@container bp-room (max-width: 1140px) {
+  .bp-cs .bp-measure-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container bp-room (max-width: 980px) {
+  .bp-cs .bp-measure-head .bp-measure-def {
+    min-height: 2lh;
+  }
+}
+@container bp-room (max-width: 810px) {
+  .bp-cs .bp-measure-head p {
+    min-height: 2lh;
   }
 }
 /* Drawings shrink with the building, so their labels take larger units to stay above 13px. */

@@ -75,9 +75,16 @@ export type Walk = {
   /** Once there. */
   pose: Pose;
   facing?: Facing;
+  /** How far to the side of the last stop to end up. Asked at every step, for a room that's being pushed around. */
+  drift?: () => number;
+  onArrive?: () => void;
 };
 
+/** Hears every step person `i` takes. */
+type OnMove = (el: SVGGElement, at: Point, i: number) => void;
+
 type Walker = {
+  readonly i: number;
   readonly el: SVGGElement;
   readonly setStride: SetStride;
   at: Point;
@@ -96,17 +103,18 @@ type Walker = {
  */
 export class Crowd {
   private people: Walker[] = [];
-  private onMove: ((el: SVGGElement, at: Point) => void) | undefined;
+  private onMove: OnMove | undefined;
   private ctx: gsap.Context | null = null;
 
   /** `size`: how large people are drawn, 1 being 100 units tall. */
   constructor(private readonly size: number) {}
 
   /** `onMove` hears every step, to change a person as they cross into another room. */
-  attach(els: Iterable<SVGGElement>, onMove?: (el: SVGGElement, at: Point) => void): void {
+  attach(els: Iterable<SVGGElement>, onMove?: OnMove): void {
     this.ctx = gsap.context(() => {});
     this.onMove = onMove;
-    this.people = [...els].map((el) => ({
+    this.people = [...els].map((el, i) => ({
+      i,
       el,
       setStride: rig(el),
       at: [0, 0],
@@ -129,6 +137,11 @@ export class Crowd {
     return this.person(i).at;
   }
 
+  /** On a walk, or waiting to set off. */
+  isWalking(i: number): boolean {
+    return this.person(i).walk !== null;
+  }
+
   /** Puts someone somewhere, at once. */
   place(i: number, at: Point, pose: Pose, facing: Facing = 1): void {
     const person = this.person(i);
@@ -136,14 +149,24 @@ export class Crowd {
     this.put(person, at, facing, pose);
   }
 
+  /** Puts someone up against a wall, both hands on it. `phase` is where their feet are in the stride. */
+  lean(i: number, at: Point, facing: Facing, phase: number): void {
+    this.place(i, at, 'sd', facing);
+    this.person(i).setStride(phase, true);
+  }
+
   /** Walks someone along `stops` from wherever they are, replacing any walk they were on. */
-  walk(i: number, { stops, seconds, wait = 0, pose, facing = 1 }: Walk): void {
+  walk(i: number, { stops, seconds, wait = 0, pose, facing = 1, drift, onArrive }: Walk): void {
     const person = this.person(i);
     const corners = [person.at, ...stops];
     const end = corners[corners.length - 1]!;
     const length = pathLength(corners);
-    if (prefersReducedMotion() || length < NO_WALK) {
+    const arrive = () => {
       this.place(i, end, pose, facing);
+      onArrive?.();
+    };
+    if (prefersReducedMotion() || length < NO_WALK) {
+      arrive();
       return;
     }
     this.halt(person);
@@ -156,11 +179,12 @@ export class Crowd {
         ease: walkingPace,
         onUpdate: () => {
           const { at, sideways } = alongPath(corners, covered.distance);
+          const aside = drift ? (drift() * covered.distance) / length : 0;
           const turned = Math.abs(sideways) > TURN_PAST;
-          this.put(person, at, turned ? (sideways > 0 ? 1 : -1) : person.facing, 'sd');
+          this.put(person, [at[0] + aside, at[1]], turned ? (sideways > 0 ? 1 : -1) : person.facing, 'sd');
           person.setStride(covered.distance / (this.size * STRIDE));
         },
-        onComplete: () => this.place(i, end, pose, facing),
+        onComplete: arrive,
       });
     });
   }
@@ -192,7 +216,7 @@ export class Crowd {
       person.el.dataset.pose = pose;
     }
     person.el.setAttribute('transform', placeTransform(at, this.size, facing));
-    this.onMove?.(person.el, at);
+    this.onMove?.(person.el, at, person.i);
   }
 }
 
