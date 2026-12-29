@@ -30,8 +30,6 @@
     "@mdx-js/loader": "^3.1.0",
     "@mdx-js/react": "^3.1.0",
     "@next/mdx": "^16.2.6",
-    "@splinetool/react-spline": "^4.1.0",
-    "@splinetool/runtime": "^1.12.94",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.0.0",
     "ai": "^6.0.183",

@@ -2,41 +2,32 @@
 
 import { useEffect } from 'react';
 import { useSceneStore } from '@/stores/useSceneStore';
-import { detectWebGL2, mobileViewportMatcher, reducedMotionMatcher } from '@/lib/device';
+import { reducedMotionMatcher } from '@/lib/device';
 
 /**
- * Render-less component that detects device capabilities on mount and keeps
- * the store in sync with viewport / OS changes afterward.
+ * Render-less component that reads the reduced-motion preference on mount and
+ * keeps the store in sync if it changes afterward.
  *
- * Mounted once inside <Providers /> in app/providers.tsx. Consumed by the
- * Hero to gate the Spline scene on capable, non-reduced-motion devices.
+ * Mounted once inside <Providers /> in app/providers.tsx. Animated surfaces
+ * read the store to decide between moving and holding still.
  */
 export function DeviceDetector() {
   const initialize = useSceneStore((s) => s.initialize);
   const setReducedMotion = useSceneStore((s) => s.setReducedMotion);
-  const setIsMobile = useSceneStore((s) => s.setIsMobile);
 
   useEffect(() => {
     const motionMQ = reducedMotionMatcher();
-    const mobileMQ = mobileViewportMatcher();
 
-    initialize({
-      hasWebGL2: detectWebGL2(),
-      reducedMotion: motionMQ?.matches ?? false,
-      isMobile: mobileMQ?.matches ?? false,
-    });
+    initialize({ reducedMotion: motionMQ?.matches ?? false });
 
     const onMotionChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    const onMobileChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
 
     motionMQ?.addEventListener('change', onMotionChange);
-    mobileMQ?.addEventListener('change', onMobileChange);
 
     return () => {
       motionMQ?.removeEventListener('change', onMotionChange);
-      mobileMQ?.removeEventListener('change', onMobileChange);
     };
-  }, [initialize, setReducedMotion, setIsMobile]);
+  }, [initialize, setReducedMotion]);
 
   return null;
 }

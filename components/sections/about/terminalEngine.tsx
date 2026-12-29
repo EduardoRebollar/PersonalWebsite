@@ -112,7 +112,7 @@ const JOURNEY: { y: string; h: string; m: string; b: string[] }[] = [
     b: ['shipped an alumni-networking portal on Softr + Airtable to thousands of scholars; mentored the next first-gen applicants the way I was once mentored.'] },
   { y: '2024', h: 'Occidental College ITS — Student Technical Support', m: 'Aug 2024–present · Los Angeles, CA',
     b: ['frontline help for students & faculty across two campuses — repairs, Active Directory, deployments.'] },
-  { y: 'now', h: 'senior comps — how interactivity shapes the way we read data', m: 'Occidental College · ongoing research',
+  { y: 'now', h: 'Senior Project — how interactivity shapes the way we read data', m: 'Occidental College · Fall 2026',
     b: ['a task-based study on static vs. interactive dashboards — still chasing the question from that robotics class: how does this actually work, and who can it help?'] },
 ];
 
@@ -280,7 +280,7 @@ export function resolveCommand(raw: string, ctx: TermCtx): CommandResult {
       return [
         tDim('// what’s on my desk right now'),
         <span>
-          {tAcc('▸')} {tOk('senior comps')} {tDim('— a task-based study on how interactivity changes the way we read data')}
+          {tAcc('▸')} {tOk('Senior Project')} {tDim('— a task-based study on how interactivity changes the way we read data')}
         </span>,
         <span>
           {tAcc('▸')} {tOk('personal builds')} {tDim('— side projects like this site: next.js, motion & a terminal that talks back')}

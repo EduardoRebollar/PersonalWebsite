@@ -9,9 +9,8 @@ import { DeviceDetector } from '@/components/a11y/DeviceDetector';
  *
  * - MotionConfig reducedMotion="user": motion.* components auto-skip
  *   transforms when the user prefers reduced motion.
- * - DeviceDetector: runs WebGL2 + viewport + motion-preference detection
- *   on mount and keeps useSceneStore in sync. Read by the Hero to gate
- *   the Spline scene on capable, non-reduced-motion devices.
+ * - DeviceDetector: reads the motion preference on mount and keeps
+ *   useSceneStore in sync, for the animated surfaces that check it.
  */
 export function Providers({ children }: { children: ReactNode }) {
   return (

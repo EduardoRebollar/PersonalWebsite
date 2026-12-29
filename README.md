@@ -42,11 +42,10 @@ components/
                         Projects, Contact (Education + Experience merged into Journey)
   ui/                 Grouped subfolders — primitives/ (Container, Card, Pill, Heading…),
                         nav/ (Nav, FloatingDock, ScrollHint), cta/ (RippleButton,
-                        RippleLink, ShinyButton), three/ (SplineScene, Spotlight),
+                        RippleLink, ShinyButton), three/ (Spotlight),
                         backgrounds/ (SpiralSplash, OrbitalField, PageStarfield,
-                        stars-background, shooting-stars, Particles,
-                        gradient-dots, SkillsBackdrop) — plus flat
-                        section widgets (Journey timeline, Skills orbit + marquee,
+                        stars-background, shooting-stars, Particles)
+                        — plus flat section widgets (Journey timeline, Skills orbit + marquee,
                         Hero text effects)
   a11y/               DeviceDetector, SkipToContent
   mdx/                MDX components (Figure, Aside, TechStack, Lessons, RepoLink, DemoLink)
@@ -65,17 +64,17 @@ content/
   projects/           MDX case studies (slug-by-slug, registered in lib/mdx.ts)
 lib/                  cn, device, mdx, motion, seo, useRipple, useInViewport,
                         useOutsideClick, contact (form ↔ API shared limits)
-stores/               Zustand: useSceneStore (device gate + splash-dismissed state)
+stores/               Zustand: useSceneStore (reduced-motion + splash-dismissed state)
 types/                Shared TypeScript types
-public/               Static assets (photo.jpg, projects/<slug>/*, spline/*.splinecode, OG)
+public/               Static assets (photo.jpg, projects/<slug>/*, OG)
 scripts/              optimize-images.mjs (one-off sharp image pipeline)
 ```
 
 ## Architecture in 30 seconds
 
 - **Intro splash:** `SpiralSplash` overlays a full-bleed animation on first load. Dismissing it (Enter / Esc / click) fades it out and starts the hero's staged entrance.
-- **No persistent canvas, native scroll.** The homepage backdrop is a static canvas starfield plus an SVG `OrbitalField`; every always-on animation loop pauses offscreen (`lib/useInViewport.ts`). The only Spline scene left is `SkillsBackdrop` on standard `/work/[slug]` pages, self-hosted as `public/spline/skills.splinecode`.
-- **Device gating:** `components/a11y/DeviceDetector.tsx` detects WebGL2 + viewport + `prefers-reduced-motion` on mount and writes to `useSceneStore`. The Spline runtime only loads when `initialized && hasWebGL2 && !isMobile && !reducedMotion`; everyone else gets a lightweight static fallback.
+- **No persistent canvas, native scroll.** The homepage backdrop is a static canvas starfield plus an SVG `OrbitalField`; every always-on animation loop pauses offscreen (`lib/useInViewport.ts`).
+- **Motion gating:** `components/a11y/DeviceDetector.tsx` reads `prefers-reduced-motion` on mount and writes it to `useSceneStore`. Animated surfaces read it from there and hold still when motion is reduced.
 - **Bespoke case studies:** all five render a full-bleed page with its CSS scoped under one root class. A shell adds `.anim-ok` before paint only when motion is allowed, so reduced-motion and no-JS visitors get the finished, static page.
 - **Content is hybrid:** structured data (experience, education, skills, project metadata) in typed TS files; project case studies are MDX in `content/projects/`, registered in `lib/mdx.ts`.
 

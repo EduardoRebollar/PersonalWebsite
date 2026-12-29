@@ -45,7 +45,7 @@ export const entrance = {
   interactive: { lead: 'Interactive version', text: 'The same chart, with tooltips and controls.' },
   wallLabel: 'Drag to compare the static and interactive versions',
   about:
-    'My senior comps study tested whether interactive charts help people read data more accurately, or only make it feel easier. In a within-subjects design, 24 participants answered questions with a static and an interactive version of the same charts.',
+    'My Senior Project tested whether interactive charts help people read data more accurately, or only make it feel easier. In a within-subjects design, 24 participants answered questions with a static and an interactive version of the same charts.',
   key: {
     usable: 'If it’s yellow, you can use it.',
     static: 'Hatched: static version',
