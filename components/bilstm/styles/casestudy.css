@@ -155,8 +155,10 @@
 .bl-cs a {
   color: #fff;
 }
-.bl-cs a:hover {
-  color: var(--bilstm);
+@media (hover: hover) {
+  .bl-cs a:hover {
+    color: var(--bilstm);
+  }
 }
 .bl-cs button {
   font-family: inherit;
@@ -391,8 +393,10 @@
 .bl-cs .bl-pill::after {
   right: 6px;
 }
-.bl-cs .bl-pill:hover {
-  border-color: #fff;
+@media (hover: hover) {
+  .bl-cs .bl-pill:hover {
+    border-color: #fff;
+  }
 }
 .bl-cs .bl-pill:active {
   transform: scale(0.97);
@@ -1802,8 +1806,10 @@
 .bl-cs.anim-ok .bl-arrive:not(.in) .bl-hang {
   transform: scaleY(0);
 }
-.bl-cs .bl-ends__item:hover .bl-hang {
-  transform: rotate(2.4deg);
+@media (hover: hover) {
+  .bl-cs .bl-ends__item:hover .bl-hang {
+    transform: rotate(2.4deg);
+  }
 }
 .bl-cs .bl-ends__name {
   margin: 12px 0 0;
@@ -1870,12 +1876,19 @@
   text-decoration: none;
 }
 /* The filled pill: white cloth, black text, also on hover. */
-.bl-cs .bl-pill--on,
-.bl-cs .bl-pill--on:hover {
+.bl-cs .bl-pill--on {
   color: #000;
   border-color: #fff;
   background: #fff;
   font-weight: 500;
+}
+@media (hover: hover) {
+  .bl-cs .bl-pill--on:hover {
+    color: #000;
+    border-color: #fff;
+    background: #fff;
+    font-weight: 500;
+  }
 }
 
 /* ---- Reduced motion --------------------------------------------------------- */

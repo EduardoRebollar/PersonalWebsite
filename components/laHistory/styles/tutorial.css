@@ -277,9 +277,11 @@
   transition: background 0.15s, color 0.15s;
   flex-shrink: 0;
 }
-.lah-root #tutorial-prev-btn:hover {
-  background: var(--border-light, #ede4d4);
-  color: var(--text, #1e1a14);
+@media (hover: hover) {
+  .lah-root #tutorial-prev-btn:hover {
+    background: var(--border-light, #ede4d4);
+    color: var(--text, #1e1a14);
+  }
 }
 .lah-root #tutorial-prev-btn:focus-visible {
   outline: 2px solid var(--accent, #b8731a);
@@ -300,10 +302,12 @@
   transition: background 0.15s, transform 0.15s, box-shadow 0.15s;
   flex-shrink: 0;
 }
-.lah-root #tutorial-next-btn:hover {
-  background: var(--accent-dark, #8c5510);
-  transform: translateY(-1px);
-  box-shadow: 0 3px 10px rgba(184, 115, 26, 0.35);
+@media (hover: hover) {
+  .lah-root #tutorial-next-btn:hover {
+    background: var(--accent-dark, #8c5510);
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(184, 115, 26, 0.35);
+  }
 }
 .lah-root #tutorial-next-btn:active {
   transform: translateY(0);
@@ -339,7 +343,9 @@
   flex-shrink: 0;
   text-decoration: underline;
 }
-.lah-root #tutorial-skip-link:hover { color: var(--text, #1e1a14); }
+@media (hover: hover) {
+  .lah-root #tutorial-skip-link:hover { color: var(--text, #1e1a14); }
+}
 .lah-root #tutorial-skip-link:focus-visible {
   outline: 2px solid var(--accent, #b8731a);
   outline-offset: 2px;
@@ -362,9 +368,11 @@
   border-color: var(--border, #3a3228);
   color: var(--text-muted, #9a8e7e);
 }
-.lah-root[data-theme='dark'] #tutorial-prev-btn:hover {
-  background: var(--border-light, #2e2820);
-  color: var(--text, #e8e4dc);
+@media (hover: hover) {
+  .lah-root[data-theme='dark'] #tutorial-prev-btn:hover {
+    background: var(--border-light, #2e2820);
+    color: var(--text, #e8e4dc);
+  }
 }
 .lah-root[data-theme='dark'] .tutorial-dot { background: var(--border, #3a3228); }
 .lah-root[data-theme='dark'] #tutorial-backdrop { background: rgba(0, 0, 0, 0.7); }
@@ -404,10 +412,12 @@
   .lah-root #tutorial-tooltip.tutorial-centered.dir-center {
     animation: none !important;
   }
-  .lah-root #tutorial-next-btn:hover,
-  .lah-root #tutorial-prev-btn:hover {
-    transform: none !important;
-    box-shadow: none !important;
+  @media (hover: hover) {
+    .lah-root #tutorial-next-btn:hover,
+    .lah-root #tutorial-prev-btn:hover {
+      transform: none !important;
+      box-shadow: none !important;
+    }
   }
   .lah-root #tutorial-next-btn.tutorial-btn-pulse { animation: none !important; }
   .lah-root #tutorial-pulse-ring,

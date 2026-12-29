@@ -17,7 +17,6 @@ export const fontText = Red_Hat_Text({
   subsets: ['latin'],
   display: 'swap',
   variable: '--bp-font-text',
-  // All case studies share one route, so a preloaded font downloads on every one of them.
   preload: false,
 });
 

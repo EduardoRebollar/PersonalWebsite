@@ -111,10 +111,12 @@
   transition: background 0.15s, color 0.15s, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.lah-root .cm-close-btn:hover {
-  background: rgba(140, 32, 32, 0.1);
-  color: var(--danger);
-  transform: rotate(90deg);
+@media (hover: hover) {
+  .lah-root .cm-close-btn:hover {
+    background: rgba(140, 32, 32, 0.1);
+    color: var(--danger);
+    transform: rotate(90deg);
+  }
 }
 
 .lah-root .cm-tour-btn {
@@ -135,10 +137,12 @@
   transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
 
-.lah-root .cm-tour-btn:hover {
-  background: rgba(184, 115, 26, 0.12);
-  color: var(--accent);
-  border-color: var(--accent);
+@media (hover: hover) {
+  .lah-root .cm-tour-btn:hover {
+    background: rgba(184, 115, 26, 0.12);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
 }
 
 /* ── Body: palette + canvas ── */
@@ -240,10 +244,12 @@
   border-color: rgba(42, 143, 168, 0.45);
 }
 
-.lah-root .cm-palette-action-btn--cross:not(:disabled):hover {
-  background: rgba(42, 143, 168, 0.09);
-  border-color: #2a8fa8;
-  border-style: solid;
+@media (hover: hover) {
+  .lah-root .cm-palette-action-btn--cross:not(:disabled):hover {
+    background: rgba(42, 143, 168, 0.09);
+    border-color: #2a8fa8;
+    border-style: solid;
+  }
 }
 
 .lah-root .cm-palette-action-btn--custom {
@@ -251,10 +257,12 @@
   border-color: rgba(124, 77, 202, 0.45);
 }
 
-.lah-root .cm-palette-action-btn--custom:not(:disabled):hover {
-  background: rgba(124, 77, 202, 0.09);
-  border-color: #7c4dca;
-  border-style: solid;
+@media (hover: hover) {
+  .lah-root .cm-palette-action-btn--custom:not(:disabled):hover {
+    background: rgba(124, 77, 202, 0.09);
+    border-color: #7c4dca;
+    border-style: solid;
+  }
 }
 
 .lah-root .cm-palette-item {
@@ -270,9 +278,11 @@
   transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
 }
 
-.lah-root .cm-palette-item:hover {
-  border-color: var(--accent);
-  box-shadow: 0 1px 6px rgba(184,115,26,0.12);
+@media (hover: hover) {
+  .lah-root .cm-palette-item:hover {
+    border-color: var(--accent);
+    box-shadow: 0 1px 6px rgba(184,115,26,0.12);
+  }
 }
 
 .lah-root .cm-palette-dot {
@@ -567,8 +577,10 @@
   border-bottom: none;
 }
 
-.lah-root .cm-picker-item:hover {
-  background: rgba(184,115,26,0.06);
+@media (hover: hover) {
+  .lah-root .cm-picker-item:hover {
+    background: rgba(184,115,26,0.06);
+  }
 }
 
 .lah-root .cm-picker-era-badge {
@@ -874,10 +886,12 @@
   border-color: var(--accent);
 }
 
-.lah-root .cm-btn-primary:not(:disabled):hover {
-  background: #a0621a;
-  border-color: #a0621a;
-  box-shadow: 0 2px 10px rgba(184,115,26,0.35);
+@media (hover: hover) {
+  .lah-root .cm-btn-primary:not(:disabled):hover {
+    background: #a0621a;
+    border-color: #a0621a;
+    box-shadow: 0 2px 10px rgba(184,115,26,0.35);
+  }
 }
 
 .lah-root .cm-btn-secondary {
@@ -886,10 +900,12 @@
   border-color: var(--border);
 }
 
-.lah-root .cm-btn-secondary:not(:disabled):hover {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: rgba(184,115,26,0.05);
+@media (hover: hover) {
+  .lah-root .cm-btn-secondary:not(:disabled):hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(184,115,26,0.05);
+  }
 }
 
 .lah-root .cm-btn-insight {
@@ -898,10 +914,12 @@
   border-color: rgba(212,168,67,0.4);
   font-weight: 600;
 }
-.lah-root .cm-btn-insight:not(:disabled):hover {
-  background: rgba(212,168,67,0.16);
-  border-color: var(--accent);
-  box-shadow: 0 1px 6px rgba(184,115,26,0.2);
+@media (hover: hover) {
+  .lah-root .cm-btn-insight:not(:disabled):hover {
+    background: rgba(212,168,67,0.16);
+    border-color: var(--accent);
+    box-shadow: 0 1px 6px rgba(184,115,26,0.2);
+  }
 }
 
 /* ── Sidebar trigger button (injected by progress.js) ── */
@@ -924,20 +942,24 @@
   transition: border-color 0.15s, color 0.15s, background 0.15s;
 }
 
-.lah-root .cm-era-trigger-btn.era-native:hover { border-color: var(--era-native);  color: var(--era-native);  background: rgba(184,115,22,0.05); }
-.lah-root .cm-era-trigger-btn.era-spanish:hover { border-color: var(--era-spanish); color: var(--era-spanish); background: rgba(92,122,46,0.05); }
-.lah-root .cm-era-trigger-btn.era-rancho:hover { border-color: var(--era-rancho);  color: var(--era-rancho);  background: rgba(45,95,150,0.05); }
-.lah-root .cm-era-trigger-btn.era-modern:hover { border-color: var(--era-modern);  color: var(--era-modern);  background: rgba(168,40,40,0.05); }
+@media (hover: hover) {
+  .lah-root .cm-era-trigger-btn.era-native:hover { border-color: var(--era-native);  color: var(--era-native);  background: rgba(184,115,22,0.05); }
+  .lah-root .cm-era-trigger-btn.era-spanish:hover { border-color: var(--era-spanish); color: var(--era-spanish); background: rgba(92,122,46,0.05); }
+  .lah-root .cm-era-trigger-btn.era-rancho:hover { border-color: var(--era-rancho);  color: var(--era-rancho);  background: rgba(45,95,150,0.05); }
+  .lah-root .cm-era-trigger-btn.era-modern:hover { border-color: var(--era-modern);  color: var(--era-modern);  background: rgba(168,40,40,0.05); }
+}
 
 .lah-root .cm-era-trigger-btn.cm-btn-locked {
   opacity: 0.45;
   cursor: not-allowed;
   border-style: dashed;
 }
-.lah-root .cm-era-trigger-btn.cm-btn-locked:hover {
-  border-color: var(--border);
-  color: var(--text-muted);
-  background: transparent;
+@media (hover: hover) {
+  .lah-root .cm-era-trigger-btn.cm-btn-locked:hover {
+    border-color: var(--border);
+    color: var(--text-muted);
+    background: transparent;
+  }
 }
 
 .lah-root .cm-era-trigger-btn.cm-btn-submitted {
@@ -1005,16 +1027,20 @@
   box-sizing: border-box;
 }
 
-.lah-root .cm-context-menu-item:hover {
-  background: var(--bg);
+@media (hover: hover) {
+  .lah-root .cm-context-menu-item:hover {
+    background: var(--bg);
+  }
 }
 
 .lah-root .cm-context-menu-item.danger {
   color: var(--danger, #8c2020);
 }
 
-.lah-root .cm-context-menu-item.danger:hover {
-  background: rgba(140, 32, 32, 0.08);
+@media (hover: hover) {
+  .lah-root .cm-context-menu-item.danger:hover {
+    background: rgba(140, 32, 32, 0.08);
+  }
 }
 
 .lah-root .cm-context-menu-sep {
@@ -1031,10 +1057,12 @@
   border-color: transparent;
 }
 
-.lah-root .cm-clear-all-btn:hover {
-  border-color: var(--danger, #8c2020);
-  color: var(--danger, #8c2020);
-  background: rgba(140,32,32,0.05);
+@media (hover: hover) {
+  .lah-root .cm-clear-all-btn:hover {
+    border-color: var(--danger, #8c2020);
+    color: var(--danger, #8c2020);
+    background: rgba(140,32,32,0.05);
+  }
 }
 
 /* ── Custom node dialog ── */
@@ -1082,8 +1110,10 @@
   transition: border-color 0.15s;
 }
 
-.lah-root .cm-custom-palette-item:hover {
-  border-color: #8a60c0;
+@media (hover: hover) {
+  .lah-root .cm-custom-palette-item:hover {
+    border-color: #8a60c0;
+  }
 }
 
 .lah-root .cm-custom-palette-dot {
@@ -1165,8 +1195,10 @@
   border-color: #3a3228;
 }
 
-.lah-root[data-theme="dark"] .cm-palette-item:hover {
-  border-color: var(--accent);
+@media (hover: hover) {
+  .lah-root[data-theme="dark"] .cm-palette-item:hover {
+    border-color: var(--accent);
+  }
 }
 
 .lah-root[data-theme="dark"] .cm-edge-popup,
@@ -1217,16 +1249,20 @@
   border-color: #3a3228;
 }
 
-.lah-root[data-theme="dark"] .cm-context-menu-item:hover {
-  background: #161210;
+@media (hover: hover) {
+  .lah-root[data-theme="dark"] .cm-context-menu-item:hover {
+    background: #161210;
+  }
 }
 
 .lah-root[data-theme="dark"] .cm-cross-era-picker-header {
   background: linear-gradient(to bottom, rgba(184,115,26,0.07), transparent);
 }
 
-.lah-root[data-theme="dark"] .cm-picker-item:hover {
-  background: rgba(184,115,26,0.08);
+@media (hover: hover) {
+  .lah-root[data-theme="dark"] .cm-picker-item:hover {
+    background: rgba(184,115,26,0.08);
+  }
 }
 
 .lah-root[data-theme="dark"] .cm-custom-node-dialog-inner {
@@ -1288,8 +1324,10 @@
   flex-shrink: 0;
 }
 
-.lah-root .cm-chat-clear-btn:hover {
-  background: rgba(255,255,255,0.22);
+@media (hover: hover) {
+  .lah-root .cm-chat-clear-btn:hover {
+    background: rgba(255,255,255,0.22);
+  }
 }
 
 .lah-root .cm-chat-messages {
@@ -1329,10 +1367,12 @@
   border-radius: 6px;
 }
 
-.lah-root .cm-chat-panel #cm-chat-mic-btn:hover {
-  opacity: 1;
-  background: rgba(184, 115, 26, 0.20);
-  transform: scale(1.12);
+@media (hover: hover) {
+  .lah-root .cm-chat-panel #cm-chat-mic-btn:hover {
+    opacity: 1;
+    background: rgba(184, 115, 26, 0.20);
+    transform: scale(1.12);
+  }
 }
 
 /* Responsive: hide tutor panel on narrow screens */
@@ -1425,9 +1465,11 @@
   border-bottom: 1px solid var(--border);
 }
 
-.lah-root .cm-zoom-btn:hover {
-  background: rgba(184,115,26,0.08);
-  color: var(--accent);
+@media (hover: hover) {
+  .lah-root .cm-zoom-btn:hover {
+    background: rgba(184,115,26,0.08);
+    color: var(--accent);
+  }
 }
 
 .lah-root[data-theme="dark"] .cm-zoom-controls {
@@ -1440,8 +1482,10 @@
   border-bottom-color: #3a3228;
 }
 
-.lah-root[data-theme="dark"] .cm-zoom-btn:hover {
-  background: #2a2418;
+@media (hover: hover) {
+  .lah-root[data-theme="dark"] .cm-zoom-btn:hover {
+    background: #2a2418;
+  }
 }
 
 /* ── Node & edge hover ring (canvas-level hover indicator) ── */

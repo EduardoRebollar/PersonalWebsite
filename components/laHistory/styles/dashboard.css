@@ -1,6 +1,6 @@
 /* =========================================
    LA History — Dashboard (1:1 replica)
-   Auto-scoped from templates/dashboard/index.html <style> under `.lah-root`.
+   Auto-scoped from templates/dashboard/index.html \3c style> under `.lah-root`.
    ========================================= */
 
 /* ---- Dashboard Page ---- */
@@ -211,9 +211,11 @@
 .lah-root .era-card:hover .era-card-tip {
   display: flex;
 }
-.lah-root .era-card:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-lg);
+@media (hover: hover) {
+  .lah-root .era-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+  }
 }
 
 /* Subtle era color accent on card top */
@@ -317,11 +319,17 @@
   cursor: pointer;
   transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
 }
-.lah-root .badge-card:hover,
 .lah-root .badge-card.is-open {
   transform: translateY(-2px);
   box-shadow: var(--shadow-lg);
   z-index: 5;
+}
+@media (hover: hover) {
+  .lah-root .badge-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+    z-index: 5;
+  }
 }
 .lah-root .badge-card:focus-visible {
   outline: 2px solid var(--accent);
@@ -454,7 +462,9 @@
 }
 
 .lah-root .location-table tr:last-child td { border-bottom: none; }
-.lah-root .location-table tr:hover td { background: #fdf8f0; }
+@media (hover: hover) {
+  .lah-root .location-table tr:hover td { background: #fdf8f0; }
+}
 .lah-root .location-table tbody tr { transition: background 0.15s; }
 
 .lah-root .status-dot {
@@ -542,10 +552,12 @@
   cursor: pointer;
   transition: background 0.12s, color 0.12s, border-color 0.12s;
 }
-.lah-root .loc-map-btn:hover {
-  background: var(--accent);
-  color: #fff;
-  border-color: var(--accent);
+@media (hover: hover) {
+  .lah-root .loc-map-btn:hover {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
 }
 
 /* ---- Concept map dashboard cards ---- */
@@ -676,7 +688,9 @@
   cursor: pointer;
   transition: background 0.15s;
 }
-.lah-root .cm-dash-open-btn:hover { background: rgba(212,168,67,0.1); }
+@media (hover: hover) {
+  .lah-root .cm-dash-open-btn:hover { background: rgba(212,168,67,0.1); }
+}
 .lah-root .cm-dash-open-btn-disabled {
   opacity: 0.45;
   cursor: not-allowed;
@@ -780,7 +794,9 @@
 /* ---- Dashboard dark mode overrides ---- */
 .lah-root[data-theme="dark"] .badge-card-icon { background: linear-gradient(135deg, #2e2820, #3a3028); }
 .lah-root[data-theme="dark"] .location-table th { background: #1e1a14; }
-.lah-root[data-theme="dark"] .location-table tr:hover td { background: #2a231c; }
+@media (hover: hover) {
+  .lah-root[data-theme="dark"] .location-table tr:hover td { background: #2a231c; }
+}
 .lah-root[data-theme="dark"] .cm-concept-tag { background: #2a231c; }
 .lah-root[data-theme="dark"] .cm-dash-open-btn { background: #1e1a14; }
 .lah-root[data-theme="dark"] .sort-select { background-color: #1e1a14; }

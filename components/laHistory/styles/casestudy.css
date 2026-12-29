@@ -135,8 +135,10 @@
   text-decoration: none;
   transition: color 0.18s var(--ease);
 }
-.lah-cs .cs-back:hover {
-  color: var(--accent);
+@media (hover: hover) {
+  .lah-cs .cs-back:hover {
+    color: var(--accent);
+  }
 }
 
 /* link-cluster buttons */
@@ -165,13 +167,17 @@
   color: var(--accent-ink);
   font-weight: 500;
 }
-.lah-cs .btn-primary:hover {
-  box-shadow: 0 0 32px -4px var(--accent);
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .lah-cs .btn-primary:hover {
+    box-shadow: 0 0 32px -4px var(--accent);
+    transform: translateY(-2px);
+  }
 }
 /* play glyph springs forward on hover */
-.lah-cs .btn-primary:hover svg {
-  transform: scale(1.18) translateX(1px);
+@media (hover: hover) {
+  .lah-cs .btn-primary:hover svg {
+    transform: scale(1.18) translateX(1px);
+  }
 }
 .lah-cs .btn-ghost {
   border-color: var(--line-strong);
@@ -180,13 +186,17 @@
      the case-study green so the glint matches the page. */
   --color-accent: var(--accent);
 }
-.lah-cs .btn-ghost:hover {
-  color: var(--fg);
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .lah-cs .btn-ghost:hover {
+    color: var(--fg);
+    transform: translateY(-2px);
+  }
 }
 /* external-link arrow drifts up-and-out on hover */
-.lah-cs .btn-ghost:hover svg:last-child {
-  transform: translate(2px, -2px);
+@media (hover: hover) {
+  .lah-cs .btn-ghost:hover svg:last-child {
+    transform: translate(2px, -2px);
+  }
 }
 /* press feedback — settle back down */
 .lah-cs .btn:active {
@@ -388,11 +398,13 @@
   transform-origin: left;
   transition: transform 0.28s var(--ease-out);
 }
-.lah-cs .bs-contents a:hover {
-  color: var(--fg);
-}
-.lah-cs .bs-contents a:hover::after {
-  transform: scaleX(1);
+@media (hover: hover) {
+  .lah-cs .bs-contents a:hover {
+    color: var(--fg);
+  }
+  .lah-cs .bs-contents a:hover::after {
+    transform: scaleX(1);
+  }
 }
 .lah-cs .bs-contents .num {
   color: var(--accent);
@@ -595,9 +607,11 @@
   padding: 11px 18px;
   transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
 }
-.lah-cs .bs-cover-watch:hover {
-  border-color: var(--accent);
-  box-shadow: 0 0 26px -8px var(--accent);
+@media (hover: hover) {
+  .lah-cs .bs-cover-watch:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 26px -8px var(--accent);
+  }
 }
 
 /* section divider */
@@ -775,13 +789,15 @@
   transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease,
     background 0.25s ease;
 }
-.lah-cs .bs-bento-item:hover {
-  border-color: color-mix(in oklab, var(--accent) 38%, var(--line-2));
-  background: color-mix(in oklab, var(--accent) 8%, transparent);
-  transform: translateY(-3px);
-  box-shadow:
-    0 16px 48px -18px color-mix(in oklab, var(--accent) 80%, black),
-    0 0 36px -6px color-mix(in oklab, var(--accent) 45%, transparent);
+@media (hover: hover) {
+  .lah-cs .bs-bento-item:hover {
+    border-color: color-mix(in oklab, var(--accent) 38%, var(--line-2));
+    background: color-mix(in oklab, var(--accent) 8%, transparent);
+    transform: translateY(-3px);
+    box-shadow:
+      0 16px 48px -18px color-mix(in oklab, var(--accent) 80%, black),
+      0 0 36px -6px color-mix(in oklab, var(--accent) 45%, transparent);
+  }
 }
 /* the "header" visual region — the theory's product screenshot */
 .lah-cs .bs-bento-header {
@@ -802,16 +818,20 @@
   filter: saturate(0.92) brightness(0.92);
   transition: transform 0.4s ease, filter 0.3s ease;
 }
-.lah-cs .bs-bento-item:hover .bs-bento-header img {
-  transform: scale(1.04);
-  filter: saturate(1) brightness(1);
+@media (hover: hover) {
+  .lah-cs .bs-bento-item:hover .bs-bento-header img {
+    transform: scale(1.04);
+    filter: saturate(1) brightness(1);
+  }
 }
 /* the text block nudges right on hover (Aceternity's group-hover translate) */
 .lah-cs .bs-bento-body {
   transition: transform 0.25s ease;
 }
-.lah-cs .bs-bento-item:hover .bs-bento-body {
-  transform: translateY(-6px);
+@media (hover: hover) {
+  .lah-cs .bs-bento-item:hover .bs-bento-body {
+    transform: translateY(-6px);
+  }
 }
 @media (max-width: 760px) {
   .lah-cs .bs-bento {
@@ -915,9 +935,13 @@
   appearance: none;
   transition: transform 0.3s var(--ease-out);
 }
-.lah-cs .bs-zoom-frame:hover,
 .lah-cs .bs-zoom-frame:focus-visible {
   transform: scale(1.04);
+}
+@media (hover: hover) {
+  .lah-cs .bs-zoom-frame:hover {
+    transform: scale(1.04);
+  }
 }
 .lah-cs .bs-zoom-frame img {
   width: 100%;
@@ -965,11 +989,15 @@
   border-radius: 0 999px 999px 0;
   padding: 7px 11px 7px 6px;
 }
-.lah-cs .bs-zoom-frame:hover .bs-zoom-cue,
 .lah-cs .bs-zoom-frame:focus-visible .bs-zoom-cue,
-.lah-cs .bs-zoom-plate button:hover .bs-zoom-cue,
 .lah-cs .bs-zoom-plate button:focus-visible .bs-zoom-cue {
   opacity: 1;
+}
+@media (hover: hover) {
+  .lah-cs .bs-zoom-frame:hover .bs-zoom-cue,
+  .lah-cs .bs-zoom-plate button:hover .bs-zoom-cue {
+    opacity: 1;
+  }
 }
 @media (hover: none) {
   /* touch devices can't hover — keep the cue faintly visible so it still reads */
@@ -1017,9 +1045,13 @@
   object-fit: cover;
   transition: transform 0.4s var(--ease-out);
 }
-.lah-cs .bs-zoom-plate button:hover img,
 .lah-cs .bs-zoom-plate button:focus-visible img {
   transform: scale(1.03);
+}
+@media (hover: hover) {
+  .lah-cs .bs-zoom-plate button:hover img {
+    transform: scale(1.03);
+  }
 }
 .lah-cs .bs-zoom-plate button:focus-visible {
   outline: 2px solid var(--accent);
@@ -1287,8 +1319,10 @@
   gap: 8px;
   transition: box-shadow 0.18s var(--ease), transform 0.1s;
 }
-.lah-cs .bs-step:hover {
-  box-shadow: 0 0 20px -5px var(--accent);
+@media (hover: hover) {
+  .lah-cs .bs-step:hover {
+    box-shadow: 0 0 20px -5px var(--accent);
+  }
 }
 .lah-cs .bs-step:active {
   transform: translateY(1px);
@@ -1542,9 +1576,11 @@
   font-size: 10px;
   color: var(--fg-dim);
 }
-.lah-cs .bs-fbtn:hover {
-  color: var(--fg);
-  border-color: var(--fg-mute);
+@media (hover: hover) {
+  .lah-cs .bs-fbtn:hover {
+    color: var(--fg);
+    border-color: var(--fg-mute);
+  }
 }
 .lah-cs .bs-fbtn:active {
   transform: scale(0.96);
@@ -1610,10 +1646,12 @@
 .lah-cs .bs-atlas-tilt .bs-atlas-card {
   transition-property: border-color, box-shadow;
 }
-.lah-cs .bs-atlas-card:hover {
-  border-color: color-mix(in oklab, var(--ge) 55%, var(--line));
-  transform: translateY(-3px);
-  box-shadow: 0 14px 34px -16px color-mix(in oklab, var(--ge) 55%, transparent);
+@media (hover: hover) {
+  .lah-cs .bs-atlas-card:hover {
+    border-color: color-mix(in oklab, var(--ge) 55%, var(--line));
+    transform: translateY(-3px);
+    box-shadow: 0 14px 34px -16px color-mix(in oklab, var(--ge) 55%, transparent);
+  }
 }
 .lah-cs .ac-frame {
   position: relative;
@@ -1638,8 +1676,10 @@
   filter: saturate(0.96) contrast(1.03);
   transition: transform 0.5s var(--ease-out);
 }
-.lah-cs .bs-atlas-card:hover .ac-frame img {
-  transform: scale(1.05);
+@media (hover: hover) {
+  .lah-cs .bs-atlas-card:hover .ac-frame img {
+    transform: scale(1.05);
+  }
 }
 .lah-cs .ac-no {
   position: absolute;
@@ -1827,18 +1867,22 @@
   border-color: color-mix(in oklab, var(--accent) 28%, transparent);
   background: color-mix(in oklab, var(--accent) 5%, #05070a);
 }
-.lah-cs .bs-dcard:hover {
-  border-color: color-mix(in oklab, var(--accent) 38%, var(--line-2));
-  transform: translateY(-3px);
-  box-shadow: 0 16px 48px -18px color-mix(in oklab, var(--accent) 80%, black),
-    0 0 36px -6px color-mix(in oklab, var(--accent) 45%, transparent);
+@media (hover: hover) {
+  .lah-cs .bs-dcard:hover {
+    border-color: color-mix(in oklab, var(--accent) 38%, var(--line-2));
+    transform: translateY(-3px);
+    box-shadow: 0 16px 48px -18px color-mix(in oklab, var(--accent) 80%, black),
+      0 0 36px -6px color-mix(in oklab, var(--accent) 45%, transparent);
+  }
 }
 /* keep each card's accent edge on hover (the teal border-color must not win) */
-.lah-cs .bs-dcard--learned:hover {
-  border-left-color: #c7c1b2;
-}
-.lah-cs .bs-dcard--ahead:hover {
-  border-left-color: var(--accent);
+@media (hover: hover) {
+  .lah-cs .bs-dcard--learned:hover {
+    border-left-color: #c7c1b2;
+  }
+  .lah-cs .bs-dcard--ahead:hover {
+    border-left-color: var(--accent);
+  }
 }
 .lah-cs .bs-dcard-title {
   display: flex;
@@ -2112,12 +2156,14 @@
 .lah-cs .bs-plates .fig .frame img {
   transition: transform 0.6s var(--ease-out), filter 0.6s var(--ease-out);
 }
-.lah-cs .bs-plates .fig:hover .frame {
-  transform: translateY(-5px);
-  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.65);
-}
-.lah-cs .bs-plates .fig:hover .frame img {
-  transform: scale(1.05);
+@media (hover: hover) {
+  .lah-cs .bs-plates .fig:hover .frame {
+    transform: translateY(-5px);
+    box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.65);
+  }
+  .lah-cs .bs-plates .fig:hover .frame img {
+    transform: scale(1.05);
+  }
 }
 
 /* results bars: heights + count-up animate in on view via ResultsBars.tsx
@@ -2366,20 +2412,28 @@
   transition: max-width 0.32s var(--ease-out), opacity 0.32s var(--ease-out),
     transform 0.32s var(--ease-out), color 0.22s var(--ease-out);
 }
-.lah-cs .bs-rail-item a:hover {
-  color: var(--fg);
-}
-.lah-cs .bs-rail-item a:hover .bs-rail-tick {
-  border-color: var(--fg-mute);
+@media (hover: hover) {
+  .lah-cs .bs-rail-item a:hover {
+    color: var(--fg);
+  }
+  .lah-cs .bs-rail-item a:hover .bs-rail-tick {
+    border-color: var(--fg-mute);
+  }
 }
 /* the label flashes in when a section is entered (`.flash`, cleared after 1s in
    SectionRail) and on hover — then fades back out via the .bs-rail-l transition,
    so it never lingers long enough to overlap the full-bleed content. */
-.lah-cs .bs-rail-item a:hover .bs-rail-l,
 .lah-cs .bs-rail-item.flash .bs-rail-l {
   max-width: 170px;
   opacity: 1;
   transform: none;
+}
+@media (hover: hover) {
+  .lah-cs .bs-rail-item a:hover .bs-rail-l {
+    max-width: 170px;
+    opacity: 1;
+    transform: none;
+  }
 }
 .lah-cs .bs-rail-item.on .bs-rail-l,
 .lah-cs .bs-rail-item.flash .bs-rail-l {

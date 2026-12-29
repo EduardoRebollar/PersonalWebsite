@@ -153,17 +153,21 @@
   color: var(--accent-ink);
   font-weight: 500;
 }
-.ew-cs .btn-primary:hover {
-  box-shadow: 0 0 26px -6px var(--accent);
-  transform: translateY(-1px);
+@media (hover: hover) {
+  .ew-cs .btn-primary:hover {
+    box-shadow: 0 0 26px -6px var(--accent);
+    transform: translateY(-1px);
+  }
 }
 .ew-cs .btn-ghost {
   border-color: var(--line-strong);
   color: var(--fg-mute);
 }
-.ew-cs .btn-ghost:hover {
-  color: var(--fg);
-  border-color: var(--fg-mute);
+@media (hover: hover) {
+  .ew-cs .btn-ghost:hover {
+    color: var(--fg);
+    border-color: var(--fg-mute);
+  }
 }
 
 /* =============================================================================
@@ -636,8 +640,10 @@
 }
 /* hover interactivity — the tile's glyph lifts on a soft glow. pointer-events
    stay off the glyph itself, so we trigger from the tile. */
-.ew-cs .ew-bento-cell:hover .ew-bento-ico {
-  filter: drop-shadow(0 0 9px color-mix(in oklab, currentColor 55%, transparent));
+@media (hover: hover) {
+  .ew-cs .ew-bento-cell:hover .ew-bento-ico {
+    filter: drop-shadow(0 0 9px color-mix(in oklab, currentColor 55%, transparent));
+  }
 }
 
 /* scroll-in cascade — glyphs drop + fade in top→bottom once the section
@@ -1099,8 +1105,10 @@
   transform: rotate(var(--clip-tilt));
   transition: transform 0.45s var(--ease);
 }
-.ew-cs .ew-tl-item:not(.is-capstone) .ew-tl-body:hover {
-  transform: rotate(0deg) translateY(-2px);
+@media (hover: hover) {
+  .ew-cs .ew-tl-item:not(.is-capstone) .ew-tl-body:hover {
+    transform: rotate(0deg) translateY(-2px);
+  }
 }
 .ew-cs .ew-tl-body::before {
   /* the newsprint card */
@@ -1641,15 +1649,19 @@
   text-align: left;
   color: var(--fg);
 }
-.ew-cs .ew-regtable tbody tr:hover td {
-  background: color-mix(in oklab, var(--fg) 4%, transparent);
+@media (hover: hover) {
+  .ew-cs .ew-regtable tbody tr:hover td {
+    background: color-mix(in oklab, var(--fg) 4%, transparent);
+  }
 }
 .ew-cs .ew-regtable tbody tr.interest td {
   background: var(--accent-soft);
   color: var(--fg);
 }
-.ew-cs .ew-regtable tbody tr.interest:hover td {
-  background: color-mix(in oklab, var(--accent) 22%, transparent);
+@media (hover: hover) {
+  .ew-cs .ew-regtable tbody tr.interest:hover td {
+    background: color-mix(in oklab, var(--accent) 22%, transparent);
+  }
 }
 .ew-cs .ew-regtable tbody tr.interest td:first-child {
   color: var(--accent);
@@ -2116,17 +2128,25 @@
     transform 0.32s var(--ease),
     color 0.22s var(--ease);
 }
-.ew-cs .ew-rail-item a:hover {
-  color: var(--fg);
+@media (hover: hover) {
+  .ew-cs .ew-rail-item a:hover {
+    color: var(--fg);
+  }
+  .ew-cs .ew-rail-item a:hover .ew-rail-tick {
+    border-color: var(--fg-mute);
+  }
 }
-.ew-cs .ew-rail-item a:hover .ew-rail-tick {
-  border-color: var(--fg-mute);
-}
-.ew-cs .ew-rail-item a:hover .ew-rail-l,
 .ew-cs .ew-rail-item.flash .ew-rail-l {
   max-width: 170px;
   opacity: 1;
   transform: none;
+}
+@media (hover: hover) {
+  .ew-cs .ew-rail-item a:hover .ew-rail-l {
+    max-width: 170px;
+    opacity: 1;
+    transform: none;
+  }
 }
 .ew-cs .ew-rail-item.on .ew-rail-l,
 .ew-cs .ew-rail-item.flash .ew-rail-l {
@@ -3119,9 +3139,11 @@
   white-space: nowrap;
   transition: all 0.18s var(--ease);
 }
-.ew-cs .ew-lead-chip:hover {
-  color: var(--fg);
-  border-color: var(--fg-mute);
+@media (hover: hover) {
+  .ew-cs .ew-lead-chip:hover {
+    color: var(--fg);
+    border-color: var(--fg-mute);
+  }
 }
 .ew-cs .ew-lead-chip.is-active {
   background: var(--accent);
@@ -3129,8 +3151,10 @@
   color: var(--accent-ink);
   font-weight: 500;
 }
-.ew-cs .ew-lead-chip.is-active:hover {
-  color: var(--accent-ink);
+@media (hover: hover) {
+  .ew-cs .ew-lead-chip.is-active:hover {
+    color: var(--accent-ink);
+  }
 }
 
 /* =============================================================================

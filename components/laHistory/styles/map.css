@@ -274,9 +274,11 @@
   cursor: pointer;
   transition: transform 0.2s, box-shadow 0.2s;
 }
-.lah-root .badge-icon:hover {
-  transform: scale(1.12) translateY(-2px);
-  box-shadow: 0 6px 16px rgba(184,115,26,0.3);
+@media (hover: hover) {
+  .lah-root .badge-icon:hover {
+    transform: scale(1.12) translateY(-2px);
+    box-shadow: 0 6px 16px rgba(184,115,26,0.3);
+  }
 }
 
 .lah-root .badge-name {
@@ -330,7 +332,9 @@
   transition: left 0.3s cubic-bezier(0.4,0,0.2,1), background 0.18s, color 0.18s, box-shadow 0.18s;
   box-shadow: 2px 0 6px rgba(0,0,0,0.08);
 }
-.lah-root .sidebar-toggle:hover { background: #eee8d8; color: var(--accent); box-shadow: 3px 0 12px rgba(184,115,26,0.18); }
+@media (hover: hover) {
+  .lah-root .sidebar-toggle:hover { background: #eee8d8; color: var(--accent); box-shadow: 3px 0 12px rgba(184,115,26,0.18); }
+}
 .lah-root .sidebar-toggle.collapsed { left: 0; }
 
 /* ---- Map loading overlay ---- */
@@ -466,9 +470,11 @@
   cursor: pointer;
   transition: transform 0.2s cubic-bezier(0.22,1,0.36,1), box-shadow 0.2s;
 }
-.lah-root .map-marker:hover {
-  transform: translate(-50%, -50%) rotate(-45deg) scale(1.15);
-  box-shadow: 0 5px 16px rgba(0,0,0,0.35);
+@media (hover: hover) {
+  .lah-root .map-marker:hover {
+    transform: translate(-50%, -50%) rotate(-45deg) scale(1.15);
+    box-shadow: 0 5px 16px rgba(0,0,0,0.35);
+  }
 }
 
 .lah-root .map-marker-inner {
@@ -492,9 +498,11 @@
   transition: transform 0.2s cubic-bezier(0.22,1,0.36,1), box-shadow 0.2s,
               opacity 0.3s, filter 0.3s;
 }
-.lah-root .map-marker.unlocked:not(.visited):hover {
-  opacity: 1;
-  filter: none;
+@media (hover: hover) {
+  .lah-root .map-marker.unlocked:not(.visited):hover {
+    opacity: 1;
+    filter: none;
+  }
 }
 
 /* Pulse animation for newly unlocked */
@@ -545,7 +553,9 @@
   margin-left: auto;
   transition: background 0.18s, color 0.18s, transform 0.25s cubic-bezier(0.22,1,0.36,1);
 }
-.lah-root .detail-close:hover { background: #eee8d8; color: var(--text); transform: rotate(90deg); }
+@media (hover: hover) {
+  .lah-root .detail-close:hover { background: #eee8d8; color: var(--text); transform: rotate(90deg); }
+}
 
 .lah-root .detail-panel-body {
   flex: 1;
@@ -593,7 +603,9 @@
   transition: opacity 0.2s;
   line-height: 1;
 }
-.lah-root .detail-tts-btn:hover { opacity: 1; }
+@media (hover: hover) {
+  .lah-root .detail-tts-btn:hover { opacity: 1; }
+}
 .lah-root .detail-tts-btn.active { opacity: 1; color: #c0392b; }
 
 /* Timeline of events */
@@ -688,7 +700,9 @@
   transition: opacity 0.2s;
   line-height: 1;
 }
-.lah-root .timeline-tts-btn:hover { opacity: 1; }
+@media (hover: hover) {
+  .lah-root .timeline-tts-btn:hover { opacity: 1; }
+}
 .lah-root .timeline-tts-btn.active { opacity: 1; color: #c0392b; }
 
 /* Detail panel action buttons */
@@ -744,10 +758,12 @@
   width: 30px !important;
   height: 30px !important;
 }
-.lah-root .leaflet-control-zoom-in:hover,
-.lah-root .leaflet-control-zoom-out:hover {
-  background: #eee8d8 !important;
-  color: var(--accent) !important;
+@media (hover: hover) {
+  .lah-root .leaflet-control-zoom-in:hover,
+  .lah-root .leaflet-control-zoom-out:hover {
+    background: #eee8d8 !important;
+    color: var(--accent) !important;
+  }
 }
 
 /* ---- Quiz completion checkmark ---- */
@@ -781,9 +797,11 @@
   transition: transform 0.25s ease, filter 0.25s ease;
 }
 
-.lah-root .detail-image-figure:hover .detail-image {
-  transform: scale(1.03);
-  filter: brightness(0.88);
+@media (hover: hover) {
+  .lah-root .detail-image-figure:hover .detail-image {
+    transform: scale(1.03);
+    filter: brightness(0.88);
+  }
 }
 
 .lah-root .detail-image-expand-hint {
@@ -801,8 +819,10 @@
   transition: opacity 0.2s;
 }
 
-.lah-root .detail-image-figure:hover .detail-image-expand-hint {
-  opacity: 1;
+@media (hover: hover) {
+  .lah-root .detail-image-figure:hover .detail-image-expand-hint {
+    opacity: 1;
+  }
 }
 
 .lah-root .detail-image-caption {
@@ -842,9 +862,11 @@
   transition: filter 0.25s ease, transform 0.25s ease;
 }
 
-.lah-root .detail-video-thumb-wrap:hover .detail-video-thumb {
-  filter: brightness(0.65);
-  transform: scale(1.03);
+@media (hover: hover) {
+  .lah-root .detail-video-thumb-wrap:hover .detail-video-thumb {
+    filter: brightness(0.65);
+    transform: scale(1.03);
+  }
 }
 
 .lah-root .detail-video-play-btn {
@@ -866,9 +888,11 @@
   padding-left: 4px;
 }
 
-.lah-root .detail-video-thumb-wrap:hover .detail-video-play-btn {
-  background: rgba(255, 0, 0, 0.82);
-  transform: translate(-50%, -50%) scale(1.08);
+@media (hover: hover) {
+  .lah-root .detail-video-thumb-wrap:hover .detail-video-play-btn {
+    background: rgba(255, 0, 0, 0.82);
+    transform: translate(-50%, -50%) scale(1.08);
+  }
 }
 
 .lah-root .detail-video-embed-wrap {
@@ -968,7 +992,9 @@
   z-index: 1;
   transition: background 0.18s;
 }
-.lah-root .image-lightbox-close:hover { background: rgba(0,0,0,0.75); }
+@media (hover: hover) {
+  .lah-root .image-lightbox-close:hover { background: rgba(0,0,0,0.75); }
+}
 
 .lah-root .image-lightbox-img {
   display: block;
@@ -1107,7 +1133,9 @@
   transition: background 0.18s, color 0.18s, border-color 0.18s, opacity 0.18s;
   white-space: nowrap;
 }
-.lah-root .era-filter-btn:hover { color: var(--text); background: var(--bg); }
+@media (hover: hover) {
+  .lah-root .era-filter-btn:hover { color: var(--text); background: var(--bg); }
+}
 .lah-root .era-filter-btn.active { color: #fff; }
 .lah-root .era-filter-btn[data-era="all"].active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
@@ -1167,7 +1195,9 @@
   transition: background 0.12s;
 }
 .lah-root .map-search-result:last-child { border-bottom: none; }
-.lah-root .map-search-result:hover { background: #eee8d8; }
+@media (hover: hover) {
+  .lah-root .map-search-result:hover { background: #eee8d8; }
+}
 .lah-root .map-search-result-name { font-weight: 600; color: var(--text); }
 .lah-root .map-search-result-era  { font-size: 0.7rem; color: var(--text-muted); }
 
@@ -1195,4 +1225,6 @@
   transition: background 0.15s, color 0.15s;
   white-space: nowrap;
 }
-.lah-root .era-jump-btn:hover { opacity: 0.8; }
+@media (hover: hover) {
+  .lah-root .era-jump-btn:hover { opacity: 0.8; }
+}

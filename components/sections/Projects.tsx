@@ -254,7 +254,6 @@ export function Projects() {
               <span className="prod-vis-no" aria-hidden="true">
                 {selNo}
               </span>
-              <span className="prod-figtag">Fig · {selNo}</span>
             </div>
 
             <div className="prod-feat-body">

@@ -257,7 +257,7 @@ export function Nav() {
         <Link
           href={isHome ? '#hero' : '/'}
           aria-label={`${site.initials} — ${site.name}, home`}
-          className="font-display text-2xl leading-none tracking-tight text-fg transition-colors hover:text-accent"
+          className="relative font-display text-2xl leading-none tracking-tight text-fg transition-colors before:absolute before:-inset-x-3 before:-inset-y-2.5 before:content-[''] hover:text-accent"
           onClick={() => {
             if (!isHome) dismissSplash();
             setOpen(false);
@@ -275,7 +275,7 @@ export function Nav() {
             aria-controls="mobile-nav"
             aria-label={open ? 'Close menu' : 'Open menu'}
             onClick={() => setOpen((v) => !v)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-hairline bg-surface/60 text-fg backdrop-blur-md transition-colors hover:border-accent/60 hover:text-accent focus-visible:border-accent focus-visible:text-accent md:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-hairline bg-surface/60 text-fg backdrop-blur-md transition-colors hover:border-accent/60 hover:text-accent focus-visible:border-accent focus-visible:text-accent md:hidden"
           >
             <svg
               aria-hidden="true"
@@ -304,7 +304,7 @@ export function Nav() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
-            className="border-t border-hairline bg-base/80 backdrop-blur-md md:hidden"
+            className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-hairline bg-base/80 backdrop-blur-md md:hidden"
           >
             <Container className="py-4">
               <ul className="flex flex-col">
@@ -326,7 +326,7 @@ export function Nav() {
                         }
                         setOpen(false);
                       }}
-                      className="block py-3 font-mono text-[12px] tracking-wider text-fg-mute uppercase transition-colors hover:text-fg focus-visible:text-fg"
+                      className="block py-3.5 font-mono text-[12px] tracking-wider text-fg-mute uppercase transition-colors hover:text-fg focus-visible:text-fg active:text-fg"
                     >
                       {link.label}
                     </Link>

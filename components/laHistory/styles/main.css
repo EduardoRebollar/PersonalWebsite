@@ -82,7 +82,9 @@
 }
 
 .lah-root a { color: var(--accent); text-decoration: none; }
-.lah-root a:hover { color: var(--accent-dark); text-decoration: underline; }
+@media (hover: hover) {
+  .lah-root a:hover { color: var(--accent-dark); text-decoration: underline; }
+}
 
 /* ---- Navbar ---- */
 .lah-root .navbar {
@@ -111,7 +113,9 @@
   align-items: center;
   gap: 10px;
 }
-.lah-root .navbar-brand:hover { color: #e8c060; text-decoration: none; }
+@media (hover: hover) {
+  .lah-root .navbar-brand:hover { color: #e8c060; text-decoration: none; }
+}
 
 /* Compass icon SVG inline */
 .lah-root .navbar-brand-icon {
@@ -121,7 +125,9 @@
   flex-shrink: 0;
   transition: transform 0.5s cubic-bezier(0.22,1,0.36,1);
 }
-.lah-root .navbar-brand:hover .navbar-brand-icon { transform: rotate(30deg); }
+@media (hover: hover) {
+  .lah-root .navbar-brand:hover .navbar-brand-icon { transform: rotate(30deg); }
+}
 
 .lah-root .navbar-brand-text { display: flex; align-items: baseline; gap: 5px; }
 .lah-root .navbar-brand-text .la { color: var(--accent-gold); }
@@ -161,7 +167,9 @@
   cursor: pointer;
   font-family: inherit;
 }
-.lah-root .navbar-link:hover { background: rgba(255,255,255,0.08); color: #e8e4dc; text-decoration: none; }
+@media (hover: hover) {
+  .lah-root .navbar-link:hover { background: rgba(255,255,255,0.08); color: #e8e4dc; text-decoration: none; }
+}
 .lah-root .navbar-link.active { color: var(--accent-gold); }
 
 .lah-root .navbar-username {
@@ -301,7 +309,9 @@
   white-space: nowrap;
   letter-spacing: 0.025em;
 }
-.lah-root .btn:hover { text-decoration: none; transform: translateY(-1px); }
+@media (hover: hover) {
+  .lah-root .btn:hover { text-decoration: none; transform: translateY(-1px); }
+}
 .lah-root .btn:active { transform: translateY(0); }
 
 .lah-root .btn-primary {
@@ -309,20 +319,28 @@
   color: #fff;
   box-shadow: 0 2px 8px rgba(184,115,26,0.35);
 }
-.lah-root .btn-primary:hover { background: var(--accent-dark); color: #fff; box-shadow: 0 4px 14px rgba(140,85,16,0.4); }
+@media (hover: hover) {
+  .lah-root .btn-primary:hover { background: var(--accent-dark); color: #fff; box-shadow: 0 4px 14px rgba(140,85,16,0.4); }
+}
 
 .lah-root .btn-secondary {
   background: #eee8d8;
   color: var(--text);
   border: 1px solid var(--border);
 }
-.lah-root .btn-secondary:hover { background: #e4dcc8; }
+@media (hover: hover) {
+  .lah-root .btn-secondary:hover { background: #e4dcc8; }
+}
 
 .lah-root .btn-danger    { background: var(--danger); color: #fff; box-shadow: 0 2px 8px rgba(140,32,32,0.3); }
-.lah-root .btn-danger:hover { background: #6e1818; color: #fff; }
+@media (hover: hover) {
+  .lah-root .btn-danger:hover { background: #6e1818; color: #fff; }
+}
 
 .lah-root .btn-ghost     { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
-.lah-root .btn-ghost:hover { background: rgba(184,115,26,0.08); }
+@media (hover: hover) {
+  .lah-root .btn-ghost:hover { background: rgba(184,115,26,0.08); }
+}
 
 .lah-root .btn-sm { padding: 5px 13px; font-size: 0.78rem; }
 .lah-root .btn-lg { padding: 13px 30px; font-size: 0.95rem; letter-spacing: 0.04em; }
@@ -333,7 +351,9 @@
 .lah-root ::-webkit-scrollbar { width: 6px; height: 6px; }
 .lah-root ::-webkit-scrollbar-track { background: transparent; }
 .lah-root ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-.lah-root ::-webkit-scrollbar-thumb:hover { background: #bdb0a0; }
+@media (hover: hover) {
+  .lah-root ::-webkit-scrollbar-thumb:hover { background: #bdb0a0; }
+}
 
 /* ---- Decorative rule utility ---- */
 .lah-root .rule-ornament {
@@ -366,19 +386,25 @@
 }
 
 .lah-root[data-theme="dark"] .btn-secondary { background: #2e2820; border-color: var(--border); }
-.lah-root[data-theme="dark"] .btn-secondary:hover { background: #3a3028; }
+@media (hover: hover) {
+  .lah-root[data-theme="dark"] .btn-secondary:hover { background: #3a3028; }
+}
 
 .lah-root[data-theme="dark"] .locked-notice { background: #1e1a14; }
 
 .lah-root[data-theme="dark"] .badge-icon { background: linear-gradient(135deg, #2e2820, #3a3028); }
 
-.lah-root[data-theme="dark"] .sidebar-toggle:hover,
-.lah-root[data-theme="dark"] .detail-close:hover { background: #2e2820; }
+@media (hover: hover) {
+  .lah-root[data-theme="dark"] .sidebar-toggle:hover,
+  .lah-root[data-theme="dark"] .detail-close:hover { background: #2e2820; }
+}
 
 .lah-root[data-theme="dark"] .leaflet-control-zoom-in,
 .lah-root[data-theme="dark"] .leaflet-control-zoom-out { background: var(--bg-card) !important; color: var(--text) !important; }
-.lah-root[data-theme="dark"] .leaflet-control-zoom-in:hover,
-.lah-root[data-theme="dark"] .leaflet-control-zoom-out:hover { background: #2e2820 !important; }
+@media (hover: hover) {
+  .lah-root[data-theme="dark"] .leaflet-control-zoom-in:hover,
+  .lah-root[data-theme="dark"] .leaflet-control-zoom-out:hover { background: #2e2820 !important; }
+}
 
 .lah-root[data-theme="dark"] .leaflet-control-attribution { background: rgba(25,20,14,0.85) !important; color: var(--text-muted); }
 .lah-root[data-theme="dark"] .leaflet-control-attribution a { color: var(--accent); }
@@ -395,8 +421,10 @@
 
 .lah-root[data-theme="dark"] .quiz-header { background: linear-gradient(to bottom, #1e1a14, var(--bg-card)); }
 
-.lah-root[data-theme="dark"] .quiz-option:hover:not(:disabled),
 .lah-root[data-theme="dark"] .quiz-option.selected { background: #2a231c; border-color: var(--accent); }
+@media (hover: hover) {
+  .lah-root[data-theme="dark"] .quiz-option:hover:not(:disabled) { background: #2a231c; border-color: var(--accent); }
+}
 
 .lah-root[data-theme="dark"] .quiz-option.correct   { background: #1a2e1c; color: #6abf74; border-color: #2a4a2e; }
 .lah-root[data-theme="dark"] .quiz-option.incorrect { background: #2e1818; color: #e07070; border-color: #4a2020; }
@@ -406,7 +434,9 @@
 .lah-root[data-theme="dark"] .quiz-explanation { background: #1e1a14; }
 .lah-root[data-theme="dark"] .quiz-footer      { background: #1e1a14; }
 
-.lah-root[data-theme="dark"] .quiz-close:hover { background: #2e2820; }
+@media (hover: hover) {
+  .lah-root[data-theme="dark"] .quiz-close:hover { background: #2e2820; }
+}
 .lah-root[data-theme="dark"] .results-unlock-notice { background: #1a2e1c; border-color: #2a4a2e; color: #6abf74; }
 
 .lah-root[data-theme="dark"] .leaflet-tooltip { background: var(--bg-card); color: var(--text); border-color: var(--border); }
@@ -428,7 +458,9 @@
   transition: background 0.18s, transform 0.35s cubic-bezier(0.22,1,0.36,1);
   color: #b0a898;
 }
-.lah-root #dark-mode-btn:hover { background: rgba(255,255,255,0.08); transform: rotate(-25deg); }
+@media (hover: hover) {
+  .lah-root #dark-mode-btn:hover { background: rgba(255,255,255,0.08); transform: rotate(-25deg); }
+}
 
 /* Help / shortcuts button */
 .lah-root #help-btn {
@@ -444,10 +476,12 @@
   color: #e0d8cc;
   font-family: var(--font-body, 'DM Sans', sans-serif);
 }
-.lah-root #help-btn:hover {
-  background: rgba(255,255,255,0.18);
-  border-color: rgba(255,255,255,0.30);
-  transform: rotate(45deg);
+@media (hover: hover) {
+  .lah-root #help-btn:hover {
+    background: rgba(255,255,255,0.18);
+    border-color: rgba(255,255,255,0.30);
+    transform: rotate(45deg);
+  }
 }
 
 /* Settings gear button */
@@ -462,7 +496,9 @@
   transition: background 0.18s, border-color 0.18s, transform 0.3s;
   color: #e0d8cc;
 }
-.lah-root #settings-btn:hover { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.30); transform: rotate(45deg); }
+@media (hover: hover) {
+  .lah-root #settings-btn:hover { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.30); transform: rotate(45deg); }
+}
 
 /* ---- Settings Modal ---- */
 .lah-root .settings-overlay {
@@ -521,7 +557,9 @@
   border-radius: 5px;
   transition: background 0.15s, color 0.15s, transform 0.25s cubic-bezier(0.22,1,0.36,1);
 }
-.lah-root .settings-close:hover { background: var(--border-light); color: var(--text); transform: rotate(90deg); }
+@media (hover: hover) {
+  .lah-root .settings-close:hover { background: var(--border-light); color: var(--text); transform: rotate(90deg); }
+}
 
 /* ---- Accordion ---- */
 .lah-root .settings-accordion {
@@ -550,7 +588,9 @@
   transition: background 0.15s;
   text-align: left;
 }
-.lah-root .accordion-header:hover { background: rgba(0,0,0,0.03); }
+@media (hover: hover) {
+  .lah-root .accordion-header:hover { background: rgba(0,0,0,0.03); }
+}
 
 .lah-root .accordion-chevron {
   font-size: 1rem;
@@ -628,9 +668,11 @@
   box-shadow: 0 1px 4px rgba(184,115,26,0.4);
   transition: transform 0.15s, box-shadow 0.15s;
 }
-.lah-root .settings-row input[type="range"]::-webkit-slider-thumb:hover {
-  transform: scale(1.15);
-  box-shadow: 0 2px 8px rgba(184,115,26,0.5);
+@media (hover: hover) {
+  .lah-root .settings-row input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+    box-shadow: 0 2px 8px rgba(184,115,26,0.5);
+  }
 }
 .lah-root .settings-row input[type="range"]::-moz-range-thumb {
   width: 16px;
@@ -648,7 +690,9 @@
 }
 .lah-root[data-theme="dark"] .settings-modal-header { border-color: #2e2820; }
 .lah-root[data-theme="dark"] .accordion-section { border-color: #2e2820; }
-.lah-root[data-theme="dark"] .accordion-header:hover { background: rgba(255,255,255,0.04); }
+@media (hover: hover) {
+  .lah-root[data-theme="dark"] .accordion-header:hover { background: rgba(255,255,255,0.04); }
+}
 .lah-root[data-theme="dark"] .settings-row select {
   background-color: #141210;
   border-color: #3a3228;

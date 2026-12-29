@@ -81,7 +81,9 @@
   flex-shrink: 0;
   transition: background 0.18s, color 0.18s, transform 0.25s cubic-bezier(0.22,1,0.36,1);
 }
-.lah-root .quiz-close:hover { background: #eee8d8; color: var(--text); transform: rotate(90deg); }
+@media (hover: hover) {
+  .lah-root .quiz-close:hover { background: #eee8d8; color: var(--text); transform: rotate(90deg); }
+}
 
 /* Progress bar */
 .lah-root .quiz-progress-bar {
@@ -145,10 +147,12 @@
   font-family: var(--font-body);
 }
 
-.lah-root .quiz-option:hover:not(:disabled) {
-  border-color: var(--accent);
-  background: #fdf8f0;
-  transform: translateX(2px);
+@media (hover: hover) {
+  .lah-root .quiz-option:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: #fdf8f0;
+    transform: translateX(2px);
+  }
 }
 
 .lah-root .quiz-option.selected {
@@ -245,9 +249,11 @@
   transition: border-color 0.15s, color 0.15s;
   margin: 6px 0 4px;
 }
-.lah-root .quiz-hint-btn:hover:not(:disabled) {
-  border-color: var(--accent);
-  color: var(--accent);
+@media (hover: hover) {
+  .lah-root .quiz-hint-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
 }
 .lah-root .quiz-hint-btn.hint-used {
   color: var(--success);

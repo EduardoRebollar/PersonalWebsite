@@ -515,7 +515,7 @@
   /* Ripple-button effect — click feedback for RippleButton / RippleLink.
      `--button-ripple-color` is the site-wide default; per-component overrides
      pass a `rippleColor` prop. The keyframe lives globally so 50+ buttons
-     don't each inject a <style> tag. */
+     don't each inject a \3c style> tag. */
   :root {
     --button-ripple-color: oklch(0.985 0 0 / 0.35);
   }
@@ -568,16 +568,20 @@
     animation-play-state: paused;
   }
 
-  .gradient-border-hover:hover {
-    animation-play-state: running;
+  @media (hover: hover) {
+    .gradient-border-hover:hover {
+      animation-play-state: running;
+    }
   }
 
   .gradient-border-stop-hover {
     animation: gradient-rotate var(--animation-duration, 6s) linear infinite;
   }
 
-  .gradient-border-stop-hover:hover {
-    animation-play-state: paused;
+  @media (hover: hover) {
+    .gradient-border-stop-hover:hover {
+      animation-play-state: paused;
+    }
   }
 }
 
@@ -744,11 +748,13 @@
     0 0 10px -2px var(--accent);
   transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
-.about-terminal .tm-termbody::-webkit-scrollbar-thumb:hover {
-  background-color: var(--accent);
-  box-shadow:
-    inset 0 0 0 1px color-mix(in oklab, var(--accent) 95%, white 10%),
-    0 0 16px -2px var(--accent);
+@media (hover: hover) {
+  .about-terminal .tm-termbody::-webkit-scrollbar-thumb:hover {
+    background-color: var(--accent);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in oklab, var(--accent) 95%, white 10%),
+      0 0 16px -2px var(--accent);
+  }
 }
 .about-terminal .tm-termbody::-webkit-scrollbar-corner {
   background: transparent;
@@ -849,8 +855,10 @@
   border-bottom: 1px dotted color-mix(in oklab, var(--accent) 55%, transparent);
   cursor: pointer;
 }
-.about-terminal .tm-inline-link:hover {
-  border-bottom-color: var(--accent);
+@media (hover: hover) {
+  .about-terminal .tm-inline-link:hover {
+    border-bottom-color: var(--accent);
+  }
 }
 
 /* input row + ghost autocomplete */
@@ -900,6 +908,22 @@
   line-height: 1.5;
   padding: 0;
 }
+/* Phones and tablets: 16px, because iOS zooms the page in when a smaller field
+   gets focus. The prompt takes its own line when both don't fit. */
+@media (max-width: 1279.98px), (pointer: coarse) {
+  .about-terminal .tm-inputrow {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    padding-top: 10px;
+  }
+  .about-terminal .tm-inputwrap {
+    flex-basis: 12rem;
+  }
+  .about-terminal .tm-inputwrap,
+  .about-terminal .tm-input-ov {
+    font-size: 16px;
+  }
+}
 
 /* command chips (idle invitation) */
 .about-terminal .tm-chips {
@@ -939,13 +963,15 @@
   opacity: 0.5;
   margin-right: 5px;
 }
-.about-terminal .tm-chip:hover {
-  background: color-mix(in oklab, var(--accent) 22%, transparent);
-  border-color: color-mix(in oklab, var(--accent) 70%, transparent);
-  color: var(--fg);
-  box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--accent) 30%, transparent),
-    0 0 14px -3px var(--accent);
+@media (hover: hover) {
+  .about-terminal .tm-chip:hover {
+    background: color-mix(in oklab, var(--accent) 22%, transparent);
+    border-color: color-mix(in oklab, var(--accent) 70%, transparent);
+    color: var(--fg);
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--accent) 30%, transparent),
+      0 0 14px -3px var(--accent);
+  }
 }
 .about-terminal .tm-chip:active {
   transform: translateY(1px) scale(0.97);
@@ -2452,11 +2478,31 @@
     0 0 10px -2px var(--accent);
   transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
-.contact-console textarea.cc8-input::-webkit-scrollbar-thumb:hover {
-  background-color: var(--accent);
-  box-shadow:
-    inset 0 0 0 1px color-mix(in oklab, var(--accent) 95%, white 10%),
-    0 0 16px -2px var(--accent);
+@media (hover: hover) {
+  .contact-console textarea.cc8-input::-webkit-scrollbar-thumb:hover {
+    background-color: var(--accent);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in oklab, var(--accent) 95%, white 10%),
+      0 0 16px -2px var(--accent);
+  }
+}
+/* Phones and tablets: 16px, because iOS zooms the page in when a smaller field
+   gets focus, and one-line fields tall enough to tap. */
+@media (max-width: 1279.98px), (pointer: coarse) {
+  .contact-console .cc8-input {
+    font-size: 16px;
+  }
+  .contact-console input.cc8-input {
+    min-height: 44px;
+  }
+  /* the longest hint still has to fit the Subject field */
+  .contact-console .cc8-input::placeholder {
+    font-size: 14px;
+  }
+  .contact-console .cc8-field label {
+    font-size: 12px;
+    letter-spacing: 0.1em;
+  }
 }
 .contact-console textarea.cc8-input::-webkit-scrollbar-corner {
   background: transparent;
@@ -2502,8 +2548,10 @@
   text-underline-offset: 3px;
   text-decoration-color: color-mix(in oklab, var(--accent) 70%, transparent);
 }
-.contact-console .cc8-error a:hover {
-  color: var(--accent);
+@media (hover: hover) {
+  .contact-console .cc8-error a:hover {
+    color: var(--accent);
+  }
 }
 .contact-console .cc8-error b {
   font-weight: 500;
@@ -2609,10 +2657,12 @@
   width: 14px;
   height: 14px;
 }
-.contact-console .cc8-again:hover {
-  color: var(--fg);
-  border-color: color-mix(in oklab, var(--accent) 55%, transparent);
-  box-shadow: 0 0 20px -8px var(--accent);
+@media (hover: hover) {
+  .contact-console .cc8-again:hover {
+    color: var(--fg);
+    border-color: color-mix(in oklab, var(--accent) 55%, transparent);
+    box-shadow: 0 0 20px -8px var(--accent);
+  }
 }
 
 /* ---- right rail · channel label + list ---- */
@@ -2680,16 +2730,18 @@
   opacity: 0;
   transition: opacity 0.25s;
 }
-.contact-console .cc8-row:hover {
-  background: color-mix(in oklab, var(--surface) 55%, transparent);
-  padding-left: 16px;
-}
-.contact-console .cc8-row:hover::before {
-  transform: scaleY(1);
-}
-.contact-console .cc8-row:hover::after {
-  opacity: 1;
-  animation: cc8-sheen 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+@media (hover: hover) {
+  .contact-console .cc8-row:hover {
+    background: color-mix(in oklab, var(--surface) 55%, transparent);
+    padding-left: 16px;
+  }
+  .contact-console .cc8-row:hover::before {
+    transform: scaleY(1);
+  }
+  .contact-console .cc8-row:hover::after {
+    opacity: 1;
+    animation: cc8-sheen 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
 }
 @keyframes cc8-sheen {
   from {
@@ -2716,11 +2768,13 @@
   flex: 0 0 auto;
   color: color-mix(in oklab, var(--fg-mute) 80%, transparent);
 }
-.contact-console .cc8-row:hover .cc8-rlbl {
-  color: var(--fg);
-}
-.contact-console .cc8-row:hover .cc8-rlbl .ic {
-  color: var(--accent);
+@media (hover: hover) {
+  .contact-console .cc8-row:hover .cc8-rlbl {
+    color: var(--fg);
+  }
+  .contact-console .cc8-row:hover .cc8-rlbl .ic {
+    color: var(--accent);
+  }
 }
 .contact-console .cc8-rval {
   font-family: var(--font-sans);
@@ -2750,18 +2804,22 @@
   height: 13px;
   transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.contact-console .cc8-row:hover .cc8-raction {
-  color: var(--accent);
+@media (hover: hover) {
+  .contact-console .cc8-row:hover .cc8-raction {
+    color: var(--accent);
+  }
 }
 /* Action icon nudges in its own natural direction on hover. */
-.contact-console .cc8-row[data-kind='ext']:hover .cc8-raction svg {
-  transform: translate(2px, -2px);
-}
-.contact-console .cc8-row[data-kind='download']:hover .cc8-raction svg {
-  transform: translateY(2px);
-}
-.contact-console .cc8-row[data-kind='copy']:hover .cc8-raction svg {
-  transform: scale(1.12);
+@media (hover: hover) {
+  .contact-console .cc8-row[data-kind='ext']:hover .cc8-raction svg {
+    transform: translate(2px, -2px);
+  }
+  .contact-console .cc8-row[data-kind='download']:hover .cc8-raction svg {
+    transform: translateY(2px);
+  }
+  .contact-console .cc8-row[data-kind='copy']:hover .cc8-raction svg {
+    transform: scale(1.12);
+  }
 }
 .contact-console .ct-copied {
   font-family: var(--font-mono);
@@ -3148,7 +3206,7 @@
  * Tailwind utilities use the --color-* names and are untouched.
  *
  * The featured "visual" is an abstract per-project-hued figure plate (gradient
- * glow + faint grid + big ghost serif number + FIG·NN tag), NOT a screenshot —
+ * glow + faint grid + big ghost serif number), NOT a screenshot —
  * the prototype's image slot / "drop a screenshot" placeholder is intentionally
  * omitted. Per-project recolor is driven by inline CSS vars (--f-accent etc.)
  * set from the data in Projects.tsx.
@@ -3212,7 +3270,7 @@
    and only the selected one is shown, crossfading on selection. Light charts
    get `.invert` (invert + 180° hue-rotate: white plot → near-black, hues kept
    roughly). The shade above them tints with the build's hue and darkens toward
-   the bottom edge so the figure tag + ghost number stay legible. */
+   the bottom edge so the ghost number stays legible. */
 .work-featured .prod-vis-img {
   position: absolute;
   inset: 0;
@@ -3255,22 +3313,6 @@
   color: color-mix(in oklab, var(--f-accent) 18%, transparent);
   pointer-events: none;
   user-select: none;
-}
-.work-featured .prod-figtag {
-  position: absolute;
-  left: 16px;
-  top: 14px;
-  z-index: 4;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--fg-dim);
-  border: 1px solid var(--hair-soft);
-  border-radius: 999px;
-  padding: 4px 10px;
-  background: rgba(0, 0, 0, 0.4);
-  pointer-events: none;
 }
 
 .work-featured .prod-feat-body {
@@ -3456,9 +3498,11 @@
   padding: 13px 20px;
   transition: transform 0.25s, box-shadow 0.25s;
 }
-.work-featured .bf-cta-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 32px -14px var(--c-accent);
+@media (hover: hover) {
+  .work-featured .bf-cta-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 32px -14px var(--c-accent);
+  }
 }
 .work-featured .bf-cta-links {
   display: flex;
@@ -3475,10 +3519,12 @@
   color: var(--fg-mute);
   transition: all 0.25s;
 }
-.work-featured .bf-cta-icon:hover {
-  color: var(--fg);
-  border-color: var(--fg-mute);
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .work-featured .bf-cta-icon:hover {
+    color: var(--fg);
+    border-color: var(--fg-mute);
+    transform: translateY(-2px);
+  }
 }
 
 /* ---- index ---- */
@@ -3523,8 +3569,10 @@
 .work-featured .prod-item + .prod-item {
   margin-top: 2px;
 }
-.work-featured .prod-item:hover {
-  background: rgba(255, 255, 255, 0.03);
+@media (hover: hover) {
+  .work-featured .prod-item:hover {
+    background: rgba(255, 255, 255, 0.03);
+  }
 }
 .work-featured .prod-item.sel {
   background: var(--i-tint);
@@ -3665,11 +3713,13 @@
 .work-featured .bf-nav .bf-navbtn:last-child::after {
   animation-delay: 1.8s;
 }
-.work-featured .bf-navbtn:hover {
-  color: var(--foot-accent, var(--fg));
-  border-color: color-mix(in oklab, var(--foot-accent, var(--fg-mute)) 55%, transparent);
-  background: color-mix(in oklab, var(--foot-accent, transparent) 9%, transparent);
-  box-shadow: 0 0 18px -5px color-mix(in oklab, var(--foot-accent, transparent) 65%, transparent);
+@media (hover: hover) {
+  .work-featured .bf-navbtn:hover {
+    color: var(--foot-accent, var(--fg));
+    border-color: color-mix(in oklab, var(--foot-accent, var(--fg-mute)) 55%, transparent);
+    background: color-mix(in oklab, var(--foot-accent, transparent) 9%, transparent);
+    box-shadow: 0 0 18px -5px color-mix(in oklab, var(--foot-accent, transparent) 65%, transparent);
+  }
 }
 .work-featured .bf-navbtn:active {
   transform: scale(0.92);
@@ -3698,9 +3748,11 @@
   cursor: pointer;
   transition: all 0.2s;
 }
-.work-featured .bf-filter:hover {
-  color: var(--fg);
-  border-color: var(--hairline);
+@media (hover: hover) {
+  .work-featured .bf-filter:hover {
+    color: var(--fg);
+    border-color: var(--hairline);
+  }
 }
 .work-featured .bf-filter.on {
   color: #07080b;

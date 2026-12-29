@@ -3,16 +3,11 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { Container } from '@/components/ui/primitives/Container';
 import { Pill } from '@/components/ui/primitives/Pill';
-import { LaHistoryCaseStudy } from '@/components/laHistory/casestudy/LaHistoryCaseStudy';
-import { EconWagesCaseStudy } from '@/components/econWages/casestudy/EconWagesCaseStudy';
-import { BilstmCaseStudy } from '@/components/bilstm/casestudy/BilstmCaseStudy';
-import { RedditCaseStudy } from '@/components/redditSentiment/casestudy/RedditCaseStudy';
-import { InteractivityCaseStudy } from '@/components/interactivity/casestudy/InteractivityCaseStudy';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { projects } from '@/content/data/projects';
+import { isBespokeSlug, projectMetadata } from '@/lib/caseStudy';
 import { listMDXSlugs, projectMDX } from '@/lib/mdx';
 import { projectArticleSchema } from '@/lib/seo';
-import { site } from '@/content/data/site';
 import type { Project } from '@/types/content';
 
 type RouteParams = { slug: string };
@@ -36,7 +31,9 @@ function findProject(slug: string): Project | undefined {
 }
 
 export async function generateStaticParams(): Promise<RouteParams[]> {
-  return listMDXSlugs().map((slug) => ({ slug }));
+  return listMDXSlugs()
+    .filter((slug) => !isBespokeSlug(slug))
+    .map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({
@@ -46,18 +43,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const project = findProject(slug);
-  if (!project) return {};
-  return {
-    title: project.title,
-    description: project.tagline,
-    openGraph: {
-      title: `${project.title} — ${site.name}`,
-      description: project.tagline,
-      type: 'article',
-    },
-  };
+  return project ? projectMetadata(project) : {};
 }
 
+/**
+ * Case studies written as MDX articles. The bespoke ones each have their own
+ * folder next to this one (see `lib/caseStudy.ts`), which Next picks first.
+ */
 export default async function ProjectPage({
   params,
 }: {
@@ -68,68 +60,6 @@ export default async function ProjectPage({
   if (!loader) notFound();
 
   const project = findProject(slug);
-
-  // LA History is a bespoke, full-bleed "broadsheet" case study rather than the
-  // standard MDX article — render it (and its own starfield backdrop) directly,
-  // skipping the shared article chrome and the MDX bundle.
-  if (slug === 'la-history') {
-    return (
-      <>
-        {project && <JsonLd data={projectArticleSchema(project)} />}
-        <LaHistoryCaseStudy />
-      </>
-    );
-  }
-
-  // AI & Developer Wages is a bespoke, full-bleed "broadsheet" case study (a
-  // front-page newspaper treatment of the regression) rather than the standard
-  // MDX article — render it directly, skipping the shared article chrome and the
-  // MDX bundle. (The MDX loader is still required above so the route resolves.)
-  if (slug === 'econometrics-final') {
-    return (
-      <>
-        {project && <JsonLd data={projectArticleSchema(project)} />}
-        <EconWagesCaseStudy />
-      </>
-    );
-  }
-
-  // BiLSTM vs FFNN is a bespoke, full-bleed "sewn" case study (two threads,
-  // one per model, run the length of the page) rather than the standard MDX
-  // article. The MDX loader is still required above so the route resolves.
-  if (slug === 'bilstm-vs-ffnn') {
-    return (
-      <>
-        {project && <JsonLd data={projectArticleSchema(project)} />}
-        <BilstmCaseStudy />
-      </>
-    );
-  }
-
-  // Reddit Sentiment is a bespoke, full-bleed "jukebox" case study (every data
-  // point is a record you can play) rather than the standard MDX article. The
-  // MDX loader is still required above so the route resolves.
-  if (slug === 'reddit-sentiment') {
-    return (
-      <>
-        {project && <JsonLd data={projectArticleSchema(project)} />}
-        <RedditCaseStudy />
-      </>
-    );
-  }
-
-  // Interactivity & Interpretability is a bespoke, full-bleed "blueprint" case
-  // study (one building on one sheet, a room per section) rather than the
-  // standard MDX article. The MDX loader is still required above so the route
-  // resolves.
-  if (slug === 'interactivity-and-interpretability') {
-    return (
-      <>
-        {project && <JsonLd data={projectArticleSchema(project)} />}
-        <InteractivityCaseStudy />
-      </>
-    );
-  }
 
   const { default: MDXContent } = await loader();
 

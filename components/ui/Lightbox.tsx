@@ -89,9 +89,10 @@ export function Lightbox({
         })();
   // The image height is budgeted so the whole dialog (image + caption + the
   // overlay's padding/gaps) fits within the viewport — the overlay never
-  // scrolls. ~11rem is reserved for the padding, the gap, and the (2-line max)
-  // caption; the width follows from the height so the aspect ratio is preserved.
-  const frameHeight = `min(calc(100vh - 11rem), calc(88vw / ${ratio}))`;
+  // scrolls. ~11rem is reserved for the padding, the gap, and the caption (2
+  // lines, or 4 of the smaller phone text); the width follows from the height so
+  // the aspect ratio is preserved.
+  const frameHeight = `min(calc(100dvh - 11rem), calc(88vw / ${ratio}))`;
 
   return createPortal(
     <AnimatePresence>
@@ -112,7 +113,7 @@ export function Lightbox({
             type="button"
             onClick={onClose}
             aria-label="Close image"
-            className="absolute top-4 right-4 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-neutral-200 backdrop-blur-md transition-colors hover:border-accent/60 hover:text-accent md:top-6 md:right-6"
+            className="absolute top-4 right-4 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-neutral-200 backdrop-blur-md transition-colors hover:border-accent/60 hover:text-accent md:top-6 md:right-6 xl:h-10 xl:w-10"
           >
             <X className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
           </button>
@@ -155,15 +156,9 @@ export function Lightbox({
               className="rounded-2xl border border-white/15 px-5 py-2.5 text-center text-sm font-medium leading-relaxed shadow-[0_10px_34px_-12px_rgba(0,0,0,0.9)] md:text-base"
               // Fixed, readable width so these descriptions sit on ~2 lines (a
               // narrow portrait photo would otherwise squeeze the box and force
-              // the text to wrap to 3+ lines). The 2-line clamp is set inline —
-              // display:-webkit-box + line-clamp + overflow:hidden — so it's not
-              // dependent on the Tailwind utility being generated.
+              // the text to wrap to 3+ lines). On phones they take 3–4 lines.
               style={{
                 maxWidth: 'min(88vw, 34rem)',
-                display: '-webkit-box',
-                WebkitLineClamp: 2,
-                WebkitBoxOrient: 'vertical',
-                overflow: 'hidden',
                 backgroundColor: '#15151a',
                 color: '#ffffff',
               }}

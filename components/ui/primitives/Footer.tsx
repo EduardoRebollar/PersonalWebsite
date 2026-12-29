@@ -6,7 +6,9 @@ import { Container } from './Container';
 import { site } from '@/content/data/site';
 import { useIsLaHistoryDemoRoute } from '@/lib/laHistory/route';
 
+// `before:-inset-3` grows the 20px icon's touch area to 44px without moving anything.
 const pillBase =
+  "relative before:absolute before:-inset-3 before:content-[''] " +
   'cursor-pointer motion-safe:hover:-translate-y-1 ' +
   '[filter:drop-shadow(0_0_0px_transparent)_drop-shadow(0_0_0px_transparent)] ' +
   'transition-[transform,filter] duration-200';
@@ -96,7 +98,7 @@ export function Footer() {
   return (
     <footer className="relative z-10 border-t border-hairline bg-base/40 py-3 backdrop-blur-sm">
       <Container className="flex flex-col items-center justify-between gap-3 sm:flex-row sm:items-center">
-        <p className="text-center font-mono text-[11px] tracking-wider text-fg-mute uppercase sm:text-left">
+        <p className="text-center font-mono text-[12px] tracking-wider text-fg-mute uppercase sm:text-left xl:text-[11px]">
           <span className="text-[14px] align-middle">©</span> {year} · Designed &amp; Built With <span className="heart-float text-red-500">❤️</span> By {site.name} · {site.location}
         </p>
         <div className="flex items-center gap-10">

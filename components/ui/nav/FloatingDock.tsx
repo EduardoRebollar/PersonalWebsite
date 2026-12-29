@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AnimatePresence,
   MotionValue,
@@ -12,6 +12,9 @@ import {
 } from 'motion/react';
 import { cn } from '@/lib/cn';
 import { useSceneStore } from '@/stores/useSceneStore';
+
+/** How long a tapped icon's label stays up. */
+const TAP_LABEL_MS = 1200;
 
 export interface DockItem {
   title: string;
@@ -34,6 +37,8 @@ export interface DockItem {
  *   - <a> → <Link> for in-page anchor links.
  *   - Added activeHref prop for active-section highlight.
  *   - reducedMotion: skip mouseMove → icons stay at base size, still clickable.
+ *   - Touch: no magnification (a tap would leave it stuck); a tap shows the
+ *     label for a moment instead of on hover.
  */
 export function FloatingDock({
   items,
@@ -49,8 +54,14 @@ export function FloatingDock({
 
   return (
     <motion.div
-      onMouseMove={reducedMotion ? undefined : (e) => mouseX.set(e.pageX)}
-      onMouseLeave={() => mouseX.set(Infinity)}
+      onPointerMove={
+        reducedMotion
+          ? undefined
+          : (e) => {
+              if (e.pointerType !== 'touch') mouseX.set(e.pageX);
+            }
+      }
+      onPointerLeave={() => mouseX.set(Infinity)}
       className={cn('mx-auto hidden h-14 items-center gap-6 md:flex', className)}
     >
       {items.map((item) => (
@@ -92,14 +103,32 @@ function IconContainer({
   const heightIcon = useSpring(heightIconTransform, spring);
 
   const [hovered, setHovered] = useState(false);
+  const hideTimer = useRef<number>(0);
+  useEffect(() => () => window.clearTimeout(hideTimer.current), []);
 
   return (
-    <Link href={href} aria-label={title} onClick={onClick}>
+    <Link
+      href={href}
+      aria-label={title}
+      onClick={onClick}
+      // Grows the 36px circle's touch area to 44px without moving anything.
+      className="relative before:absolute before:-inset-1 before:content-['']"
+      onPointerEnter={() => {
+        window.clearTimeout(hideTimer.current);
+        setHovered(true);
+      }}
+      onPointerLeave={(e) => {
+        // A finger "leaves" as soon as it lifts, so give the label time to be read.
+        if (e.pointerType === 'touch') {
+          hideTimer.current = window.setTimeout(() => setHovered(false), TAP_LABEL_MS);
+        } else {
+          setHovered(false);
+        }
+      }}
+    >
       <motion.div
         ref={ref}
         style={{ width, height }}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
         className={cn(
           'relative flex aspect-square items-center justify-center rounded-full border bg-base/60 transition-[color,border-color,box-shadow] duration-200',
           isActive
