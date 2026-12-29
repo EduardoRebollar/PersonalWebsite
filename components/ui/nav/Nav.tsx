@@ -11,6 +11,7 @@ import { RippleButton } from '../cta/RippleButton';
 import { navLinks, site } from '@/content/data/site';
 import { cn } from '@/lib/cn';
 import { useIsLaHistoryDemoRoute } from '@/lib/laHistory/route';
+import { scrollToWork } from '@/lib/scrollToWork';
 import { useSceneStore } from '@/stores/useSceneStore';
 
 const NAV_ICONS: Record<string, React.ReactNode> = {
@@ -50,32 +51,13 @@ export function Nav() {
     history.replaceState(null, '', '#contact');
   }, []);
 
-  // Place the "work-controls" row's bottom edge flush at the bottom of the
-  // viewport (minus a small gap). Computed explicitly because scrollIntoView's
-  // block:'end' is honored inconsistently across browsers.
-  const scrollWorkControlsIntoView = useCallback(() => {
-    if (typeof window === 'undefined') return;
-    const target = document.getElementById('work-controls');
-    if (!target) return;
-    const reduced = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    ).matches;
-    const GAP = 16;
-    const rect = target.getBoundingClientRect();
-    const top = window.scrollY + rect.bottom - window.innerHeight + GAP;
-    window.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
+  // "Work" frames the project grid rather than the section's top padding
+  // (lib/scrollToWork, shared with the hero's "See work").
+  const scrollToWorkControls = useCallback((e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    scrollToWork();
+    history.replaceState(null, '', '#work');
   }, []);
-
-  // "Work" scrolls to the carousel's arrow/dot controls (bottom of the
-  // section) rather than the heading, so the interactive cards are framed.
-  const scrollToWorkControls = useCallback(
-    (e: React.MouseEvent<HTMLAnchorElement>) => {
-      e.preventDefault();
-      scrollWorkControlsIntoView();
-      history.replaceState(null, '', '#work');
-    },
-    [scrollWorkControlsIntoView],
-  );
 
   // Skills lands further down than a plain section-top jump: the section carries
   // a tall top padding (pt-24) of empty starfield, so scrolling to its top leaves
@@ -234,7 +216,7 @@ export function Nav() {
         history.replaceState(null, '', last ? `#${last}` : window.location.pathname);
       }
       if (window.location.hash !== '#work') return;
-      requestAnimationFrame(() => scrollWorkControlsIntoView());
+      requestAnimationFrame(() => scrollToWork());
     };
     handleHashWork();
     window.addEventListener('hashchange', handleHashWork);
@@ -242,7 +224,7 @@ export function Nav() {
     // `pathname` so this re-runs on client navigation (pushState doesn't fire
     // hashchange, and Nav is persistent in the layout) — that's when the doubled
     // "/#work#work" arrives and needs collapsing.
-  }, [isDemoRoute, scrollWorkControlsIntoView, pathname]);
+  }, [isDemoRoute, pathname]);
 
   if (isDemoRoute) return null;
 

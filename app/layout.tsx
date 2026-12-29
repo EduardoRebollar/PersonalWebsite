@@ -70,6 +70,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             [style$="opacity:0"], [style$="opacity: 0"] { opacity: 1 !important; }
             [style*="transform:"] { transform: none !important; }
             [style*="clip-path:"] { clip-path: none !important; }
+            /* Homepage pieces that globals.css hides until a script reveals them. */
+            .hero-role-space { visibility: visible !important; }
+            .about-reveal .tm-panel::before, .about-reveal .tm-panel::after { content: none !important; }
+            .tm-comment, .about-side, .tm-char,
+            .sk-head, .sk-marquee, .sk-orbit > h3,
+            .jr-card, .jr-media, .jr-head, .jr-title, .jr-sub, .jr-year, .jr-dot, .jr-ring,
+            .jr-bullet, .jr-pill,
+            .prod-feat, .prod-feat-top, .prod-feat-foot, .prod-index-head, .bf-filter,
+            .prod-index-foot, .prod-item, .prod-vis-no,
+            .cc8-head, .cc8-panel, .cc8-fhead, .cc8-field, .cc8-submit, .cc8-rlabel, .cc8-foot,
+            .cc8-row, .cc8-divider, .cc8-bar .sq, .cc8-bar .path,
+            .cc8-bar .ic, .cc8-bar .sep, .cc8-w {
+              opacity: 1 !important; transform: none !important; clip-path: none !important;
+            }
           `}</style>
         </noscript>
       </head>

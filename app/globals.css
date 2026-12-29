@@ -299,6 +299,20 @@
   animation: char-wave 2.5s ease-in-out infinite;
 }
 
+/* The hero name's floating letters (components/ui/floating-text.tsx sets each
+   letter's height, pace and start) and the scroll hint's arrow. On `translate`
+   rather than `transform`, so the letters keep their own tilt. */
+@keyframes letter-bob {
+  50% {
+    translate: 0 var(--bob);
+  }
+}
+@keyframes scroll-hint-bob {
+  50% {
+    translate: 0 4px;
+  }
+}
+
 /* Hero orbital field (components/ui/backgrounds/OrbitalField.tsx). The breathing
    halo + label styling for the four field-nodes. Kept top-level (not in @theme)
    so Tailwind v4 always emits the `orb-breathe` keyframe — it's referenced via a
@@ -326,9 +340,26 @@
   animation-delay: var(--orb-bd, 0s);
 }
 
+.letter-bob {
+  animation: letter-bob 3s ease-in-out infinite;
+}
+.scroll-hint-arrow {
+  animation: scroll-hint-bob 2s ease-in-out infinite;
+}
+
+/* Homepage sections well out of view (components/ui/backgrounds/PauseOffscreen.tsx):
+   hold every CSS loop inside them until they come back. */
+[data-offscreen],
+[data-offscreen] *,
+[data-offscreen] *::before,
+[data-offscreen] *::after {
+  animation-play-state: paused !important;
+}
+
 .orbital-field .orb-label {
   font-family: var(--font-mono);
-  font-size: 10px;
+  /* Phones and tablets: sized by OrbitalField.tsx so it shows at 12px. */
+  font-size: var(--orb-label, 10px);
   letter-spacing: 0.15em;
   fill: #fff;
   /* Resting opacity (0.72) is driven inline by motion's center-out fade in
@@ -917,7 +948,7 @@
     padding-top: 10px;
   }
   .about-terminal .tm-inputwrap {
-    flex-basis: 12rem;
+    flex-basis: 10rem;
   }
   .about-terminal .tm-inputwrap,
   .about-terminal .tm-input-ov {
@@ -1108,7 +1139,6 @@
   inset: 0;
   z-index: 2;
   pointer-events: none;
-  background: url(/photo.jpg) center / cover no-repeat;
   mix-blend-mode: screen;
   opacity: 0;
   animation: tm-glitch-slice 5.5s steps(1, end) infinite;
@@ -1247,6 +1277,17 @@
   line-height: 1.2;
 }
 
+/* a name column + its description */
+.about-terminal .tm-col-name {
+  display: inline-block;
+  width: var(--w);
+}
+/* touch stand-ins for Tab and ↑ */
+.about-terminal .tm-tap,
+.about-terminal .tm-recall {
+  display: none;
+}
+
 /* skill groups — domain label + wrapping tags */
 .about-terminal .tm-skillg {
   display: inline-grid;
@@ -1317,14 +1358,200 @@
 /* responsive collapse */
 @media (max-width: 900px) {
   .about-terminal .about-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .about-terminal .about-side {
     position: static;
     max-width: 420px;
   }
   .about-terminal .tm-term {
-    height: clamp(420px, 56vh, 560px);
+    height: clamp(480px, 80svh, 640px);
+  }
+}
+@media (max-width: 900px) and (max-height: 500px) {
+  .about-terminal .tm-term {
+    height: 420px;
+  }
+}
+
+/* Phones and tablets: 16px output, labels at 12px, 44px taps. The columns that lay
+   text out side by side at 11px stack instead. */
+@media (max-width: 1279.98px), (pointer: coarse) {
+  .about-terminal .tm-comment {
+    font-size: 12px;
+  }
+  .about-terminal .tm-bar {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+  }
+  .about-terminal .tm-termbody {
+    padding-inline: 14px;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  .about-terminal .tm-rule {
+    font-size: 12px;
+  }
+  /* a command that doesn't fit beside the prompt drops down whole (both are
+     blocks, because a line can't break right after the prompt's $) */
+  .about-terminal .tm-termbody .row > .tm-ps1,
+  .about-terminal .tm-cmd {
+    display: inline-block;
+  }
+  .about-terminal .tm-col {
+    display: grid;
+    grid-template-columns: var(--w) minmax(0, 1fr);
+  }
+  .about-terminal .tm-inline-link {
+    position: relative;
+    display: inline-block;
+  }
+  .about-terminal .tm-inline-link::before {
+    content: '';
+    position: absolute;
+    inset: -10px 0;
+  }
+  .about-terminal .tm-skillg {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin-bottom: 8px;
+  }
+  .about-terminal .tm-skillg .sg-label {
+    font-size: 14px;
+  }
+  .about-terminal .tm-skillg .sg-items {
+    line-height: 1.6;
+  }
+  /* journey: the year moves above its text, and the spine becomes a drawn line */
+  .about-terminal .tm-jrow {
+    display: grid;
+    grid-template-columns: 1ch minmax(0, 1fr);
+    gap: 0 12px;
+  }
+  .about-terminal .tm-jrow > :not(.jspine) {
+    grid-column: 2;
+  }
+  .about-terminal .tm-jrow .jyear:empty {
+    display: none;
+  }
+  .about-terminal .tm-jrow .jspine:not(.jnode) {
+    grid-row: 1 / span 1;
+    justify-self: center;
+    width: 1px;
+    height: 100%;
+    background: currentColor;
+    font-size: 0;
+  }
+  .about-terminal .tm-jrow .jmeta {
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+  .about-terminal .tm-projrow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin-bottom: 14px;
+  }
+  .about-terminal .tm-projrow .pj-name {
+    white-space: normal;
+  }
+
+  .about-terminal .tm-chips {
+    gap: 8px;
+    padding-inline: 14px;
+  }
+  .about-terminal .tm-chips-lead,
+  .about-terminal .tm-chips-tip {
+    font-size: 12px;
+  }
+  .about-terminal .tm-chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding-inline: 11px;
+    font-size: 13px;
+  }
+  .about-terminal .tm-chip::after {
+    content: '';
+    position: absolute;
+    inset: -5px -1px;
+  }
+  .about-terminal .tm-inputrow {
+    padding: 8px 14px;
+  }
+  .about-terminal .tm-inputwrap,
+  .about-terminal .tm-input-ov {
+    height: 44px;
+    line-height: 44px;
+  }
+  .about-terminal .tm-ghost .tab {
+    font-size: 12px;
+  }
+  .about-terminal .tm-status {
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+  .about-terminal .tm-status .seg {
+    gap: 5px;
+    padding-inline: clamp(6px, 2.1vw, 14px);
+  }
+  .about-terminal .tm-hudtop,
+  .about-terminal .tm-hudmeta {
+    font-size: 12px;
+    letter-spacing: 0.06em;
+  }
+  .about-terminal .tm-hudmeta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 480px) {
+  /* The path takes its own line under the dots and READY. */
+  .about-terminal .tm-bar .file {
+    order: 1;
+    flex-basis: 100%;
+  }
+  .about-terminal .tm-col--link {
+    grid-template-columns: minmax(0, 1fr);
+    margin-bottom: 10px;
+  }
+}
+@media (pointer: coarse) {
+  .about-terminal .tm-ghost .tab {
+    display: none;
+  }
+  .about-terminal .tm-tap {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    height: 44px;
+    padding-inline: 10px;
+    vertical-align: top;
+    font-size: 12px;
+    color: var(--fg-mute);
+  }
+  .about-terminal .tm-tap span {
+    border: 1px solid color-mix(in oklab, var(--hairline) 90%, transparent);
+    border-radius: 3px;
+    padding: 0 6px;
+    line-height: 22px;
+  }
+  .about-terminal .tm-recall {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border: 1px solid color-mix(in oklab, var(--accent) 32%, transparent);
+    border-radius: 8px;
+    font-family: var(--font-mono);
+    font-size: 16px;
+    color: var(--accent);
+  }
+  .about-terminal .tm-recall:disabled {
+    opacity: 0.35;
   }
 }
 
@@ -1402,6 +1629,11 @@
     opacity: 1;
     animation: tm-scan-reveal 1900ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
     will-change: transform;
+  }
+  /* The torn slices' copy of the photo. Set only now, so it isn't downloaded with
+     the page while the portrait is still far below the fold. */
+  .about-terminal .about-reveal.is-on .tm-imgwrap::before {
+    background: url('/_next/image?url=%2Fphoto.jpg&w=640&q=75') center / cover no-repeat;
   }
   /* comment + portrait follow the sweep */
   .about-terminal .about-reveal.is-on .tm-comment {
@@ -1675,6 +1907,13 @@
   }
   .jr-row.is-on .jr-media {
     animation: jr-develop 900ms ease 880ms both;
+  }
+  /* Stacked, the photo sits above its card, so it develops first instead of
+     leaving a screen-tall gap until the card has finished. */
+  @media (max-width: 767.98px) {
+    .jr-row.is-on .jr-media {
+      animation-delay: 120ms;
+    }
   }
   .jr-row.is-on .jr-ring {
     opacity: 1;
@@ -3185,13 +3424,143 @@
   .contact-console .cc8-fields {
     grid-template-columns: 1fr;
   }
+  .contact-console .cc8-left,
+  .contact-console .cc8-right {
+    padding: 24px 18px;
+  }
+}
+@media (max-width: 340px) {
+  .contact-console .cc8-input::placeholder {
+    font-size: 13px;
+  }
+  .contact-console .cc8-input {
+    padding-inline: 12px;
+  }
+}
+
+/* Phones and tablets: 16px values and messages, 12px labels, 44px taps. Each
+   channel's address goes under its label so it can show in full. */
+@media (max-width: 1279.98px), (pointer: coarse) {
+  .contact-console .cc8-avail,
+  .contact-console .cc8-bar .path,
+  .contact-console .cc8-bar .clock,
+  .contact-console .cc8-hint,
+  .contact-console .cc8-hint kbd,
+  .contact-console .cc8-again,
+  .contact-console .cc8-rlbl,
+  .contact-console .cc8-raction,
+  .contact-console .ct-copied,
+  .contact-console .cc8-foot {
+    font-size: 12px;
+  }
+  .contact-console .cc8-avail,
+  .contact-console .cc8-rlbl,
+  .contact-console .cc8-raction,
+  .contact-console .ct-copied {
+    letter-spacing: 0.08em;
+  }
+  .contact-console .cc8-bar .path,
+  .contact-console .cc8-bar .clock,
+  .contact-console .cc8-foot {
+    letter-spacing: 0;
+  }
+  /* the clock drops to its own line when it can't share one with the prompt */
+  .contact-console .cc8-bar {
+    height: auto;
+    min-height: 50px;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    padding-block: 10px;
+  }
+  .contact-console .cc8-error,
+  .contact-console .cc8-success .s {
+    font-size: 16px;
+    white-space: normal;
+  }
+  .contact-console .cc8-again {
+    min-height: 44px;
+  }
   .contact-console .cc8-row {
-    grid-template-columns: 1fr auto;
-    gap: 8px 12px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 12px;
+    padding-block: 13px;
+  }
+  .contact-console .cc8-raction {
+    grid-area: 1 / 2;
   }
   .contact-console .cc8-rval {
+    grid-area: 2 / 1 / auto / -1;
+    overflow: visible;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    font-size: 16px;
+  }
+  .contact-console .cc8-foot {
+    white-space: normal;
+  }
+}
+@media (min-width: 30.01rem) and (max-width: 1279.98px) {
+  .contact-console .cc8-fields {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .contact-console .cc8-field:nth-child(3) {
     grid-column: 1 / -1;
-    font-size: 11.5px;
+  }
+}
+@media (max-width: 56rem) {
+  .contact-console .cc8-avail {
+    top: 0;
+    align-items: baseline;
+    white-space: normal;
+  }
+}
+@media (pointer: coarse) {
+  /* no Ctrl key on an on-screen keyboard */
+  .contact-console .cc8-hint {
+    display: none;
+  }
+}
+
+/* -----------------------------------------------------------------------------
+ * Pac-Mania (components/games). The width is bounded by the viewport height too,
+ * so the 4:3 field plus its controls always fit without scrolling. On a phone held
+ * sideways the controls move to either side of the field, under the thumbs.
+ * --------------------------------------------------------------------------- */
+.pm-frame {
+  max-width: min(960px, calc((100dvh - 9rem) * 4 / 3));
+}
+@media (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+  .pm-frame {
+    max-width: none;
+  }
+  .pm {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+  }
+  .pm-pad {
+    display: contents;
+  }
+  .pm-steer {
+    grid-area: 1 / 1;
+  }
+  .pm-screen {
+    grid-area: 1 / 2;
+    justify-self: center;
+    max-width: calc((100dvh - 2rem) * 4 / 3);
+  }
+  .pm-feed {
+    grid-area: 1 / 3;
+  }
+}
+@media (max-height: 500px) and (max-width: 760px) and (orientation: landscape) and (pointer: coarse) {
+  .pm-steer {
+    flex-direction: column;
+  }
+  .pm-feed {
+    width: 84px;
+    padding-inline: 8px;
   }
 }
 
@@ -3789,10 +4158,54 @@
 }
 @media (max-width: 980px) {
   .work-featured .prod-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .work-featured .prod-vis {
     height: clamp(130px, 30vw, 190px);
+  }
+  /* A tap in the index scrolls the card back into view, clear of the fixed nav. */
+  .work-featured .prod-feat {
+    scroll-margin-top: 80px;
+  }
+}
+/* Phones and tablets: 16px reading text, 12px labels, 44px taps. */
+@media (max-width: 1279.98px), (pointer: coarse) {
+  .work-featured .bf-badge,
+  .work-featured .wk-tag,
+  .work-featured .prod-index-label,
+  .work-featured .prod-item-sub,
+  .work-featured .prod-item-year,
+  .work-featured .bf-filter {
+    font-size: 12px;
+  }
+  .work-featured .bf-badge {
+    letter-spacing: 0.12em;
+  }
+  .work-featured .bf-meta,
+  .work-featured .wk-tag,
+  .work-featured .prod-item-sub,
+  .work-featured .bf-filter {
+    letter-spacing: 0.05em;
+  }
+  .work-featured .prod-feat .bf-blurb,
+  .work-featured .bf-highlights li {
+    font-size: 16px;
+  }
+  .work-featured .bf-highlights svg {
+    margin-top: 4px;
+  }
+  .work-featured .bf-ctas,
+  .work-featured .bf-cta-links {
+    flex-wrap: wrap;
+  }
+  .work-featured .bf-cta-primary,
+  .work-featured .bf-filter {
+    min-height: 44px;
+  }
+  .work-featured .bf-cta-icon,
+  .work-featured .bf-navbtn {
+    width: 44px;
+    height: 44px;
   }
 }
 @media (max-width: 560px) {

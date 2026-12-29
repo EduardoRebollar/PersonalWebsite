@@ -53,7 +53,7 @@ function TimelineRow({ item }: { item: TimelineEntry }) {
         </h3>
       </div>
 
-      <div className="relative w-full pr-2 pl-16 md:pl-0">
+      <div className="relative w-full min-w-0 pl-14 md:pr-2 md:pl-0">
         <h3 className="jr-year mb-2 block font-mono text-lg tracking-[0.12em] text-fg-mute uppercase md:hidden">
           {item.title}
         </h3>

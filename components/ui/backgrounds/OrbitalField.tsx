@@ -150,6 +150,26 @@ export function OrbitalField({ className }: { className?: string }) {
   const lineRefs = useRef<(SVGLineElement | null)[]>([]);
   const gradRefs = useRef<(SVGLinearGradientElement | null)[]>([]);
 
+  // The drawing shrinks with the screen and its 10px labels with it. On phones
+  // and tablets, size them so they always show at 12px.
+  useEffect(() => {
+    const root = rootRef.current;
+    const svg = root?.querySelector('svg');
+    if (!root || !svg) return;
+    const small = window.matchMedia('(max-width: 1279.98px), (pointer: coarse)');
+    const resize = new ResizeObserver(() => {
+      const { width, height } = svg.getBoundingClientRect();
+      const scale = Math.max(width / (CX * 2), height / (CY * 2));
+      if (small.matches && scale > 0) {
+        root.style.setProperty('--orb-label', `${Math.max(10, 12 / scale).toFixed(1)}px`);
+      } else {
+        root.style.removeProperty('--orb-label');
+      }
+    });
+    resize.observe(svg);
+    return () => resize.disconnect();
+  }, []);
+
   useEffect(() => {
     // Reduced-motion users keep the static constellation rendered at phase 0 —
     // the breathe/orbit motion stays frozen (CSS halo is clamped globally).

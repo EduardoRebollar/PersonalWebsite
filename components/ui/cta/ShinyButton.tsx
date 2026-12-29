@@ -1,8 +1,9 @@
 'use client';
 
 import { motion, type HTMLMotionProps, type MotionProps } from 'motion/react';
-import { forwardRef, type MouseEvent, type ReactNode } from 'react';
+import { forwardRef, useRef, type MouseEvent, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import { useInViewport } from '@/lib/useInViewport';
 import { useRipple } from '@/lib/useRipple';
 import { useSceneStore } from '@/stores/useSceneStore';
 
@@ -90,7 +91,9 @@ export const ShinyButton = forwardRef<HTMLAnchorElement, ShinyButtonProps>(funct
 
   const initialized = useSceneStore((s) => s.initialized);
   const reducedMotion = useSceneStore((s) => s.reducedMotion);
-  const animateShine = initialized && !reducedMotion;
+  const labelRef = useRef<HTMLSpanElement>(null);
+  const inView = useInViewport(labelRef);
+  const animateShine = initialized && !reducedMotion && inView;
 
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
     trigger(event);
@@ -107,7 +110,9 @@ export const ShinyButton = forwardRef<HTMLAnchorElement, ShinyButtonProps>(funct
       {...rest}
     >
       {/* Label (+ any trailing icon). */}
-      <span className="relative z-10 inline-flex items-center gap-2">{children}</span>
+      <span ref={labelRef} className="relative z-10 inline-flex items-center gap-2">
+        {children}
+      </span>
 
       {/* Full-pill sheen sweep — sits above the label so light reads as passing
           over it; clipped to the pill by the host's overflow-hidden. */}

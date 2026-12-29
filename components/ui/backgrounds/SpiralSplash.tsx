@@ -179,7 +179,7 @@ export function SpiralSplash() {
         if (e.target !== e.currentTarget) return;
         if (!visible) setMounted(false);
       }}
-      className={`fixed inset-0 z-[100] overflow-hidden bg-black transition-opacity duration-[1600ms] ease-out ${
+      className={`fixed inset-0 z-[100] touch-pinch-zoom overflow-hidden overscroll-contain bg-black transition-opacity duration-[1600ms] ease-out ${
         visible ? 'opacity-100' : 'pointer-events-none opacity-0'
       }`}
     >
@@ -247,7 +247,7 @@ export function SpiralSplash() {
               onClick={dismiss}
               aria-label="Enter site"
               rippleColor="rgba(255, 255, 255, 0.5)"
-              className={`z-10 text-2xl font-extralight tracking-[0.2em] text-white uppercase transition-all duration-700 hover:tracking-[0.4em] focus-visible:tracking-[0.3em] focus-visible:outline-none ${
+              className={`z-10 text-2xl font-extralight max-xl:-my-1.5 max-xl:py-1.5 tracking-[0.2em] text-white uppercase transition-all duration-700 hover:tracking-[0.4em] focus-visible:tracking-[0.3em] focus-visible:outline-none ${
                 exploding ? '' : 'animate-pulse'
               }`}
             >

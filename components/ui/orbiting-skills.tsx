@@ -12,6 +12,7 @@ import React, {
 } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { cn } from '@/lib/cn';
+import { isTouchScreen } from '@/lib/device';
 import { skills as defaultSkills, getSkillBlurb } from '@/content/data/skills';
 import { useSceneStore } from '@/stores/useSceneStore';
 import { useInViewport } from '@/lib/useInViewport';
@@ -58,6 +59,9 @@ const CORE_SIZE = 80;
 const CORE_SIZE_MIN = 58;
 // Container width at/below which the floor sizes apply (≈ a phone's 90vw).
 const COMPACT_WIDTH = 360;
+// How far (px) a finger can land from an icon's center and still pick it: a 44px
+// target around each chip, without growing the chips into each other.
+const TAP_REACH = 22;
 
 type IconRenderer = () => ReactNode;
 
@@ -636,8 +640,10 @@ const SkillNode = memo(function SkillNode({
         zIndex: active ? 30 : 10,
         opacity,
       }}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      onPointerEnter={(e) => {
+        if (e.pointerType === 'mouse') setHovered(true);
+      }}
+      onPointerLeave={() => setHovered(false)}
     >
       <button
         type="button"
@@ -721,8 +727,14 @@ const OrbitPath = memo(function OrbitPath({
 // category / label / blurb / icon shape.
 const CORE_CATEGORY = 'Overview';
 const CORE_LABEL = 'My stack';
-const CORE_BLURB =
-  'My day-to-day toolkit across data, ML, and the web. Click any orbiting node to see how I use each one.';
+const CORE_BLURB = (
+  <>
+    My day-to-day toolkit across data, ML, and the web.{' '}
+    <span className="pointer-coarse:hidden">Click</span>
+    <span className="hidden pointer-coarse:inline">Tap</span> any orbiting node to see how I use each
+    one.
+  </>
+);
 const CORE_ICON = (
   <svg
     viewBox="0 0 24 24"
@@ -809,6 +821,9 @@ export function OrbitingSkills({
   const inView = useInViewport(containerRef);
 
   const staticMode = !initialized || reducedMotion;
+  // An open card points at a frozen node, so the orbit waits while one is open.
+  // (A mouse already holds it by hovering; a finger can't.)
+  const cardOpen = selected !== null || coreOpen;
   // Only run the staggered reveal for motion users; reduced-motion / pre-init
   // render the constellation fully visible with no entrance.
   const animateReveal = reveal && !staticMode;
@@ -866,8 +881,31 @@ export function OrbitingSkills({
     [orbits, scale],
   );
 
+  // A finger rarely lands dead on a 28px chip. Taps that miss every chip reach
+  // the container itself (the rings ignore the pointer), and pick the nearest one.
+  const handleNearbyTap = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (e.target !== e.currentTarget || !isTouchScreen()) return;
+    const box = e.currentTarget.getBoundingClientRect();
+    const tapX = e.clientX - box.left - box.width / 2;
+    const tapY = e.clientY - box.top - box.height / 2;
+    let nearest: NodeDescriptor | null = null;
+    let nearestDistance = TAP_REACH;
+    for (const node of nodes) {
+      const orbit = orbits[node.ringIndex];
+      if (!orbit) continue;
+      const angle = timeRef.current * orbit.speed + node.phase;
+      const r = orbit.radius * scale;
+      const distance = Math.hypot(tapX - Math.cos(angle) * r, tapY - Math.sin(angle) * r);
+      if (distance <= nearestDistance) {
+        nearest = node;
+        nearestDistance = distance;
+      }
+    }
+    if (nearest) handleSelect(nearest);
+  };
+
   useEffect(() => {
-    if (staticMode || isPaused || !inView) return;
+    if (staticMode || isPaused || cardOpen || !inView) return;
     let raf = 0;
     let last = performance.now();
     const tick = (now: number) => {
@@ -878,7 +916,7 @@ export function OrbitingSkills({
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [staticMode, isPaused, inView, writeFrame]);
+  }, [staticMode, isPaused, cardOpen, inView, writeFrame]);
 
   // Drive the per-layer reveal once the section is in view. A dedicated clock
   // (independent of the orbit loop, so hover-pause doesn't freeze it) ticks from
@@ -919,15 +957,20 @@ export function OrbitingSkills({
   return (
     <div
       ref={containerRef}
-      role="img"
-      aria-label="Skill constellation: Languages, ML/Data, Frameworks, and Tools — full list below"
+      // A group, not an image: role="img" hides the buttons inside from screen readers.
+      role="group"
+      aria-label={`Skill constellation: ${sourceGroups.map((g) => g.label).join(', ')}`}
       className={cn('relative flex items-center justify-center', className)}
       style={{
         width: `min(90vw, ${maxSize}px)`,
         height: `min(90vw, ${maxSize}px)`,
       }}
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => {
+      onClick={handleNearbyTap}
+      onPointerEnter={(e) => {
+        if (e.pointerType === 'mouse') setIsPaused(true);
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType !== 'mouse') return;
         // Resuming the orbit invalidates the popover's frozen (x, y) — the node
         // it points at drifts away — so close it the moment the spin restarts.
         // The core card closes too, keeping dismissal consistent.
@@ -953,8 +996,10 @@ export function OrbitingSkills({
           transform: coreHovered ? 'scale(1.1)' : undefined,
           opacity: revealOpacity(REVEAL_CORE_DELAY),
         }}
-        onMouseEnter={() => setCoreHovered(true)}
-        onMouseLeave={() => setCoreHovered(false)}
+        onPointerEnter={(e) => {
+          if (e.pointerType === 'mouse') setCoreHovered(true);
+        }}
+        onPointerLeave={() => setCoreHovered(false)}
       >
         <div className="absolute inset-0 animate-pulse rounded-full bg-primary/30 blur-xl" />
         <svg

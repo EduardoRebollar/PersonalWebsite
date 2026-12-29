@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useInView } from 'motion/react';
 import {
   ArrowRight,
@@ -412,7 +412,7 @@ export function Contact() {
                         e.preventDefault();
                         void send();
                       }}
-                      className="group inline-flex items-center gap-1.5 rounded-full border border-hairline bg-surface/50 px-3.5 py-2 font-mono text-[9.5px] tracking-[0.18em] text-fg uppercase backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-accent/60 hover:bg-surface hover:text-accent focus-visible:border-accent focus-visible:text-accent aria-disabled:cursor-wait aria-disabled:opacity-70"
+                      className="group inline-flex items-center gap-1.5 rounded-full border border-hairline bg-surface/50 px-3.5 py-2 font-mono text-[12px] tracking-[0.12em] text-fg uppercase backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-accent/60 hover:bg-surface hover:text-accent focus-visible:border-accent focus-visible:text-accent aria-disabled:cursor-wait aria-disabled:opacity-70 max-xl:min-h-11 xl:text-[9.5px] xl:tracking-[0.18em]"
                     >
                       {status === 'sending' ? 'Sending…' : 'Send message'}
                       <span
@@ -486,7 +486,15 @@ export function Contact() {
                         <c.Icon className="ic" strokeWidth={1.6} />
                         {c.label}
                       </span>
-                      <span className="cc8-rval">{c.value}</span>
+                      <span className="cc8-rval">
+                        {c.value.split(/(?=@)/).map((part, i) => (
+                          // An address that has to wrap breaks before its @.
+                          <Fragment key={part}>
+                            {i > 0 && <wbr />}
+                            {part}
+                          </Fragment>
+                        ))}
+                      </span>
                       <span className="cc8-raction">
                         {done ? (
                           <span className="ct-copied">

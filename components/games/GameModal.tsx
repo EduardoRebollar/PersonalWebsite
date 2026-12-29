@@ -60,13 +60,13 @@ export function GameModal({ open, onClose }: { open: boolean; onClose: () => voi
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25, ease: easing.outExpo }}
           onClick={onClose}
-          className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-black/85 p-4 backdrop-blur-md md:p-10"
+          className="fixed inset-0 z-[100] flex touch-pinch-zoom items-center justify-center overflow-hidden overscroll-contain bg-black/85 p-4 backdrop-blur-md md:p-10"
         >
           <button
             type="button"
             onClick={onClose}
             aria-label="Close game"
-            className="absolute top-4 right-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-neutral-200 backdrop-blur-md transition-colors hover:border-accent/60 hover:text-accent md:top-6 md:right-6"
+            className="absolute top-4 right-4 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-neutral-200 backdrop-blur-md transition-colors hover:border-accent/60 hover:text-accent md:top-6 md:right-6 xl:h-10 xl:w-10"
           >
             <X className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
           </button>
@@ -79,10 +79,8 @@ export function GameModal({ open, onClose }: { open: boolean; onClose: () => voi
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ duration: 0.3, ease: easing.outExpo }}
-            // Width is bounded by the viewport height too, so the 4:3 field
-            // plus the controls row always fits without scrolling.
-            className="w-full outline-none"
-            style={{ maxWidth: 'min(960px, calc((100dvh - 9rem) * 4 / 3))' }}
+            // `.pm-frame` (globals.css) bounds the width so everything fits.
+            className="pm-frame w-full outline-none"
           >
             <Suspense
               fallback={

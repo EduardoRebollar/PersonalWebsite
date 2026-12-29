@@ -9,6 +9,7 @@
 
 import { isValidElement, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
+import { isTouchScreen } from '@/lib/device';
 import { prefersReducedMotion } from '@/lib/motion';
 import {
   COMMAND_NAMES,
@@ -151,7 +152,7 @@ export function useTerminal({
     push(
       <span className="row">
         <Ps1 />
-        {cmd}
+        <span className="tm-cmd">{cmd}</span>
       </span>,
     );
     if (cmd) {
@@ -217,7 +218,8 @@ export function useTerminal({
       timers.push(
         setTimeout(() => {
           setLocked(false);
-          inputRef.current?.focus({ preventScroll: true });
+          // On a touch screen this would open the keyboard over the output.
+          if (!isTouchScreen()) inputRef.current?.focus({ preventScroll: true });
         }, acc),
       );
     };
@@ -287,6 +289,12 @@ export function useTerminal({
     if (ghost) setInput(input + ghost);
   };
 
+  const recall = () => {
+    if (!hist.current.length) return;
+    hidx.current = Math.max(0, hidx.current - 1);
+    setInput(hist.current[hidx.current] || '');
+  };
+
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
       if (streaming.current) {
@@ -306,10 +314,7 @@ export function useTerminal({
       }
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      if (hist.current.length) {
-        hidx.current = Math.max(0, hidx.current - 1);
-        setInput(hist.current[hidx.current] || '');
-      }
+      recall();
     } else if (e.key === 'ArrowDown') {
       e.preventDefault();
       hidx.current = Math.min(hist.current.length, hidx.current + 1);
@@ -317,9 +322,10 @@ export function useTerminal({
     }
   };
 
-  const focus = () => inputRef.current?.focus({ preventScroll: true });
+  // With an on-screen keyboard, let the browser scroll the input clear of it.
+  const focus = () => inputRef.current?.focus({ preventScroll: !isTouchScreen() });
 
-  return { lines, input, setInput, ghost, locked, ascii, onKeyDown, run, focus };
+  return { lines, input, setInput, ghost, locked, ascii, onKeyDown, accept, recall, run, focus };
 }
 
 export type Terminal = ReturnType<typeof useTerminal>;

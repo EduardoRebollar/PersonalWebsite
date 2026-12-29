@@ -36,8 +36,18 @@ function OrbitGroup({
   // `relative` anchors the flare ::before to the column.
   return (
     <div className="sk-orbit relative flex flex-col items-center gap-3">
-      <h3 className="font-mono text-[11px] tracking-[0.18em] text-fg-mute uppercase">{label}</h3>
+      <h3 className="font-mono text-[12px] tracking-[0.18em] text-fg-mute uppercase xl:text-[11px]">
+        {label}
+      </h3>
       <OrbitingSkills groups={groups} maxSize={520} reveal={reveal} />
+      {/* The orbit needs JavaScript to place its icons; without it, list them. */}
+      <noscript>
+        {groups.map((g) => (
+          <p key={g.label} className="text-center text-fg-mute">
+            {g.label}: {g.items.join(', ')}
+          </p>
+        ))}
+      </noscript>
     </div>
   );
 }
@@ -80,7 +90,7 @@ export function Skills() {
           </div>
 
           <div className="sk-marquee flex flex-col gap-3">
-            <h3 className="font-mono text-[11px] tracking-[0.18em] text-fg-mute uppercase">
+            <h3 className="font-mono text-[12px] tracking-[0.18em] text-fg-mute uppercase xl:text-[11px]">
               Coursework &amp; more
             </h3>
             <SkillMarquee items={skillHighlights.flatMap((g) => g.items)} />

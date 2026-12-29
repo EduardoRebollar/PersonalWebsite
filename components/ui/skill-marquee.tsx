@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { SkillHighlightCard } from '@/components/ui/SkillHighlightCard';
 import { useSceneStore } from '@/stores/useSceneStore';
 import type { SkillCard } from '@/types/content';
@@ -9,7 +10,7 @@ import type { SkillCard } from '@/types/content';
  *
  * Reuses the `scroll-marquee` keyframe in app/globals.css (translateX 0 → -50%
  * over a doubled item list, so the loop seam is invisible) and a soft edge-fade
- * mask (MARQUEE_MASK below). Pauses on hover.
+ * mask (MARQUEE_MASK below). Pauses on hover, or on a tap (tap again to resume).
  *
  * Reduced-motion: the global prefers-reduced-motion clamp would freeze the
  * animation mid-track and clip cards behind the mask, so under `reducedMotion`
@@ -26,6 +27,7 @@ export function SkillMarquee({ items, durationSec = 50 }: { items: SkillCard[]; 
   const initialized = useSceneStore((s) => s.initialized);
   const reducedMotion = useSceneStore((s) => s.reducedMotion);
   const animate = initialized && !reducedMotion;
+  const [held, setHeld] = useState(false);
 
   if (!animate) {
     return (
@@ -47,10 +49,17 @@ export function SkillMarquee({ items, durationSec = 50 }: { items: SkillCard[]; 
     <div
       className="group relative overflow-hidden py-1"
       style={{ maskImage: MARQUEE_MASK, WebkitMaskImage: MARQUEE_MASK }}
+      // A swipe that scrolls the page ends in pointercancel, so only a real tap counts.
+      onPointerUp={(e) => {
+        if (e.pointerType !== 'mouse') setHeld((h) => !h);
+      }}
     >
       <ul
         className="flex w-max gap-3 will-change-transform group-hover:[animation-play-state:paused]"
-        style={{ animation: `scroll-marquee ${durationSec}s linear infinite` }}
+        style={{
+          animation: `scroll-marquee ${durationSec}s linear infinite`,
+          ...(held ? { animationPlayState: 'paused' } : null),
+        }}
       >
         {doubled.map((item, index) => (
           <li

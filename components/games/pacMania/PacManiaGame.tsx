@@ -121,16 +121,18 @@ export default function PacManiaGame() {
           : null;
 
   return (
-    <div className="flex w-full flex-col items-center gap-4">
-      <div
-        className="relative w-full overflow-hidden rounded-xl border border-white/10 bg-black shadow-[0_24px_80px_-24px_rgba(0,0,0,0.9)]"
-        style={{ aspectRatio: `${WIDTH} / ${HEIGHT}` }}
-      >
+    // The `pm-*` classes (globals.css) move the pad beside the field on a phone held
+    // sideways.
+    <div className="pm flex w-full flex-col items-center gap-4">
+      {/* The canvas and the title card share one grid cell, so on a small phone the
+          box grows to fit the card instead of cutting it off. */}
+      <div className="pm-screen relative grid w-full overflow-hidden rounded-xl border border-white/10 bg-black shadow-[0_24px_80px_-24px_rgba(0,0,0,0.9)]">
         <canvas
           ref={canvasRef}
           width={WIDTH}
           height={HEIGHT}
-          className="block h-full w-full [image-rendering:pixelated]"
+          className="col-start-1 row-start-1 block w-full self-center [image-rendering:pixelated]"
+          style={{ aspectRatio: `${WIDTH} / ${HEIGHT}` }}
           aria-label="Pac-Mania game screen"
           role="img"
         />
@@ -139,9 +141,9 @@ export default function PacManiaGame() {
           // Title screen: the ghost fleet stays visible behind a heavy scrim,
           // and the copy sits on its own solid card so it never competes with
           // the sprites (it used to run straight across the ghost rows).
-          <div className="absolute inset-0 flex items-center justify-center bg-black/80 p-4">
+          <div className="relative col-start-1 row-start-1 flex items-center justify-center bg-black/80 p-3 md:p-4">
             <div
-              className="flex max-w-xl flex-col items-center gap-4 rounded-2xl border border-white/15 px-6 py-6 text-center shadow-[0_18px_60px_-20px_rgba(0,0,0,0.9)] md:gap-5 md:px-9 md:py-8"
+              className="flex max-w-xl flex-col items-center gap-4 rounded-2xl border border-white/15 px-5 py-5 text-center shadow-[0_18px_60px_-20px_rgba(0,0,0,0.9)] md:gap-5 md:px-9 md:py-8"
               style={{ backgroundColor: '#0d0d12' }}
             >
               <p className="font-mono text-2xl tracking-[0.2em] text-[#fcd34d] uppercase md:text-4xl">
@@ -150,7 +152,7 @@ export default function PacManiaGame() {
               {/* Explicit inline colour (as in Lightbox's caption) so no theme
                   token or inherited rule can darken it. */}
               <p
-                className="text-sm leading-relaxed font-medium md:text-base"
+                className="text-base leading-normal font-medium md:leading-relaxed"
                 style={{ color: '#f5f5f5' }}
               >
                 The ghosts are allergic to oranges. Pac-Man is allergic to strawberries.
@@ -160,10 +162,10 @@ export default function PacManiaGame() {
               <button
                 type="button"
                 onClick={begin}
-                className="rounded-full bg-[#fcd34d] px-6 py-2.5 font-mono text-xs tracking-[0.12em] text-black uppercase transition-transform hover:-translate-y-0.5"
+                className="rounded-full bg-[#fcd34d] px-6 py-2.5 font-mono text-xs tracking-[0.12em] text-black uppercase transition-transform hover:-translate-y-0.5 max-xl:min-h-11"
               >
                 {overlay.cta}
-                <span className="ml-2 hidden opacity-60 md:inline">· Enter</span>
+                <span className="ml-2 hidden opacity-60 md:pointer-fine:inline">· Enter</span>
               </button>
             </div>
           </div>
@@ -172,10 +174,10 @@ export default function PacManiaGame() {
             <button
               type="button"
               onClick={begin}
-              className="rounded-full bg-[#fcd34d] px-6 py-2.5 font-mono text-xs tracking-[0.12em] text-black uppercase transition-transform hover:-translate-y-0.5"
+              className="rounded-full bg-[#fcd34d] px-6 py-2.5 font-mono text-xs tracking-[0.12em] text-black uppercase transition-transform hover:-translate-y-0.5 max-xl:min-h-11"
             >
               {overlay.cta}
-              <span className="ml-2 hidden opacity-60 md:inline">· Enter</span>
+              <span className="ml-2 hidden opacity-60 md:pointer-fine:inline">· Enter</span>
             </button>
           </div>
         ) : null}
@@ -183,13 +185,13 @@ export default function PacManiaGame() {
 
       {/* Controls legend (pointer devices) + on-screen pad (touch). */}
       <p
-        className="hidden font-mono text-[11px] tracking-[0.12em] uppercase md:block"
+        className="hidden font-mono text-[12px] tracking-[0.12em] uppercase md:pointer-fine:block xl:text-[11px]"
         style={{ color: '#d4d4d4' }}
       >
         ← → steer &nbsp;·&nbsp; Space feed an orange &nbsp;·&nbsp; Esc close
       </p>
-      <div className="flex w-full items-center justify-between gap-3 md:hidden">
-        <div className="flex gap-3">
+      <div className="pm-pad flex w-full touch-none items-center justify-between gap-3 select-none md:pointer-fine:hidden">
+        <div className="pm-steer flex touch-none gap-3">
           <button
             type="button"
             aria-label="Steer left"
@@ -210,7 +212,7 @@ export default function PacManiaGame() {
         <button
           type="button"
           onPointerDown={feed}
-          className="h-14 rounded-full bg-[#fb923c] px-7 font-mono text-xs tracking-[0.12em] text-black uppercase active:opacity-80"
+          className="pm-feed min-h-14 touch-none rounded-full bg-[#fb923c] px-7 font-mono text-xs tracking-[0.12em] text-black uppercase active:opacity-80"
         >
           Feed orange
         </button>

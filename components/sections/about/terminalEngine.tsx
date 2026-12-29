@@ -21,10 +21,11 @@ import {
   useRef,
   useState,
 } from 'react';
-import type { ReactElement, ReactNode } from 'react';
+import type { CSSProperties, ReactElement, ReactNode } from 'react';
 import Link from 'next/link';
 import { projects } from '@/content/data/projects';
 import { site } from '@/content/data/site';
+import { isTouchScreen } from '@/lib/device';
 import { hasMDX } from '@/lib/mdx';
 
 /* ---- styled inline fragments --------------------------------------- */
@@ -35,13 +36,31 @@ const tWn = (t: ReactNode) => <span className="tm-warnc">{t}</span>;
 const tKey = (t: ReactNode) => <span className="tm-key">{t}</span>;
 
 const colRow = (name: ReactNode, desc: ReactNode, w = '11ch') => (
-  <span>
-    <span className="tm-acc" style={{ display: 'inline-block', width: w }}>
-      {name}
-    </span>
+  <span className="tm-col" style={{ '--w': w } as CSSProperties}>
+    <span className="tm-col-name tm-acc">{name}</span>
     {tDim(desc)}
   </span>
 );
+
+/* a contact line: phones put the address under its label so it fits. */
+const linkRow = (name: string, link: ReactNode) => (
+  <span className="tm-col tm-col--link" style={{ '--w': '11ch' } as CSSProperties}>
+    <span className="tm-col-name tm-acc">{name}</span>
+    {tDim(link)}
+  </span>
+);
+
+/* an email address that can only wrap before its @. */
+const mailLink = (address: string) => {
+  const at = address.indexOf('@');
+  return (
+    <a className="tm-inline-link" href={`mailto:${address}`}>
+      {address.slice(0, at)}
+      <wbr />
+      {address.slice(at)}
+    </a>
+  );
+};
 
 export { tOk, tDim, tAcc };
 
@@ -145,7 +164,7 @@ const projectRows = (): ReactNode[] =>
     );
   });
 
-const BIO_PARAGRAPHS: string[] = [
+export const BIO_PARAGRAPHS: string[] = [
   "I'm Eduardo, a Computer Science & Economics student at Occidental College working across machine learning, data, and the web.",
   "The first thing I built that felt like mine was a small robotic car wired together in an after-school class, on a Chromebook that couldn't hold more than a few tabs open. The constraints made me patient with my tools and curious about what was happening underneath them — habits I still lean on.",
   "These days I'm drawn to problems at the seam of messy data and clear questions — training models, pulling structure out of noise, and wrapping it all in something someone can actually use. Economics keeps me honest about why a result matters; the web is how I get it in front of people.",
@@ -212,6 +231,9 @@ export type TermCtx = {
 };
 export type CommandResult = ReactNode[] | 'CLEAR' | 'BANNER';
 
+/* ≤900px the portrait stacks under the terminal (`.about-grid` in globals.css). */
+const portraitIsBelow = () => window.matchMedia('(max-width: 900px)').matches;
+
 export function MatrixRainNode() {
   return <MatrixRain />;
 }
@@ -228,7 +250,11 @@ export function resolveCommand(raw: string, ctx: TermCtx): CommandResult {
     case 'help':
     case '?':
       return [
-        tDim('commands — type one, or press TAB to autocomplete:'),
+        tDim(
+          isTouchScreen()
+            ? 'commands — type one, or tap one below:'
+            : 'commands — type one, or press TAB to autocomplete:',
+        ),
         colRow('whoami', 'the short version'),
         colRow('about', 'the longer story'),
         colRow('skills', 'what I work with'),
@@ -320,10 +346,10 @@ export function resolveCommand(raw: string, ctx: TermCtx): CommandResult {
         </span>,
         tDim('the fastest way to reach me is below — I read everything and reply.'),
         <span>&nbsp;</span>,
-        colRow('email', <a className="tm-inline-link" href={`mailto:${site.email.primary}`}>{site.email.primary}</a>),
-        colRow('oxy', <a className="tm-inline-link" href={`mailto:${site.email.secondary}`}>{site.email.secondary}</a>),
-        colRow('github', <a className="tm-inline-link" href={social('GitHub')?.href} target="_blank" rel="noopener noreferrer">github.com/EduardoRebollar</a>),
-        colRow('linkedin', <a className="tm-inline-link" href={social('LinkedIn')?.href} target="_blank" rel="noopener noreferrer">in/eduardo-rebollar</a>),
+        linkRow('email', mailLink(site.email.primary)),
+        ...(site.email.secondary ? [linkRow('oxy', mailLink(site.email.secondary))] : []),
+        linkRow('github', <a className="tm-inline-link" href={social('GitHub')?.href} target="_blank" rel="noopener noreferrer">github.com/EduardoRebollar</a>),
+        linkRow('linkedin', <a className="tm-inline-link" href={social('LinkedIn')?.href} target="_blank" rel="noopener noreferrer">in/eduardo-rebollar</a>),
         <span>&nbsp;</span>,
         <span>
           {tDim('// based in Los Angeles, CA — open to opportunities. talk soon ')}
@@ -347,7 +373,7 @@ export function resolveCommand(raw: string, ctx: TermCtx): CommandResult {
       ctx.toggleAscii();
       return [
         <span>
-          {tOk('✓')} portrait → {tAcc(ctx.asciiNext ? 'ascii' : 'photo')} {tDim('· see the panel →')}
+          {tOk('✓')} portrait → {tAcc(ctx.asciiNext ? 'ascii' : 'photo')} {tDim(portraitIsBelow() ? '· see the panel below ↓' : '· see the panel →')}
         </span>,
       ];
     case 'neofetch':
@@ -356,7 +382,7 @@ export function resolveCommand(raw: string, ctx: TermCtx): CommandResult {
           {tAcc('eduardo')}
           <span className="tm-dim">@portfolio</span>
         </span>,
-        tDim('────────────────────────────'),
+        <span className="tm-dim tm-rule">────────────────────────────</span>,
         colRow('host', 'Occidental College · senior', '11ch'),
         colRow('os', 'curiosity-driven, constraint-tested', '11ch'),
         colRow('kernel', 'CS · Economics, dual major', '11ch'),
@@ -369,9 +395,9 @@ export function resolveCommand(raw: string, ctx: TermCtx): CommandResult {
         colRow('memory', 'first-gen · Bell, CA → Los Angeles', '11ch'),
         colRow('location', 'Los Angeles, CA', '11ch'),
         colRow('coffee', 'always brewing (run coffee)', '11ch'),
-        <span>
-          <span className="tm-acc" style={{ display: 'inline-block', width: '11ch' }}>status</span>
-          {tOk('● ')}open to work
+        <span className="tm-col" style={{ '--w': '11ch' } as CSSProperties}>
+          <span className="tm-col-name tm-acc">status</span>
+          <span>{tOk('● ')}open to work</span>
         </span>,
       ];
     case 'date':

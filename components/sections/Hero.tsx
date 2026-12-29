@@ -12,6 +12,7 @@ import { TextEffect } from '@/components/ui/text-effect';
 import { ScrollHint } from '@/components/ui/nav/ScrollHint';
 import { site } from '@/content/data/site';
 import { easing } from '@/lib/motion';
+import { scrollToWork } from '@/lib/scrollToWork';
 import { useSceneStore } from '@/stores/useSceneStore';
 
 // Staggered "rise" entrance shared by the hero CTAs (and echoed by the scroll
@@ -85,19 +86,10 @@ export function Hero() {
     history.replaceState(null, '', '#contact');
   }, []);
 
-  // Mirror Nav's "Work" link: scroll so the carousel's controls row sits flush
-  // at the bottom of the viewport (framing the interactive cards) rather than
-  // jumping to the top of the #work anchor, matching the dock's work button.
-  const scrollToWork = useCallback((e: React.MouseEvent<HTMLAnchorElement>) => {
+  // Same landing spot as the dock's work button (lib/scrollToWork).
+  const goToWork = useCallback((e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
-    if (typeof window === 'undefined') return;
-    const target = document.getElementById('work-controls');
-    if (!target) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const GAP = 16;
-    const rect = target.getBoundingClientRect();
-    const top = window.scrollY + rect.bottom - window.innerHeight + GAP;
-    window.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
+    scrollToWork();
     history.replaceState(null, '', '#work');
   }, []);
 
@@ -123,7 +115,7 @@ export function Hero() {
             it still plays under OS reduced-motion. The accent dot is rendered
             locally (not via Eyebrow's `dot`) so it can fade in on the same
             cue. */}
-        <Eyebrow className="text-[9px]">
+        <Eyebrow className="text-[12px] xl:text-[9px]">
           <span className="inline-flex items-center gap-2">
             <motion.span
               aria-hidden="true"
@@ -132,9 +124,23 @@ export function Hero() {
               transition={{ duration: 0.4, delay: 1.3, ease: easing.outExpo }}
               className="inline-block h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_8px_var(--color-accent)]"
             />
-            <TextEffect as="span" per="char" preset="fade" trigger={splashDismissed} delay={1.3}>
-              {site.role}
-            </TextEffect>
+            {/* TextEffect renders nothing until the splash clears, so an unseen
+                copy holds its place. Without it the whole hero jumps on Enter. */}
+            <span className="grid">
+              <span aria-hidden="true" className="hero-role-space invisible col-start-1 row-start-1">
+                {site.role}
+              </span>
+              <TextEffect
+                as="span"
+                per="char"
+                preset="fade"
+                trigger={splashDismissed}
+                delay={1.3}
+                className="col-start-1 row-start-1"
+              >
+                {site.role}
+              </TextEffect>
+            </span>
           </span>
         </Eyebrow>
 
@@ -197,8 +203,8 @@ export function Hero() {
           <motion.span variants={ctaItem} className="inline-flex">
             <ShinyButton
               href="#work"
-              onClick={scrollToWork}
-              className="group inline-flex items-center gap-2 rounded-full border border-hairline bg-surface/50 px-5 py-3 font-mono text-[9px] tracking-[0.18em] text-fg uppercase backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-accent/60 hover:bg-surface hover:text-accent focus-visible:border-accent focus-visible:text-accent"
+              onClick={goToWork}
+              className="group inline-flex items-center gap-2 rounded-full border border-hairline bg-surface/50 px-5 py-3 font-mono text-[12px] tracking-[0.18em] text-fg uppercase backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-accent/60 hover:bg-surface hover:text-accent focus-visible:border-accent focus-visible:text-accent max-xl:min-h-11 xl:text-[9px]"
             >
               See work
               <span
@@ -214,7 +220,7 @@ export function Hero() {
               href="#contact"
               internal
               onClick={scrollToContact}
-              className="cta-glow group inline-flex items-center gap-2 rounded-full px-5 py-3 font-mono text-[9px] tracking-[0.18em] text-fg-mute uppercase transition-colors hover:text-fg focus-visible:text-fg"
+              className="cta-glow group inline-flex items-center gap-2 rounded-full px-5 py-3 font-mono text-[12px] tracking-[0.18em] text-fg-mute uppercase transition-colors hover:text-fg focus-visible:text-fg max-xl:min-h-11 xl:text-[9px]"
             >
               Get in touch
               <span

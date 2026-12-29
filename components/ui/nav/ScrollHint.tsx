@@ -18,17 +18,12 @@ export function ScrollHint({ play = true }: { play?: boolean }) {
       initial={{ opacity: 0, y: 16 }}
       animate={play ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
       transition={{ duration: 0.7, delay: 3.1, ease: easing.outExpo }}
-      className="flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] text-fg-mute uppercase"
+      className="flex items-center gap-2 font-mono text-[12px] tracking-[0.18em] text-fg-mute uppercase xl:text-[11px]"
     >
       <span>scroll</span>
-      <motion.span
-        aria-hidden="true"
-        animate={{ y: [0, 4, 0] }}
-        transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-        className="inline-block"
-      >
+      <span aria-hidden="true" className="scroll-hint-arrow inline-block">
         ↓
-      </motion.span>
+      </span>
     </motion.div>
   );
 }

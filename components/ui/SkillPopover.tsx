@@ -11,11 +11,16 @@ import { useOutsideClick } from '@/lib/useOutsideClick';
 const CARD_HEIGHT = 120;
 /** Gap (px) between the node center and the card edge. */
 const NODE_GAP = 28;
+/** Below this container size (px) the card can't sit beside a node without running
+ *  off the screen, so it goes above or below it instead. Fits 224px + the gap twice. */
+const SIDE_BY_SIDE_MIN = 504;
+/** Card width (px) in that above/below placement. */
+const STACKED_WIDTH = 270;
 
 type SkillPopoverProps = {
   label: string;
   category: string;
-  blurb?: string;
+  blurb?: ReactNode;
   /** Pre-resolved icon (brand SVG/IMG or a fallback span). */
   icon: ReactNode;
   /** Node offset from the constellation center, in px (frozen at click). */
@@ -33,7 +38,8 @@ type SkillPopoverProps = {
  * center-origin coordinate space: anchored at the clicked node's frozen
  * (x, y), it sits directly beside the icon — to the right of the node, flipping
  * to the left for right-half nodes — and is vertically clamped so it stays
- * inside the container. It does NOT track the node afterward (the orbit is
+ * inside the container. On a phone there is no room beside the node, so the card
+ * goes above or below it, whichever side faces the center. It does NOT track the node afterward (the orbit is
  * paused on hover anyway).
  *
  * Owns its own dismissal: Escape, the × button, and outside-click (via the
@@ -77,6 +83,16 @@ export function SkillPopover({
   const clampedCenter = Math.min(Math.max(desiredCenter, minCenter), maxCenter);
   const shiftY = clampedCenter - desiredCenter;
 
+  const stacked = containerSize < SIDE_BY_SIDE_MIN;
+  const stackedWidth = Math.min(STACKED_WIDTH, containerSize - 8);
+  const stackedLeft = Math.min(
+    Math.max(half + x - stackedWidth / 2, 4),
+    containerSize - stackedWidth - 4,
+  );
+  const placement = stacked
+    ? `translate(${(stackedLeft - half).toFixed(2)}px, ${y.toFixed(2)}px) translateY(${y < 0 ? `${NODE_GAP}px` : `calc(-100% - ${NODE_GAP}px)`})`
+    : `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) translate(${translateX}, calc(-50% + ${shiftY.toFixed(2)}px))`;
+
   return (
     // Static positioning wrapper: anchors at the node center (top/left 1/2) and
     // does ALL placement — the node offset (x, y) plus the side/clamp offset.
@@ -84,9 +100,7 @@ export function SkillPopover({
     // clobber these translates.
     <div
       className="pointer-events-none absolute top-1/2 left-1/2 z-40 w-[min(224px,80vw)]"
-      style={{
-        transform: `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) translate(${translateX}, calc(-50% + ${shiftY.toFixed(2)}px))`,
-      }}
+      style={{ transform: placement, width: stacked ? stackedWidth : undefined }}
     >
       <motion.div
         ref={cardRef}
@@ -105,7 +119,7 @@ export function SkillPopover({
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute top-2 right-2 grid h-5 w-5 place-items-center rounded text-fg-mute transition-colors hover:text-foreground"
+          className="absolute top-2 right-2 grid h-5 w-5 place-items-center rounded text-fg-mute transition-colors before:absolute before:-inset-3 before:content-[''] hover:text-foreground"
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
@@ -115,14 +129,14 @@ export function SkillPopover({
             {icon}
           </span>
           <div className="min-w-0">
-            <p className="font-mono text-[9px] tracking-[0.16em] text-fg-mute uppercase">
+            <p className="font-mono text-[12px] tracking-[0.08em] text-fg-mute uppercase xl:text-[9px] xl:tracking-[0.16em]">
               {category}
             </p>
             <p className="truncate text-sm font-semibold text-foreground">{label}</p>
           </div>
         </div>
 
-        {blurb && <p className="mt-2.5 text-xs leading-snug text-fg-mute">{blurb}</p>}
+        {blurb && <p className="mt-2.5 text-base leading-snug text-fg-mute xl:text-xs">{blurb}</p>}
       </motion.div>
     </div>
   );

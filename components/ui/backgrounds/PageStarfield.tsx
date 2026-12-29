@@ -43,7 +43,9 @@ export function PageStarfield() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[-2] mx-auto max-w-[calc(var(--container-shell)*1.5)] overflow-hidden [mask-image:linear-gradient(to_bottom,transparent_0%,black_7%,black_100%)]"
+      // 100lvh, not inset-0: a phone's address bar sliding away resizes the visible
+      // area, and each resize would draw a new sky.
+      className="pointer-events-none fixed inset-x-0 top-0 z-[-2] h-lvh mx-auto max-w-[calc(var(--container-shell)*1.5)] overflow-hidden [mask-image:linear-gradient(to_bottom,transparent_0%,black_7%,black_100%)]"
     >
       <StarsBackground />
       {/* Each instance animates one streak at a time; three run in parallel

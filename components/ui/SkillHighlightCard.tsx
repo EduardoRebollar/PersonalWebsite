@@ -63,7 +63,7 @@ export function SkillHighlightCard({ name, descriptor, icon }: SkillCard) {
           {name}
         </AnimatedGradientText>
       </div>
-      <p className="font-mono text-[10px] leading-snug tracking-[0.02em] text-fg-mute">
+      <p className="font-mono text-[12px] leading-snug xl:text-[10px] tracking-[0.02em] text-fg-mute">
         {descriptor}
       </p>
     </BorderRotate>

@@ -155,7 +155,7 @@ function JourneyMedia({
               // size so Next serves a high-res variant (~1080px). This gives the
               // bitmap resolution headroom so it stays sharp when visitors
               // pinch/zoom into the photo on the page.
-              sizes="(max-width: 768px) 40rem, 34rem"
+              sizes="(max-width: 640px) 100vw, (max-width: 768px) 40rem, 34rem"
               // Per-image base zoom (--img-zoom, default 1) composed with the
               // hover scale; lets a single photo crop tighter on its subject.
               // objectPosition steers which part of the cover crop stays in frame.
@@ -184,7 +184,7 @@ function JourneyMedia({
     >
       <span className="flex flex-col items-center gap-1.5 text-fg-mute/70">
         <ImagePlus className="h-6 w-6" strokeWidth={1.4} aria-hidden="true" />
-        <span className="font-mono text-[10px] tracking-[0.2em] uppercase">Image</span>
+        <span className="font-mono text-[12px] tracking-[0.2em] uppercase xl:text-[10px]">Image</span>
       </span>
     </div>
   );
@@ -234,13 +234,13 @@ function JourneyCard({ item }: { item: JourneyItem }) {
     <div className="jr-card rounded-2xl transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_-12px_var(--color-accent)]">
       {/* Translucent surface (starfield shows through) with a subtle animated
           gradient border drawn by CardGradientRing as a masked overlay. */}
-      <div className="relative rounded-2xl bg-surface/60 p-6 backdrop-blur-md md:p-8">
+      <div className="relative rounded-2xl bg-surface/60 p-5 backdrop-blur-md sm:p-6 md:p-8">
         <div className="jr-head flex flex-wrap items-center gap-x-3 gap-y-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-hairline px-2.5 py-1 font-mono text-[10px] tracking-[0.12em] text-fg-mute uppercase">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-hairline px-2.5 py-1 font-mono text-[12px] tracking-[0.08em] text-fg-mute uppercase xl:text-[10px] xl:tracking-[0.12em]">
             <Icon className="h-3 w-3" strokeWidth={1.8} aria-hidden="true" />
             {isEdu ? 'Education' : 'Experience'}
           </span>
-          <span className="font-mono text-[11px] tracking-[0.18em] text-fg-mute uppercase">
+          <span className="font-mono text-[12px] tracking-[0.08em] text-fg-mute uppercase xl:text-[11px] xl:tracking-[0.18em]">
             {range}
           </span>
         </div>

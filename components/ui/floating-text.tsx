@@ -202,22 +202,21 @@ export function FloatingText({
               ref={(el) => {
                 charRefs.current[i] = el;
               }}
-              className={cn('inline-block', charClassName)}
-              // `rotate` holds a single (constant) value — the letter's locked
-              // tilt — while `y` keyframes drive the continuous bob.
-              animate={animateBob ? { y: [0, -amp, 0], rotate: tilt } : { y: 0, rotate: tilt }}
+              className={cn('inline-block', animateBob && 'letter-bob', charClassName)}
+              // `rotate` holds a single (constant) value: the letter's locked tilt.
+              // The bob is a CSS keyframe on `translate` (`.letter-bob`), so the
+              // browser runs it off the main thread and can pause it off screen.
+              style={
+                {
+                  '--bob': `${-amp}px`,
+                  animationDuration: `${dur}s`,
+                  animationDelay: `${bobDelay}s`,
+                } as React.CSSProperties
+              }
+              animate={{ rotate: tilt }}
               transition={
                 animateBob
-                  ? {
-                      y: {
-                        duration: dur,
-                        repeat: Infinity,
-                        repeatType: 'loop',
-                        ease: 'easeInOut',
-                        delay: bobDelay,
-                      },
-                      rotate: { duration: 0.8, ease: easing.outExpo, delay: entranceDelay },
-                    }
+                  ? { duration: 0.8, ease: easing.outExpo, delay: entranceDelay }
                   : { duration: 0.4, ease: easing.outExpo }
               }
             >

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useRef, useState, type ComponentType, type CSSProperties, type KeyboardEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { useInView } from 'motion/react';
 import Link from 'next/link';
 import {
@@ -22,6 +23,8 @@ import { GameModal } from '@/components/games/GameModal';
 import { projects } from '@/content/data/projects';
 import { hasMDX } from '@/lib/mdx';
 import { cn } from '@/lib/cn';
+import { prefersReducedMotion } from '@/lib/motion';
+import { isWorkStacked } from '@/lib/scrollToWork';
 import type { Project } from '@/types/content';
 
 /**
@@ -135,6 +138,22 @@ function deriveLinks(p: Project) {
   return { primaryHref, primaryLabel, primaryInternal, icons };
 }
 
+/**
+ * Stacked (phones and tablets), the card sits above the index and its height
+ * changes with each build, which would slide the control out from under the
+ * finger. Runs `change`, then scrolls by however far `el` moved.
+ */
+function holdInPlace(el: HTMLElement, change: () => void) {
+  if (!isWorkStacked()) {
+    change();
+    return;
+  }
+  const before = el.getBoundingClientRect().top;
+  flushSync(change);
+  const moved = el.getBoundingClientRect().top - before;
+  if (Math.abs(moved) > 1) window.scrollBy({ top: moved, behavior: 'instant' });
+}
+
 /** Selection + filter + keyboard-navigation state for the featured/index pair. */
 function useFeatured() {
   const [filter, setFilter] = useState<FilterKey>('all');
@@ -182,6 +201,19 @@ export function Projects() {
   // entrance back until the grid is scrolled well into view (deeper than the
   // other sections), so the slow develop/print plays in front of the visitor.
   const revealRef = useRef<HTMLDivElement>(null);
+  const featRef = useRef<HTMLDivElement>(null);
+  // Stacked, the card is off the top of the screen by the time you reach the
+  // index, so a tap brings it back into view (after React has drawn the new build).
+  const choose = (slug: string) => {
+    setSelSlug(slug);
+    if (!isWorkStacked()) return;
+    requestAnimationFrame(() => {
+      featRef.current?.scrollIntoView({
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    });
+  };
   const inView = useInView(revealRef, { once: true, margin: '0px 0px -45% 0px' });
   // Flips once the entrance's last beat (the index foot) finishes, switching
   // rows shown by a later filter change to a quick print-in instead of
@@ -224,7 +256,7 @@ export function Projects() {
           className={cn('prod-grid work-reveal', inView && 'is-on', settled && 'is-settled')}
         >
           {/* ---- featured panel ---- */}
-          <div className="prod-feat" style={featStyle}>
+          <div ref={featRef} className="prod-feat" style={featStyle}>
             <div className="prod-vis">
               {/* Every build's plate image is stacked here and the selected one
                   crossfades in, so switching never waits on a fresh load.
@@ -355,7 +387,7 @@ export function Projects() {
                   aria-selected={filter === key}
                   aria-controls="prod-list"
                   className={cn('bf-filter', filter === key && 'on')}
-                  onClick={() => pick(key)}
+                  onClick={(e) => holdInPlace(e.currentTarget, () => pick(key))}
                 >
                   {FILTER_LABELS[key]}
                 </button>
@@ -388,8 +420,11 @@ export function Projects() {
                       '--row': i,
                     } as CSSProperties
                   }
-                  onMouseEnter={() => setSelSlug(p.slug)}
-                  onClick={() => setSelSlug(p.slug)}
+                  onPointerEnter={(e) => {
+                    if (e.pointerType !== 'mouse') return;
+                    holdInPlace(e.currentTarget, () => setSelSlug(p.slug));
+                  }}
+                  onClick={() => choose(p.slug)}
                 >
                   <span className="prod-item-no">{NO_BY_SLUG.get(p.slug)}</span>
                   <span>
@@ -403,6 +438,19 @@ export function Projects() {
                 </button>
               ))}
             </div>
+
+            {/* Without JavaScript the index can't switch the card, so link each build. */}
+            <noscript>
+              <ul className="mt-4 flex flex-col gap-3">
+                {projects.map((p) => (
+                  <li key={p.slug}>
+                    <a className="underline" href={deriveLinks(p).primaryHref || p.links?.repo}>
+                      {p.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </noscript>
 
             <div
               className="prod-index-foot"
@@ -421,7 +469,7 @@ export function Projects() {
                   type="button"
                   className="bf-navbtn"
                   aria-label="Previous project"
-                  onClick={() => step(-1)}
+                  onClick={(e) => holdInPlace(e.currentTarget, () => step(-1))}
                 >
                   <ChevronLeft className="h-[18px] w-[18px]" strokeWidth={1.7} />
                 </button>
@@ -429,7 +477,7 @@ export function Projects() {
                   type="button"
                   className="bf-navbtn"
                   aria-label="Next project"
-                  onClick={() => step(1)}
+                  onClick={(e) => holdInPlace(e.currentTarget, () => step(1))}
                 >
                   <ChevronRight className="h-[18px] w-[18px]" strokeWidth={1.7} />
                 </button>

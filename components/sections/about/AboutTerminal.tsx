@@ -10,7 +10,8 @@
 import Image from 'next/image';
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { ASCII_PORTRAIT } from '@/lib/asciiPortrait';
-import { Ps1 } from './terminalEngine';
+import { isTouchScreen } from '@/lib/device';
+import { BIO_PARAGRAPHS, Ps1 } from './terminalEngine';
 import { useTerminal, type Line } from './useTerminal';
 
 const CHIPS = ['about', 'journey', 'projects', 'contact', 'resume'] as const;
@@ -23,6 +24,14 @@ function TermBody({ lines, bodyRef }: { lines: Line[]; bodyRef: RefObject<HTMLDi
           {l.node}
         </div>
       ))}
+      {/* The terminal needs JavaScript to type; without it, the bio is simply there. */}
+      <noscript>
+        {BIO_PARAGRAPHS.map((p) => (
+          <p key={p} className="tm-out mb-4">
+            {p}
+          </p>
+        ))}
+      </noscript>
     </div>
   );
 }
@@ -34,10 +43,25 @@ type TermInputProps = {
   locked: boolean;
   setInput: (v: string) => void;
   onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+  accept: () => void;
+  recall: () => void;
   focus: () => void;
 };
 
-function TermInput({ inputRef, input, ghost, locked, setInput, onKeyDown, focus }: TermInputProps) {
+/** Keeps the input focused (and the on-screen keyboard open) while a helper is tapped. */
+const keepFocus = (e: React.MouseEvent) => e.preventDefault();
+
+function TermInput({
+  inputRef,
+  input,
+  ghost,
+  locked,
+  setInput,
+  onKeyDown,
+  accept,
+  recall,
+  focus,
+}: TermInputProps) {
   return (
     <div className="tm-inputrow" onClick={focus}>
       <Ps1 />
@@ -48,18 +72,44 @@ function TermInput({ inputRef, input, ghost, locked, setInput, onKeyDown, focus 
           {ghost}
           {ghost && <span className="tab">tab ⇥</span>}
         </span>
+        {/* Phones have no Tab or ↑ key, so these two buttons stand in (globals.css
+            shows them for touch only). */}
+        {ghost && (
+          <button
+            type="button"
+            className="tm-tap"
+            aria-label={`Complete to ${input}${ghost}`}
+            onMouseDown={keepFocus}
+            onClick={accept}
+          >
+            <span>tap ⇥</span>
+          </button>
+        )}
         <input
           ref={inputRef}
           className="tm-input-ov"
           value={input}
           spellCheck={false}
           autoComplete="off"
+          autoCapitalize="none"
+          autoCorrect="off"
+          enterKeyHint="go"
           aria-label="terminal input"
           disabled={locked}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={onKeyDown}
         />
       </div>
+      <button
+        type="button"
+        className="tm-recall"
+        aria-label="Bring back the last command"
+        disabled={locked}
+        onMouseDown={keepFocus}
+        onClick={recall}
+      >
+        ↑
+      </button>
     </div>
   );
 }
@@ -195,13 +245,17 @@ export function AboutTerminal({ start = true }: { start?: boolean }) {
   const bodyRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const term = useTerminal({ bodyRef, inputRef, autoRun: ['whoami'], asciiDefault: false, start });
+  const focusUnlessTouch = () => {
+    if (!isTouchScreen()) term.focus();
+  };
 
   return (
     <div className="about-grid">
       <div className="about-left">
         {/* Clicking anywhere in the panel focuses the real <input>; the input +
-            chips remain the keyboard-accessible controls. */}
-        <div className="tm-panel tm-term" onClick={term.focus}>
+            chips remain the keyboard-accessible controls. On a touch screen only the
+            input row does, or every tap would bring up the keyboard over the output. */}
+        <div className="tm-panel tm-term" onClick={focusUnlessTouch}>
           <div className="tm-bar">
             <span className="tm-dots">
               <i />
@@ -225,14 +279,15 @@ export function AboutTerminal({ start = true }: { start?: boolean }) {
                 disabled={term.locked}
                 onClick={() => {
                   term.run(c);
-                  term.focus();
+                  focusUnlessTouch();
                 }}
               >
                 {c}
               </button>
             ))}
             <span className="tm-chips-tip">
-              <b>TAB</b> autocompletes · <b>↑</b> recalls
+              <b className="pointer-coarse:hidden">TAB</b>
+              <b className="hidden pointer-coarse:inline">⇥</b> autocompletes · <b>↑</b> recalls
             </span>
           </div>
           <TermInput
@@ -242,6 +297,8 @@ export function AboutTerminal({ start = true }: { start?: boolean }) {
             locked={term.locked}
             setInput={term.setInput}
             onKeyDown={term.onKeyDown}
+            accept={term.accept}
+            recall={term.recall}
             focus={term.focus}
           />
           <StatusBar />
