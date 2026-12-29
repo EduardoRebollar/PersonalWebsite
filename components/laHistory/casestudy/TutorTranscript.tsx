@@ -1,8 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { AnimatePresence, motion, type Variants } from 'motion/react';
 import { caseStudy } from '@/content/data/laHistory/caseStudy';
+import { isTouchScreen } from '@/lib/device';
+import { holdInPlace } from '@/lib/holdInPlace';
 import { easing } from '@/lib/motion';
 import { Arrow } from './icons';
 
@@ -40,6 +42,8 @@ function WordReveal({ text }: { text: string }) {
  * a student turn is immediate; once the script is exhausted the button replays.
  * Each new turn slides in, tutor text reveals per-word, and the footer status
  * pops on change — all collapsed to instant by the app-wide reduced-motion gate.
+ * On a touch screen the button stays under the finger and the conversation moves up
+ * instead, so you can keep tapping.
  */
 export function TutorTranscript() {
   const demo = caseStudy.tutorDemo;
@@ -52,21 +56,28 @@ export function TutorTranscript() {
   const visible = demo.slice(0, n);
   const done = n >= demo.length;
 
-  const advance = () => {
+  const advance = (e: MouseEvent<HTMLButtonElement>) => {
+    const button = e.currentTarget;
+    const change = (update: () => void) => {
+      if (isTouchScreen()) holdInPlace(button, update);
+      else update();
+    };
     if (done) {
-      setN(1);
+      change(() => setN(1));
       return;
     }
     const next = demo[n];
     if (!next) return;
     if (next.who === 'tutor') {
-      setTyping(true);
+      change(() => setTyping(true));
       timer.current = window.setTimeout(() => {
-        setTyping(false);
-        setN((v) => v + 1);
+        change(() => {
+          setTyping(false);
+          setN((v) => v + 1);
+        });
       }, 900);
     } else {
-      setN((v) => v + 1);
+      change(() => setN((v) => v + 1));
     }
   };
 

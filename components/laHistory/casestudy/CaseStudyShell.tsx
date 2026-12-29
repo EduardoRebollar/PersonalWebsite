@@ -35,7 +35,7 @@ export function CaseStudyShell({ children }: { children: ReactNode }) {
       <div className="lah-cs-backdrop" aria-hidden="true" />
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_9%,black_90%,transparent)]"
+        className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_9%,black_90%,transparent)]"
       >
         <DustMotes className="h-full w-full" />
       </div>

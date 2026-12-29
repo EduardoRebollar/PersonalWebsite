@@ -8,13 +8,15 @@ import { useRipple } from '@/lib/useRipple';
 type RippleLinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & {
   href: string;
   internal?: boolean;
+  /** Internal links only: `false` waits for the click instead of loading ahead. */
+  prefetch?: boolean;
   rippleColor?: string;
   rippleDuration?: number;
   children?: ReactNode;
 };
 
 export const RippleLink = forwardRef<HTMLAnchorElement, RippleLinkProps>(function RippleLink(
-  { href, internal, rippleColor, rippleDuration, className, onClick, children, ...rest },
+  { href, internal, prefetch, rippleColor, rippleDuration, className, onClick, children, ...rest },
   ref,
 ) {
   const { trigger, layer } = useRipple({ duration: rippleDuration, color: rippleColor });
@@ -35,7 +37,14 @@ export const RippleLink = forwardRef<HTMLAnchorElement, RippleLinkProps>(functio
 
   if (internal) {
     return (
-      <Link ref={ref} href={href} className={sharedClassName} onClick={handleClick} {...rest}>
+      <Link
+        ref={ref}
+        href={href}
+        prefetch={prefetch}
+        className={sharedClassName}
+        onClick={handleClick}
+        {...rest}
+      >
         {content}
       </Link>
     );

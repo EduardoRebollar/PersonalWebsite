@@ -70,6 +70,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             [style$="opacity:0"], [style$="opacity: 0"] { opacity: 1 !important; }
             [style*="transform:"] { transform: none !important; }
             [style*="clip-path:"] { clip-path: none !important; }
+            [style*="filter:blur"] { filter: none !important; }
+            /* Without a script this bar never moves, and the rule above fills it. */
+            .lah-cs-progress { display: none !important; }
+            /* The bar normally gets its background once the page has scrolled. */
+            header.fixed { background: color-mix(in srgb, var(--color-base) 88%, transparent); }
             /* Homepage pieces that globals.css hides until a script reveals them. */
             .hero-role-space { visibility: visible !important; }
             .about-reveal .tm-panel::before, .about-reveal .tm-panel::after { content: none !important; }

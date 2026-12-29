@@ -83,7 +83,9 @@ function Bar({
         </motion.div>
       </div>
       <div className="bs-bar-k">{v.v}</div>
-      <div className="bs-bar-note">{v.note}</div>
+      <div className="bs-bar-note" data-v={v.v}>
+        {v.note}
+      </div>
     </div>
   );
 }
@@ -136,7 +138,9 @@ function StaticBars({ versions, scoreMax, peakScore }: BarsProps) {
               </div>
             </div>
             <div className="bs-bar-k">{v.v}</div>
-            <div className="bs-bar-note">{v.note}</div>
+            <div className="bs-bar-note" data-v={v.v}>
+              {v.note}
+            </div>
           </div>
         ))}
       </div>

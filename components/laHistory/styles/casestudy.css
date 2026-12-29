@@ -424,9 +424,9 @@
 
 /* =============================================================================
    scroll-to-expand cover (ScrollExpandCover.tsx) — full-bleed cinematic intro
-   above the nameplate. The interactive branch grows the video on scroll; the
-   reduced-motion / no-JS branch (`.bs-cover--static`) shows a framed still +
-   watch link and never hijacks the page.
+   above the nameplate. The video grows on scroll; under reduced motion the same
+   markup is laid out as a plain still (see the block after the title styles) and
+   the page is never hijacked.
    ========================================================================== */
 .lah-cs .bs-cover {
   position: relative;
@@ -442,6 +442,9 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
+}
+.lah-cs .bs-cover picture {
+  display: contents;
 }
 .lah-cs .bs-cover-bg img {
   width: 100%;
@@ -479,9 +482,10 @@
   /* let wheel / touch pass through to window so the scroll-expand works */
   pointer-events: none;
 }
-.lah-cs .bs-cover-media iframe,
 .lah-cs .bs-cover-media img,
 .lah-cs .bs-cover-media video {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
@@ -562,7 +566,7 @@
   text-align: center;
   pointer-events: none;
 }
-.lah-cs .bs-cover-titles h2 {
+.lah-cs .bs-cover-titles p {
   margin: 0;
   font-family: var(--cs-display);
   font-weight: 400;
@@ -578,39 +582,37 @@
     drop-shadow(0 2px 24px rgba(0, 0, 0, 0.6));
 }
 
-/* static (reduced-motion / no-JS) variant */
-.lah-cs .bs-cover--static .bs-cover-static-inner {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: clamp(14px, 2vw, 22px);
-  padding-inline: clamp(16px, 4vw, 40px);
-  text-align: center;
-}
-.lah-cs .bs-cover--static .bs-cover-kicker {
-  position: static;
-}
-.lah-cs .bs-cover-watch {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--cs-mono);
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  text-decoration: none;
-  color: var(--accent);
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  padding: 11px 18px;
-  transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
-}
-@media (hover: hover) {
-  .lah-cs .bs-cover-watch:hover {
-    border-color: var(--accent);
-    box-shadow: 0 0 26px -8px var(--accent);
+/* Reduced motion: the still, the title and the kicker in a plain centered column.
+   Nothing expands, so the frame, the video's still and the scroll prompt go. */
+@media (prefers-reduced-motion: reduce) {
+  .lah-cs .bs-cover-stage {
+    flex-direction: column;
+    gap: clamp(14px, 2vw, 22px);
+    padding-inline: clamp(16px, 4vw, 40px);
+  }
+  .lah-cs .bs-cover-media {
+    position: static;
+    order: 1;
+    width: auto !important;
+    height: auto !important;
+    transform: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .lah-cs .bs-cover .bs-cover-poster,
+  .lah-cs .bs-cover-mediascrim,
+  .lah-cs .bs-cover-hint,
+  .lah-cs .bs-cover-arrow {
+    display: none;
+  }
+  .lah-cs .bs-cover-meta {
+    position: static;
+  }
+  /* the words are drawn hidden, waiting for their entrance */
+  .lah-cs .bs-cover [style*='opacity'] {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 
@@ -850,7 +852,7 @@
   flex-shrink: 0;
   color: var(--accent);
 }
-.lah-cs .bs-bento-item h4 {
+.lah-cs .bs-bento-item h3 {
   font-family: var(--cs-display);
   font-weight: 400;
   font-size: 1.5rem;
@@ -919,6 +921,8 @@
   align-items: center;
   justify-content: center;
   will-change: transform;
+  /* the layers cover each other, so only the plate itself may take the click */
+  pointer-events: none;
 }
 /* plate — size + offset are set inline per index (ZoomParallax.tsx); the box is
    painted at its zoomed size and scaled DOWN, so the image stays crisp */
@@ -932,6 +936,7 @@
   background: linear-gradient(180deg, #0e131a, #090b0f);
   overflow: hidden;
   cursor: zoom-in;
+  pointer-events: auto;
   appearance: none;
   transition: transform 0.3s var(--ease-out);
 }
@@ -1417,7 +1422,7 @@
   align-items: flex-start;
   margin: 9px 0 6px;
 }
-.lah-cs .bs-bento--criteria h4 {
+.lah-cs .bs-bento--criteria h3 {
   font-size: clamp(1.23rem, 1.52vw, 1.45rem);
   line-height: 1.08;
   text-wrap: balance;
@@ -1772,7 +1777,7 @@
   color: var(--accent);
   line-height: 1;
 }
-.lah-cs .bs-hard h4 {
+.lah-cs .bs-hard h3 {
   font-family: var(--cs-display);
   font-weight: 400;
   font-size: clamp(1.3rem, 2.2vw, 1.8rem);
@@ -1902,7 +1907,7 @@
 .lah-cs .bs-dcard--ahead .bs-dcard-glyph {
   color: var(--accent);
 }
-.lah-cs .bs-dcard h4 {
+.lah-cs .bs-dcard h3 {
   font-family: var(--cs-display);
   font-weight: 400;
   font-size: 1.34rem;
@@ -1910,10 +1915,10 @@
   margin: 0;
   text-wrap: balance;
 }
-.lah-cs .bs-dcard--learned h4 {
+.lah-cs .bs-dcard--learned h3 {
   color: var(--fg);
 }
-.lah-cs .bs-dcard--ahead h4 {
+.lah-cs .bs-dcard--ahead h3 {
   color: #eafff5; /* slightly warm white */
 }
 .lah-cs .bs-dcard p {
@@ -2463,7 +2468,269 @@
   color: color-mix(in srgb, var(--accent) 70%, var(--fg-dim));
 }
 
+/* =============================================================================
+   Phones and tablets. Desktop from 1280px up never sees these. Labels show at 12px
+   or more, reading text at 16px, and everything you tap is at least 44px tall.
+   ========================================================================== */
+@media (max-width: 1279.98px), (pointer: coarse) {
+  /* sized to the screen without the address bar, so it doesn't jump when the bar hides */
+  .lah-cs-backdrop {
+    bottom: auto;
+    height: 100lvh;
+  }
+  .lah-cs .bs-cover {
+    min-height: 100svh;
+  }
+  .lah-cs .bs-cover-stage {
+    height: 100svh;
+  }
+
+  .lah-cs
+    :is(
+      .bs-edition,
+      .bs-byline,
+      .bs-contents,
+      .bs-cover-kicker,
+      .bs-cover-hint,
+      .bs-divider span,
+      .lbl,
+      .bs-bento-item .gl,
+      .bs-bento-item .cn,
+      .bs-zoom-hint-chip,
+      .bs-zoom-cue em,
+      .bs-pull cite,
+      .bs-tr-bar,
+      .bs-turn .spk,
+      .bs-tr-foot .note,
+      .bs-step,
+      .bs-tr-notes .nk,
+      .bs-bars-axis,
+      .bs-fbtn,
+      .bs-fbtn .fc,
+      .ac-era,
+      .ac-yr,
+      .bs-reflect-group-label,
+      .bs-rail-n,
+      .bs-rail-l
+    ) {
+    font-size: 12px;
+  }
+  .lah-cs
+    :is(
+      .bs-role p,
+      .bs-bento-item p:not(.gl),
+      .bs-tr-notes .nt p,
+      .bs-turn .utt,
+      .bs-bar-note,
+      .ac-sh,
+      .bs-dcard p
+    ) {
+    font-size: 16px;
+  }
+
+  .lah-cs .btn,
+  .lah-cs .bs-step,
+  .lah-cs .bs-fbtn {
+    min-height: 44px;
+  }
+  .lah-cs .bs-step {
+    justify-content: center;
+  }
+  .lah-cs .bs-contents-entries {
+    gap: 0 24px;
+  }
+  .lah-cs .bs-contents a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .lah-cs .bs-contents a::after {
+    bottom: 10px;
+  }
+  .lah-cs .bs-rail-item a {
+    min-height: 44px;
+  }
+  /* half a row, so the line still starts and ends inside the dots */
+  .lah-cs .bs-rail-list::before,
+  .lah-cs .bs-rail-list::after {
+    top: 22px;
+    bottom: 22px;
+  }
+
+  .lah-cs .bs-standfirst {
+    white-space: normal;
+    text-wrap: balance;
+  }
+  .lah-cs .bs-bento-item .gl {
+    white-space: normal;
+    line-height: 1.45;
+  }
+  .lah-cs .bs-bento--criteria {
+    grid-template-columns: 1fr 1fr;
+  }
+  .lah-cs .bs-zoom-sticky {
+    container-type: inline-size;
+  }
+  /* The plates zoom, and a label inside them would shrink to nothing. The magnifier is
+     scaled back to a steady size; the chip above the montage says what a tap does. */
+  .lah-cs .bs-zoom .bs-zoom-cue {
+    padding: 0;
+    opacity: 1;
+    transform: scale(var(--cue-scale, 1));
+    transform-origin: 100% 100%;
+  }
+  .lah-cs .bs-zoom .bs-zoom-cue > svg {
+    margin: 5px;
+    padding: 4px;
+    border-right: 1px solid var(--line-2);
+    border-radius: 999px;
+  }
+  .lah-cs .bs-zoom .bs-zoom-cue em {
+    display: none;
+  }
+
+  /* one layer per word is a lot for a phone to hold; they animate fine without */
+  .lah-cs .srw-word,
+  .lah-cs.anim-ok .reveal.in {
+    will-change: auto;
+  }
+}
+
+/* The lead paragraph and the pull quote widen past their column. Once the column is
+   narrower than 50rem the sums behind that push them off the right edge instead. */
+@media (max-width: 900px) {
+  .lah-cs .bs-lede {
+    width: auto;
+    margin-inline: 0;
+  }
+  .lah-cs .bs-pull {
+    width: auto;
+    margin-inline: 0;
+  }
+  /* theory cards: picture beside the text, then above it on phones */
+  .lah-cs .bs-bento:not(.bs-bento--criteria) {
+    grid-template-columns: 1fr;
+  }
+  .lah-cs .bs-bento:not(.bs-bento--criteria) .bs-bento-item {
+    flex-direction: row;
+    align-items: center;
+    gap: clamp(16px, 3vw, 28px);
+  }
+  .lah-cs .bs-bento:not(.bs-bento--criteria) .bs-bento-header {
+    flex: 0 0 40%;
+  }
+  .lah-cs .bs-bento:not(.bs-bento--criteria) .bs-bento-body {
+    flex: 1;
+  }
+  /* score bars: the four bars stay side by side, and what each version changed
+     becomes a list under them instead of four very narrow columns */
+  .lah-cs .bs-bars {
+    row-gap: 0;
+  }
+  .lah-cs .bs-bars-axis {
+    text-wrap: balance;
+  }
+  /* the line breaks written into the descriptions only suit the desktop card */
+  .lah-cs .ac-sh {
+    white-space: normal;
+  }
+  .lah-cs .bs-bar {
+    display: contents;
+  }
+  .lah-cs .bs-bar-track {
+    grid-row: 1;
+  }
+  .lah-cs .bs-bar-k {
+    grid-row: 2;
+    margin-bottom: 14px;
+  }
+  .lah-cs .bs-bar-note {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 2.6em 1fr;
+    margin-top: 0;
+    padding-block: 10px;
+    border-top: 1px solid var(--line);
+    text-align: left;
+    color: var(--fg-mute);
+  }
+  .lah-cs .bs-bar-note::before {
+    content: attr(data-v);
+    text-transform: uppercase;
+    color: var(--fg);
+  }
+  .lah-cs .bs-bar.peak .bs-bar-note::before {
+    color: var(--accent);
+  }
+  .lah-cs .bs-tr-notes {
+    grid-template-columns: 1fr;
+  }
+  .lah-cs .bs-tr-notes .nt {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .lah-cs .bs-tr-notes .nt:last-child {
+    border-bottom: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .lah-cs .bs-bento:not(.bs-bento--criteria) .bs-bento-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .lah-cs .bs-bento:not(.bs-bento--criteria) .bs-bento-header {
+    flex: none;
+  }
+  .lah-cs .bs-bento--criteria {
+    grid-template-columns: 1fr;
+  }
+  /* the strip over the title: the middle label gets its own line */
+  .lah-cs .bs-edition {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    letter-spacing: 0.1em;
+  }
+  .lah-cs .bs-edition span:nth-child(2) {
+    order: -1;
+    flex-basis: 100%;
+  }
+  .lah-cs .bs-divider {
+    gap: 12px;
+  }
+  .lah-cs .bs-divider span {
+    letter-spacing: 0.12em;
+  }
+  .lah-cs .bs-tr-bar {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    letter-spacing: 0.06em;
+  }
+  .lah-cs .bs-tr-foot {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  .lah-cs .bs-step {
+    grid-column: 1 / -1;
+    margin-left: 0;
+  }
+  .lah-cs .bs-hard .row {
+    grid-template-columns: 40px 1fr;
+    gap: 10px;
+  }
+}
+
+/* A phone on its side: the title has to share a very short frame with the kicker. */
+@media (max-width: 1279.98px) and (max-height: 500px) {
+  .lah-cs .bs-cover-titles p {
+    font-size: 17svh;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .lah-cs-progress {
+    display: none;
+  }
   .lah-cs.anim-ok .reveal,
   .lah-cs.anim-ok .reveal-stagger > *,
   .lah-cs.anim-ok .reveal-stagger > tbody > tr,

@@ -1,7 +1,7 @@
 import { caseStudy } from '@/content/data/laHistory/caseStudy';
 import '@/components/laHistory/styles/casestudy.css';
 import { CaseStudyShell } from './CaseStudyShell';
-import { ScrollExpandCover } from './ScrollExpandCover';
+import { ScrollExpandCover, type CoverMedia } from './ScrollExpandCover';
 import { Reveal } from './Reveal';
 import { ScrollWipeHeading } from './ScrollRevealWords';
 import { WhisperText } from './WhisperText';
@@ -38,6 +38,28 @@ const REFLECT_GROUPS = [
 const C = caseStudy;
 const M = C.meta;
 
+// The cover footage at three sizes. The two small ones were cut from the desktop
+// video with ffmpeg (24 fps, no sound): 1.4 MB and 1.9 MB instead of 18 MB.
+const IMG = '/la-history/img';
+const VIDEO = '/la-history/video';
+const COVER: Record<'desktop' | 'tablet' | 'phone', CoverMedia> = {
+  desktop: {
+    still: `${IMG}/san-gabriel-cover.jpg`,
+    poster: `${IMG}/san-gabriel-cover.jpg`,
+    video: `${VIDEO}/san-gabriel-cover.mp4`,
+  },
+  tablet: {
+    still: `${IMG}/san-gabriel-cover-tablet.webp`,
+    poster: `${IMG}/griffith-first-frame-tablet.webp`,
+    video: `${VIDEO}/san-gabriel-cover-tablet.mp4`,
+  },
+  phone: {
+    still: `${IMG}/san-gabriel-cover-phone.webp`,
+    poster: `${IMG}/griffith-first-frame-phone.webp`,
+    video: `${VIDEO}/san-gabriel-cover-phone.mp4`,
+  },
+};
+
 // Interface screenshots for the zoom-parallax montage (index 0 is the centered
 // hero plate). Captures live in public/la-history/screens/.
 const SCREENSHOTS: ParallaxImage[] = [
@@ -58,8 +80,7 @@ export function LaHistoryCaseStudy() {
     <CaseStudyShell>
       <SectionRail />
       <ScrollExpandCover
-        videoUrl="/la-history/video/san-gabriel-cover.mp4"
-        bgImageSrc="/la-history/img/san-gabriel-cover.jpg"
+        media={COVER}
         title="LA History"
         kicker="The Griffith Observatory"
         scrollToExpand="Scroll to explore"
@@ -146,7 +167,7 @@ export function LaHistoryCaseStudy() {
                     </div>
                     <div className="bs-bento-body">
                       <div className="bs-bento-title">
-                        <h4>{t.name}</h4>
+                        <h3>{t.name}</h3>
                         <span className="bs-bento-icon">{Icon ? <Icon /> : null}</span>
                       </div>
                       <p className="gl">{t.gloss}</p>
@@ -171,7 +192,10 @@ export function LaHistoryCaseStudy() {
             <Reveal className="bs-zoom-hint">
               <span className="bs-zoom-hint-chip">
                 <ZoomIcon s={15} />
-                Click any screen to enlarge
+                <span>
+                  <span className="pointer-coarse:hidden">Click</span>
+                  <span className="hidden pointer-coarse:inline">Tap</span> any screen to enlarge
+                </span>
               </span>
             </Reveal>
             <ZoomParallax images={SCREENSHOTS} />
@@ -249,7 +273,7 @@ export function LaHistoryCaseStudy() {
                     <div className="bs-bento-body">
                       <span className="cn">Criterion {c.n}</span>
                       <div className="bs-bento-title">
-                        <h4>{c.name}</h4>
+                        <h3>{c.name}</h3>
                         <span className="bs-bento-icon">{Icon ? <Icon /> : null}</span>
                       </div>
                       <p>{c.desc}</p>
@@ -295,7 +319,7 @@ export function LaHistoryCaseStudy() {
                 <div className="row" key={h.n}>
                   <div className="n">{h.n}</div>
                   <div>
-                    <h4>{h.title}</h4>
+                    <h3>{h.title}</h3>
                     <p>{h.body}</p>
                   </div>
                 </div>
@@ -333,7 +357,7 @@ export function LaHistoryCaseStudy() {
                         return (
                           <article className={`bs-dcard bs-dcard--${g.key}`} key={p.t}>
                             <div className="bs-dcard-title">
-                              <h4>{p.t}</h4>
+                              <h3>{p.t}</h3>
                               <span className="bs-dcard-glyph">{Icon ? <Icon s={18} /> : null}</span>
                             </div>
                             <p>{p.d}</p>

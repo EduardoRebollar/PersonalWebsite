@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useRef, useState, type ComponentType, type CSSProperties, type KeyboardEvent } from 'react';
-import { flushSync } from 'react-dom';
 import { useInView } from 'motion/react';
 import Link from 'next/link';
 import {
@@ -24,6 +23,7 @@ import { projects } from '@/content/data/projects';
 import { hasMDX } from '@/lib/mdx';
 import { cn } from '@/lib/cn';
 import { prefersReducedMotion } from '@/lib/motion';
+import { holdInPlace } from '@/lib/holdInPlace';
 import { isWorkStacked } from '@/lib/scrollToWork';
 import type { Project } from '@/types/content';
 
@@ -140,18 +140,11 @@ function deriveLinks(p: Project) {
 
 /**
  * Stacked (phones and tablets), the card sits above the index and its height
- * changes with each build, which would slide the control out from under the
- * finger. Runs `change`, then scrolls by however far `el` moved.
+ * changes with each build, which would slide the control out from under the finger.
  */
-function holdInPlace(el: HTMLElement, change: () => void) {
-  if (!isWorkStacked()) {
-    change();
-    return;
-  }
-  const before = el.getBoundingClientRect().top;
-  flushSync(change);
-  const moved = el.getBoundingClientRect().top - before;
-  if (Math.abs(moved) > 1) window.scrollBy({ top: moved, behavior: 'instant' });
+function changeCard(control: HTMLElement, change: () => void) {
+  if (isWorkStacked()) holdInPlace(control, change);
+  else change();
 }
 
 /** Selection + filter + keyboard-navigation state for the featured/index pair. */
@@ -387,7 +380,7 @@ export function Projects() {
                   aria-selected={filter === key}
                   aria-controls="prod-list"
                   className={cn('bf-filter', filter === key && 'on')}
-                  onClick={(e) => holdInPlace(e.currentTarget, () => pick(key))}
+                  onClick={(e) => changeCard(e.currentTarget, () => pick(key))}
                 >
                   {FILTER_LABELS[key]}
                 </button>
@@ -422,7 +415,7 @@ export function Projects() {
                   }
                   onPointerEnter={(e) => {
                     if (e.pointerType !== 'mouse') return;
-                    holdInPlace(e.currentTarget, () => setSelSlug(p.slug));
+                    changeCard(e.currentTarget, () => setSelSlug(p.slug));
                   }}
                   onClick={() => choose(p.slug)}
                 >
@@ -469,7 +462,7 @@ export function Projects() {
                   type="button"
                   className="bf-navbtn"
                   aria-label="Previous project"
-                  onClick={(e) => holdInPlace(e.currentTarget, () => step(-1))}
+                  onClick={(e) => changeCard(e.currentTarget, () => step(-1))}
                 >
                   <ChevronLeft className="h-[18px] w-[18px]" strokeWidth={1.7} />
                 </button>
@@ -477,7 +470,7 @@ export function Projects() {
                   type="button"
                   className="bf-navbtn"
                   aria-label="Next project"
-                  onClick={(e) => holdInPlace(e.currentTarget, () => step(1))}
+                  onClick={(e) => changeCard(e.currentTarget, () => step(1))}
                 >
                   <ChevronRight className="h-[18px] w-[18px]" strokeWidth={1.7} />
                 </button>

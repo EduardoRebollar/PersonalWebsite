@@ -1,19 +1,20 @@
 'use client';
 
 import { useRef, useState, type CSSProperties } from 'react';
+import Image from 'next/image';
 import {
   AnimatePresence,
   motion,
   useScroll,
   useTransform,
   useMotionTemplate,
-  useReducedMotion,
   cubicBezier,
 } from 'motion/react';
 import { locations } from '@/content/data/laHistory/locations';
 import { eras } from '@/content/data/laHistory/eras';
 import { eraLabels, gazetteerYears } from '@/content/data/laHistory/caseStudy';
 import { easing } from '@/lib/motion';
+import { useMediaQuery } from '@/lib/useMediaQuery';
 import type { EraKey } from '@/types/laHistory';
 
 type Filter = 'all' | EraKey;
@@ -40,11 +41,14 @@ const focusEase: [typeof easeFocus, typeof easeFocus] = [easeFocus, easeFocus];
  * also slide + rotate + skew toward their edge (`sign` ±1); the center column rises
  * straight (`sign` 0). The scroll values are read from the untransformed `.bs-atlas-tilt`
  * wrapper (the inner card carries the transform, so measuring it would feed back on itself).
- * Reduced-motion drops all of it and renders the card static.
+ * Reduced motion, and the server, render the card static. Below 1280px it only rises
+ * and tips: the sideways slide would push cards past the edge of the screen, and
+ * re-blurring photos on every frame of a scroll is heavy for a phone.
  */
 function GazetteerCard({ l, side }: { l: LocationItem; side: Side }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
+  const motionOk = useMediaQuery('(prefers-reduced-motion: no-preference)');
+  const small = useMediaQuery('(max-width: 1279.98px)');
   const { scrollYProgress: p } = useScroll({
     target: ref,
     offset: ['start end', 'end start'],
@@ -61,6 +65,22 @@ function GazetteerCard({ l, side }: { l: LocationItem; side: Side }) {
   const blur = useTransform(p, [0, 0.5, 1], [6, 0, 6],                       { ease: focusEase });
   const filter = useMotionTemplate`blur(${blur}px)`;
 
+  const tyS = useTransform(p, [0, 0.5, 1], ['24%', '0%', '-24%'],            { ease: focusEase });
+  const rxS = useTransform(p, [0, 0.5, 1], [22, 0, -22],                     { ease: focusEase });
+
+  const tilt = small
+    ? { y: tyS, rotateX: rxS, willChange: 'transform' }
+    : {
+        x: tx,
+        y: ty,
+        z: tz,
+        rotate: rot,
+        rotateX: rx,
+        skewX: sk,
+        filter,
+        willChange: 'transform, filter',
+      };
+
   return (
     <motion.div
       ref={ref}
@@ -74,27 +94,18 @@ function GazetteerCard({ l, side }: { l: LocationItem; side: Side }) {
     >
       <motion.div
         className="bs-atlas-card"
-        style={
-          reduce
-            ? undefined
-            : {
-                x: tx,
-                y: ty,
-                z: tz,
-                rotate: rot,
-                rotateX: rx,
-                skewX: sk,
-                filter,
-                willChange: 'transform, filter',
-              }
-        }
-        whileHover={reduce ? undefined : { scale: 1.02 }}
+        style={motionOk ? tilt : undefined}
+        whileHover={motionOk ? { scale: 1.02 } : undefined}
       >
         <div className="ac-frame">
           <span className="ac-no">{String(l.id).padStart(2, '0')}</span>
           <span className="ac-era">{eraLabels[l.era]}</span>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={l.imageUrl} alt={l.name} loading="lazy" decoding="async" />
+          <Image
+            src={l.imageUrl}
+            alt={l.name}
+            fill
+            sizes="(max-width: 540px) 92vw, (max-width: 860px) 46vw, 340px"
+          />
         </div>
         <div className="ac-body">
           <div className="ac-top">
@@ -114,7 +125,7 @@ function GazetteerCard({ l, side }: { l: LocationItem; side: Side }) {
  * hard remount, while each card carries its own scroll-scrubbed tilt (see
  * {@link GazetteerCard}). `MotionConfig reducedMotion="user"` (app-wide) collapses the
  * layout/filter motion to instant; the per-card tilt is gated separately on
- * `useReducedMotion`. `initial={false}` keeps the first paint static so the cards
+ * the visitor's motion setting. `initial={false}` keeps the first paint static so the cards
  * don't all animate in offscreen on load.
  */
 export function Gazetteer() {

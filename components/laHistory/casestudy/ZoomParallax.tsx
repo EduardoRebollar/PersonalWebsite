@@ -8,8 +8,15 @@ import {
   type CSSProperties,
   type Ref,
 } from 'react';
-import { motion, useScroll, useTransform, type MotionValue } from 'motion/react';
+import {
+  motion,
+  useScroll,
+  useTransform,
+  type MotionStyle,
+  type MotionValue,
+} from 'motion/react';
 import { prefersReducedMotion } from '@/lib/motion';
+import { useMediaQuery } from '@/lib/useMediaQuery';
 import { Lightbox } from '@/components/ui/Lightbox';
 import { ZoomIcon } from './icons';
 import type { MediaImage } from '@/types/content';
@@ -58,6 +65,64 @@ const SCALES = [4, 5, 6, 5, 6, 8, 9, 7] as const;
 const PAINT_MAX = 4;
 
 /**
+ * The same montage for an upright phone or tablet. The desktop frames take their shape
+ * from the screen, so on a tall one they would cut these wide captures down to thin
+ * slices. Here each plate keeps its picture's own shape, and three of them stay in
+ * line with the center, so the zoom ends on three whole screens, one above the other.
+ * Every number except `aspect` and `peak` is a percentage of the montage's width.
+ */
+interface UprightPlate {
+  x: number;
+  y: number;
+  width: number;
+  aspect: number;
+  peak: number;
+}
+const WIDE = 1.89;
+const FULL_WIDTH = 100 / 46;
+const UPRIGHT_PLATES: ReadonlyArray<UprightPlate> = [
+  { x: 0, y: 0, width: 46, aspect: WIDE, peak: FULL_WIDTH }, // welcome
+  { x: 0, y: -27.5, width: 46, aspect: WIDE, peak: FULL_WIDTH }, // map
+  { x: 28, y: -53, width: 40, aspect: WIDE, peak: 4.5 }, // quiz
+  { x: 0, y: 27.5, width: 46, aspect: WIDE, peak: FULL_WIDTH }, // concept map
+  { x: 17, y: 54, width: 42, aspect: WIDE, peak: 4.5 }, // dashboard
+  { x: -37, y: 8, width: 21, aspect: 0.7, peak: 5.5 }, // breakdown, the one tall capture
+  { x: -27, y: 52, width: 34, aspect: WIDE, peak: 4.5 }, // gallery
+  { x: -17, y: -54, width: 42, aspect: WIDE, peak: 4.5 }, // build map
+];
+
+/** A plate's zoom range, plus its box as painted (see PAINT_MAX). */
+function layPlate(index: number, upright: boolean): { peak: number; paint: number; box: CSSProperties } {
+  if (upright) {
+    const plate = UPRIGHT_PLATES[index % UPRIGHT_PLATES.length]!;
+    const paint = Math.min(plate.peak, PAINT_MAX);
+    return {
+      peak: plate.peak,
+      paint,
+      box: {
+        top: `${plate.y * paint}cqw`,
+        left: `${plate.x * paint}cqw`,
+        width: `${plate.width * paint}cqw`,
+        aspectRatio: plate.aspect,
+      },
+    };
+  }
+  const peak = SCALES[index % SCALES.length]!;
+  const frame = FRAMES[index % FRAMES.length]!;
+  const paint = Math.min(peak, PAINT_MAX);
+  return {
+    peak,
+    paint,
+    box: {
+      top: `${frame.top * paint}vh`,
+      left: `${frame.left * paint}vw`,
+      width: `${frame.width * paint}vw`,
+      height: `${frame.height * paint}vh`,
+    },
+  };
+}
+
+/**
  * One parallax plate. Extracted so `useTransform` is called once at a component
  * top level rather than inside a `.map` callback (the hooks-in-loop rule the
  * React Compiler lint enforces as an error — same pattern as ScrollRevealWords).
@@ -70,39 +135,39 @@ const PAINT_MAX = 4;
 function ParallaxItem({
   image,
   index,
+  upright,
   progress,
   onOpen,
 }: {
   image: ParallaxImage;
   index: number;
+  upright: boolean;
   progress: MotionValue<number>;
   onOpen: (image: MediaImage) => void;
 }) {
-  const peak = SCALES[index % SCALES.length]!;
-  const frame = FRAMES[index % FRAMES.length]!;
-  const paint = Math.min(peak, PAINT_MAX);
+  const { peak, paint, box } = layPlate(index, upright);
   const scale = useTransform(progress, [0, 1], [1 / paint, peak / paint]);
-  const style: CSSProperties = {
-    top: `${frame.top * paint}vh`,
-    left: `${frame.left * paint}vw`,
-    width: `${frame.width * paint}vw`,
-    height: `${frame.height * paint}vh`,
-  };
+  // Undoes the zoom for the magnifier, so on a touch screen it always reads.
+  const cueScale = useTransform(scale, (s) => 1 / s);
   return (
     <motion.div className="bs-zoom-item" style={{ scale }}>
       <button
         type="button"
         className="bs-zoom-frame"
-        style={style}
+        style={box}
         onClick={() => onOpen(image)}
         aria-label={`Expand: ${image.alt}`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={image.src} alt={image.alt} loading="lazy" decoding="async" />
-        <span className="bs-zoom-cue" aria-hidden="true">
+        <motion.span
+          className="bs-zoom-cue"
+          aria-hidden="true"
+          style={{ '--cue-scale': cueScale } as MotionStyle}
+        >
           <ZoomIcon s={16} />
           <em>Enlarge</em>
-        </span>
+        </motion.span>
       </button>
     </motion.div>
   );
@@ -121,6 +186,7 @@ function AnimatedParallax({
     target: container,
     offset: ['start start', 'end end'],
   });
+  const upright = useMediaQuery('(max-width: 1279.98px) and (orientation: portrait)');
 
   return (
     <div ref={container as Ref<HTMLDivElement>} className="bs-zoom">
@@ -130,6 +196,7 @@ function AnimatedParallax({
             key={image.src}
             image={image}
             index={i}
+            upright={upright}
             progress={scrollYProgress}
             onOpen={onOpen}
           />
