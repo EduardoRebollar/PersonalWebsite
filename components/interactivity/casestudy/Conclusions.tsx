@@ -1,4 +1,4 @@
-import { credit, links, titlePlate } from '@/content/data/interactivity/caseStudy';
+import { credit, links, roomAnchor, titlePlate } from '@/content/data/interactivity/caseStudy';
 import { Affordance } from './Affordance';
 import { Documents } from './Documents';
 import { newTab } from './newTab';
@@ -12,7 +12,7 @@ import { Verdict } from './Verdict';
  */
 export function Conclusions() {
   return (
-    <section className="bp-room" aria-labelledby="bp-conclusions">
+    <section id={roomAnchor('exit')} className="bp-room" aria-labelledby="bp-conclusions">
       <Verdict />
       <Affordance />
       <Notes />

@@ -6,10 +6,12 @@ import { Conclusions } from './Conclusions';
 import { ControlUse } from './ControlUse';
 import { Doorway } from './Doorway';
 import { Entrance } from './Entrance';
+import { Garden } from './Garden';
 import { LineChart } from './LineChart';
 import { Measures } from './Measures';
 import { HatchPattern } from './plan';
 import { Results } from './Results';
+import { SideMap } from './SideMap';
 import { StudyDesign } from './StudyDesign';
 
 /**
@@ -29,9 +31,11 @@ export function InteractivityCaseStudy() {
       <HatchPattern />
       <div className="bp-sheet" aria-hidden="true" />
       <div className="bp-ground" aria-hidden="true" />
+      <Garden />
       <Link className="bp-back" href={links.work}>
         {page.back}
       </Link>
+      <SideMap />
       <div className="bp-house">
         <Entrance />
         <Doorway at="right" flip up />

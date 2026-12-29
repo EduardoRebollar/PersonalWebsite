@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { allQuestions, questions, results, tests } from '@/content/data/interactivity/caseStudy';
+import { allQuestions, questions, results, roomAnchor, tests } from '@/content/data/interactivity/caseStudy';
 import { ConfidenceDoor } from './ConfidenceDoor';
 import { Hallways } from './Hallways';
 import { RoomHead } from './RoomHead';
@@ -33,7 +33,7 @@ function QuestionWall({ correct, label, children }: QuestionWallProps) {
 export function Results() {
   const { byQuestion } = results;
   return (
-    <section className="bp-room bp-results" aria-labelledby="bp-results">
+    <section id={roomAnchor('results')} className="bp-room bp-results" aria-labelledby="bp-results">
       <RoomHead id="bp-results" layout="centered" heading={results.heading} text={results.text} />
       <div className="bp-doors">
         {tests.map((test) => (

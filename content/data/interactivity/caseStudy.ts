@@ -482,3 +482,5 @@ export const rooms = [
   { id: 'exit', name: 'Conclusions', heading: verdict.heading },
 ] as const;
 export type RoomId = (typeof rooms)[number]['id'];
+/** What the side map links to: the id of a section on the page. */
+export const roomAnchor = (id: RoomId): string => `bp-room-${id}`;

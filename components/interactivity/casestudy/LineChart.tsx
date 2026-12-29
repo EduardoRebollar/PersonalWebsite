@@ -1,4 +1,4 @@
-import { lineChart } from '@/content/data/interactivity/caseStudy';
+import { lineChart, roomAnchor } from '@/content/data/interactivity/caseStudy';
 import { FIRST_YEAR } from '@/content/data/interactivity/dtp3Coverage';
 import { ChartExplorer } from './ChartExplorer';
 import { ChartPlot } from './ChartPlot';
@@ -44,7 +44,7 @@ function CoverageTable() {
  */
 export function LineChart() {
   return (
-    <section className="bp-room bp-chart" aria-labelledby="bp-line-chart">
+    <section id={roomAnchor('chart')} className="bp-room bp-chart" aria-labelledby="bp-line-chart">
       <RoomHead id="bp-line-chart" layout="justified" heading={lineChart.heading} text={lineChart.text} />
       <ChartExplorer
         staticPlot={<ChartPlot version="static" lines={countryLines} />}

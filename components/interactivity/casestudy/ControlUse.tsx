@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { controls, controlUse } from '@/content/data/interactivity/caseStudy';
+import { controls, controlUse, roomAnchor } from '@/content/data/interactivity/caseStudy';
 import { PARTICIPANTS } from '@/content/data/interactivity/measures';
 import { cn } from '@/lib/cn';
 import { ColorKey } from './ColorKey';
@@ -44,7 +44,7 @@ function Windows({ filled }: { filled: number }) {
 export function ControlUse() {
   const { bars, heatmap, scatter, map, schedule } = controlUse;
   return (
-    <section className="bp-room" aria-labelledby="bp-control-use">
+    <section id={roomAnchor('switches')} className="bp-room" aria-labelledby="bp-control-use">
       <RoomHead id="bp-control-use" heading={controlUse.heading} text={controlUse.text} />
       <KeyHunt>
         <HuntScore />

@@ -1,5 +1,5 @@
 import { RippleLink } from '@/components/ui/cta/RippleLink';
-import { entrance, links } from '@/content/data/interactivity/caseStudy';
+import { entrance, links, roomAnchor } from '@/content/data/interactivity/caseStudy';
 import { newTab } from './newTab';
 import { TitleLetters } from './TitleLetters';
 import { TitleWall } from './TitleWall';
@@ -14,7 +14,7 @@ const WALL_AT = 47;
  */
 export function Entrance() {
   return (
-    <section className="bp-entrance" aria-labelledby="bp-intro">
+    <section id={roomAnchor('entrance')} className="bp-entrance" aria-labelledby="bp-intro">
       <h1 id="bp-intro" className="bp-sr">
         {entrance.title}
       </h1>

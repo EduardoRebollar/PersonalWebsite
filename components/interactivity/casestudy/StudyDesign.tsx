@@ -1,4 +1,4 @@
-import { askedAbout, studyDesign } from '@/content/data/interactivity/caseStudy';
+import { askedAbout, roomAnchor, studyDesign } from '@/content/data/interactivity/caseStudy';
 import { dtp3Coverage } from '@/content/data/interactivity/dtp3Coverage';
 import { seriesPath } from './chartMath';
 import { Person } from './People';
@@ -64,7 +64,7 @@ function Desk({ version, desk }: { version: Version; desk: number }) {
 export function StudyDesign() {
   const seats = seatsIn(1);
   return (
-    <section className="bp-room" aria-labelledby="bp-study-design">
+    <section id={roomAnchor('both')} className="bp-room" aria-labelledby="bp-study-design">
       <RoomHead id="bp-study-design" heading={studyDesign.heading} text={studyDesign.text} />
       <VersionSwap>
         <svg

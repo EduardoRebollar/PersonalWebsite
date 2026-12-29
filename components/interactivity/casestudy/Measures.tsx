@@ -1,4 +1,4 @@
-import { measuresSection } from '@/content/data/interactivity/caseStudy';
+import { measuresSection, roomAnchor } from '@/content/data/interactivity/caseStudy';
 import { PERSON_SIZE, drawingOrder, facingOf, openingFloor } from './floorPlan';
 import { MeasureExplorer } from './MeasureExplorer';
 import { Person } from './People';
@@ -12,7 +12,7 @@ import { placeTransform } from './stride';
  */
 export function Measures() {
   return (
-    <section className="bp-room bp-measures" aria-labelledby="bp-measures">
+    <section id={roomAnchor('floors')} className="bp-room bp-measures" aria-labelledby="bp-measures">
       <RoomHead id="bp-measures" layout="centered" heading={measuresSection.heading} text={measuresSection.text} />
       <MeasureExplorer>
         {drawingOrder(openingFloor).map((k) => {

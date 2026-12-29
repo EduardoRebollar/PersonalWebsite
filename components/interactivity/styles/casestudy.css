@@ -187,6 +187,8 @@
   margin: 0 var(--wall);
   padding: 58px 48px 50px;
   background: linear-gradient(var(--shade), var(--shade)) 0 var(--cast) / var(--cast) 100% no-repeat;
+  /* A link to a room stops just under the site's fixed header. */
+  scroll-margin-top: 74px;
 }
 /* Label halos, as on a map: a band of paper around the letters keeps them clear of footprints and grid lines. */
 .bp-cs .bp-room,
@@ -300,6 +302,226 @@
   transition: stroke-dashoffset 1s cubic-bezier(0.3, 0, 0.1, 1) 0.15s;
 }
 
+/* ---- The garden -------------------------------------------------------------------- */
+/* The path runs from the last door to the pavement. The drawing is never scaled, and is cropped from the
+   sides when the window is narrower. */
+.bp-cs .bp-garden {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--below);
+  pointer-events: none;
+}
+.bp-cs .bp-garden svg {
+  position: absolute;
+  left: 50%;
+  margin-left: -720px;
+  max-width: none;
+  overflow: visible;
+}
+.bp-cs .bp-pavement {
+  fill: var(--paper);
+}
+.bp-cs :is(.bp-joints, .bp-curb, .bp-tree, .bp-twigs) {
+  fill: none;
+  stroke: var(--ink);
+}
+.bp-cs .bp-joints {
+  stroke-opacity: 0.3;
+  stroke-width: 1.2;
+}
+.bp-cs .bp-curb {
+  stroke-width: 2;
+}
+.bp-cs .bp-tree {
+  fill: #0f3673;
+  stroke-opacity: 0.62;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.bp-cs .bp-twigs {
+  stroke-opacity: 0.4;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+.bp-cs .bp-tree-shade {
+  fill: var(--shade);
+}
+/* The trees sketch themselves in one after another, then fill. */
+.bp-cs.anim-ok .bp-garden :is(.bp-tree, .bp-twigs) {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+}
+.bp-cs.anim-ok .bp-garden .bp-tree {
+  fill-opacity: 0;
+}
+.bp-cs.anim-ok .bp-garden .bp-tree-shade {
+  opacity: 0;
+}
+.bp-cs.anim-ok .bp-garden.on :is(.bp-tree, .bp-twigs) {
+  stroke-dashoffset: 0;
+  fill-opacity: 1;
+  transition:
+    stroke-dashoffset 1.6s ease-in-out var(--wait),
+    fill-opacity 0.5s calc(var(--wait) + 1.2s);
+}
+.bp-cs.anim-ok .bp-garden.on .bp-tree-shade {
+  opacity: 1;
+  transition: opacity 0.5s calc(var(--wait) + 1.2s);
+}
+
+/* ---- The side map ------------------------------------------------------------------ */
+/* The building again, 52px wide, in the margin beside the real one. It stays on screen from the first
+   room to the garden. */
+.bp-cs .bp-sidemap {
+  position: absolute;
+  z-index: 6;
+  top: var(--above);
+  bottom: 60px;
+  right: calc(var(--beside) - 58px);
+  width: 52px;
+}
+/* As tall as the window allows, and in the middle of what the site's header leaves free. In a short
+   window it moves up under the header to stay clear of the bottom edge. */
+.bp-cs .bp-sidemap nav {
+  --tall: clamp(532px, 100vh - 204px, 700px);
+  position: sticky;
+  top: clamp(70px, 100vh - 8px - var(--tall), max(88px, (84px + 100vh - var(--tall)) / 2));
+  display: grid;
+  grid-template-columns: 20px 32px;
+  height: var(--tall);
+}
+.bp-cs .bp-sidemap-lane {
+  position: relative;
+  border: solid var(--ink);
+  border-width: 2px 0 2px 2px;
+  background: var(--floor);
+  clip-path: inset(0);
+}
+/* `--px` and `--shares` come from SideMap.tsx: pixels, and sevenths of the height the names leave over.
+   The names take 513px together. */
+.bp-cs :is(.bp-sidemap-lift, .bp-sidemap li) {
+  --along: calc(var(--px) * 1px + var(--shares) * (var(--tall) - 513px) / 7);
+}
+.bp-cs .bp-sidemap-lift {
+  position: absolute;
+  left: -2px;
+  /* Its middle, inside the lane's 2px line. */
+  top: -21px;
+  width: 22px;
+  height: 38px;
+  background: var(--ink);
+  transform: translateY(var(--along));
+}
+/* The cable. */
+.bp-cs .bp-sidemap-lift::before {
+  content: '';
+  position: absolute;
+  left: 10px;
+  bottom: 100%;
+  width: 2px;
+  height: 700px;
+  background: var(--ink);
+}
+.bp-cs .bp-sidemap-lift svg {
+  display: block;
+  fill: var(--on-yellow);
+}
+.bp-cs.anim-ok .bp-sidemap-lift {
+  transition: transform 0.8s cubic-bezier(0.5, 0, 0.1, 1);
+}
+.bp-cs .bp-sidemap li {
+  height: var(--along);
+}
+.bp-cs .bp-sidemap a {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  border: 2px solid var(--yellow);
+  border-top-width: 0;
+  background: var(--paper);
+  color: var(--yellow);
+  text-decoration: none;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.bp-cs .bp-sidemap li:first-child a {
+  border-top-width: 2px;
+}
+/* The lane beside a floor is part of its link, so there's more to press than 32px. */
+.bp-cs .bp-sidemap a::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 -22px;
+}
+.bp-cs .bp-sidemap b {
+  writing-mode: vertical-rl;
+  font: 600 14.5px/20px var(--text);
+  white-space: nowrap;
+}
+.bp-cs .bp-sidemap .bp-passed {
+  background: #2f5b9b;
+}
+.bp-cs .bp-sidemap a[aria-current] {
+  background: var(--yellow);
+  color: var(--on-yellow);
+}
+.bp-cs .bp-sidemap a[aria-current] b {
+  font-weight: 700;
+}
+/* The section's heading, beside its floor. */
+.bp-cs .bp-sidemap span {
+  position: absolute;
+  right: 60px;
+  top: 50%;
+  width: max-content;
+  max-width: 330px;
+  padding: 10px 14px;
+  border-radius: 3px;
+  background: var(--yellow);
+  color: var(--on-yellow);
+  font: 700 15.5px/1.35 var(--text);
+  opacity: 0;
+  transform: translateY(-50%);
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+.bp-cs .bp-sidemap a:focus-visible {
+  z-index: 1;
+  /* The window ends 6px from here. */
+  outline-offset: 2px;
+}
+.bp-cs .bp-sidemap a:focus-visible span {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .bp-cs .bp-sidemap a:hover span {
+    opacity: 1;
+  }
+  .bp-cs .bp-sidemap a:not([aria-current]):hover {
+    background: var(--floor);
+  }
+}
+/* No room for it in the margin, or under the header. */
+@media (max-width: 1179px), (max-height: 609px) {
+  .bp-cs .bp-sidemap {
+    display: none;
+  }
+}
+/* Without JavaScript the links still work, but nothing can say which floor you're on. */
+@media (scripting: none) {
+  .bp-cs .bp-sidemap-lift {
+    display: none;
+  }
+  .bp-cs .bp-sidemap a[aria-current] {
+    background: var(--paper);
+    color: var(--yellow);
+  }
+}
+
 /* ---- Walls between two versions ---------------------------------------------- */
 /* Both rooms fill the box; `--w` clips them and places the wall. */
 .bp-cs .bp-wall {
@@ -402,7 +624,7 @@
     pointer-events: none;
   }
   /* And these say what the colors mean. */
-  .bp-cs .bp-key button[type='button'] {
+  .bp-cs :is(.bp-key, .bp-bands) button[type='button'] {
     display: block;
     pointer-events: none;
   }
@@ -415,6 +637,8 @@
   container: bp-entrance / inline-size;
   margin: 0 var(--wall);
   padding-top: var(--wall);
+  /* A link to the first room goes to the top of the page. */
+  scroll-margin-top: var(--above);
 }
 /* The building's top wall, drawn on to the edges of the sheet in thin lines, however wide that is. */
 .bp-cs .bp-entrance::before {
@@ -1978,8 +2202,30 @@
   max-width: 760px;
   font-size: min(58px, 4.9cqw);
 }
+.bp-cs .bp-verdict header > div {
+  display: flex;
+  gap: 10px;
+}
+.bp-cs .bp-verdict .bp-tog {
+  min-height: 50px;
+  padding: 0 20px;
+  font-size: 17px;
+}
 .bp-cs .bp-verdict svg text:not(.bp-num) {
   font-size: 17.5px;
+}
+/* The counts change with the sorting: the old ones go first, and the new ones wait for the wall. */
+.bp-cs .bp-caption {
+  opacity: 0;
+}
+.bp-cs .bp-caption--in {
+  opacity: 1;
+}
+.bp-cs.anim-ok .bp-caption {
+  transition: opacity 0.3s;
+}
+.bp-cs.anim-ok .bp-caption--in {
+  transition: opacity 0.5s 0.7s;
 }
 .bp-cs .bp-affordance {
   display: grid;
@@ -2031,6 +2277,70 @@
   color: var(--ink);
   font: 800 23px/1.25 var(--display);
 }
+/* The dots and the bands share seven columns, so they line up at any width. */
+.bp-cs .bp-version-dots,
+.bp-cs .bp-bands {
+  width: min(588px, 100% - 52px);
+}
+.bp-cs .bp-version-dots {
+  display: block;
+  margin-top: 14px;
+  overflow: visible;
+}
+.bp-cs .bp-version-dots circle {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  transition: opacity 0.2s;
+}
+.bp-cs .bp-version-dots .bp-faded {
+  opacity: 0.16;
+}
+.bp-cs .bp-bands {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin-top: 8px;
+}
+.bp-cs .bp-bands button {
+  font: 500 15px/1.6 var(--text);
+  text-align: left;
+  cursor: default;
+}
+.bp-cs .bp-bands i {
+  display: block;
+  height: 34px;
+  margin-bottom: 4px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+/* The same key, marked as a control. */
+.bp-cs .bp-version--marked button {
+  cursor: pointer;
+}
+.bp-cs .bp-version--marked i {
+  margin-right: 6px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 2.5px var(--yellow);
+  transition: transform 0.14s;
+}
+.bp-cs .bp-version--marked [aria-pressed='true'] i {
+  box-shadow: 0 0 0 5px var(--yellow);
+}
+@media (hover: hover) {
+  .bp-cs .bp-version--marked button:hover i {
+    transform: translateY(-4px);
+  }
+}
+/* The keyboard goes through the marked key, whose first bands are behind the wall. The other key shows
+   the same focus ring in the same place, so it never disappears. */
+.bp-cs .bp-wall--keys:has(.bp-version--marked button:nth-child(1):focus-visible) .bp-version--study button:nth-child(1),
+.bp-cs .bp-wall--keys:has(.bp-version--marked button:nth-child(2):focus-visible) .bp-version--study button:nth-child(2),
+.bp-cs .bp-wall--keys:has(.bp-version--marked button:nth-child(3):focus-visible) .bp-version--study button:nth-child(3),
+.bp-cs .bp-wall--keys:has(.bp-version--marked button:nth-child(4):focus-visible) .bp-version--study button:nth-child(4),
+.bp-cs .bp-wall--keys:has(.bp-version--marked button:nth-child(5):focus-visible) .bp-version--study button:nth-child(5),
+.bp-cs .bp-wall--keys:has(.bp-version--marked button:nth-child(6):focus-visible) .bp-version--study button:nth-child(6),
+.bp-cs .bp-wall--keys:has(.bp-version--marked button:nth-child(7):focus-visible) .bp-version--study button:nth-child(7) {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
 .bp-cs .bp-version-note {
   width: min(588px, 100% - 52px);
   margin-top: 10px;
@@ -2078,6 +2388,26 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
   margin-top: 26px;
+}
+.bp-cs .bp-limits svg {
+  display: block;
+  width: 140px;
+  max-width: 100%;
+  height: 116px;
+  margin: 0 auto 14px;
+  overflow: visible;
+}
+.bp-cs .bp-monitor {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.bp-cs .bp-mini {
+  display: block;
+  width: 100%;
+  margin-top: 24px;
 }
 .bp-cs .bp-limits span {
   display: block;
