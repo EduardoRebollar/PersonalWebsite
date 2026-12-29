@@ -1,12 +1,10 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { prefersReducedMotion } from '@/lib/motion';
 import { bpFontVariables } from './fonts';
-
-// useLayoutEffect warns on the server; fall back to useEffect there.
-const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+import { useIsoLayoutEffect } from './useIsoLayoutEffect';
 
 /**
  * Root wrapper for the Interactivity "blueprint" case study. Owns:

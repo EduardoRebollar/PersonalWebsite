@@ -284,20 +284,20 @@
   stroke-width: 7;
   transform-origin: 4px 4px;
 }
-/* Shut until Doorway adds `.on`. */
+/* Shut until Doorway adds `.on`. Only opening moves: a door must not swing shut while the page loads. */
 .bp-cs.anim-ok .bp-doorway-leaf {
   transform: rotate(-90deg);
-  transition: transform 1s cubic-bezier(0.3, 0, 0.1, 1) 0.15s;
 }
 .bp-cs.anim-ok .bp-doorway-arc {
   stroke-dashoffset: -161;
-  transition: stroke-dashoffset 1s cubic-bezier(0.3, 0, 0.1, 1) 0.15s;
 }
 .bp-cs.anim-ok .bp-doorway.on .bp-doorway-leaf {
   transform: none;
+  transition: transform 1s cubic-bezier(0.3, 0, 0.1, 1) 0.15s;
 }
 .bp-cs.anim-ok .bp-doorway.on .bp-doorway-arc {
   stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1s cubic-bezier(0.3, 0, 0.1, 1) 0.15s;
 }
 
 /* ---- Walls between two versions ---------------------------------------------- */
@@ -385,10 +385,11 @@
 /* Yellow means you can use it, and without JavaScript the walls and buttons do nothing. */
 @media (scripting: none) {
   .bp-cs .bp-grip,
-  .bp-cs button[type='button'] {
+  .bp-cs button[type='button'],
+  .bp-cs label.bp-years {
     display: none;
   }
-  .bp-cs .bp-post {
+  .bp-cs :is(.bp-post, .bp-live) {
     cursor: auto;
   }
 }
@@ -618,8 +619,44 @@
   background: var(--yellow-hover);
   color: var(--on-yellow);
 }
-.bp-cs .bp-btn:active {
+.bp-cs :is(.bp-btn, .bp-tog):active:not(:disabled) {
   transform: scale(0.96);
+}
+/* A button that stays down. */
+.bp-cs .bp-tog {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1.5px var(--yellow);
+  font: 500 15.5px/1 var(--text);
+  white-space: nowrap;
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    transform 0.12s;
+}
+@media (hover: hover) {
+  .bp-cs .bp-tog:hover:not(:disabled) {
+    background: rgba(255, 216, 77, 0.18);
+  }
+}
+.bp-cs .bp-tog[aria-pressed='true'] {
+  background: var(--yellow);
+  color: var(--on-yellow);
+  text-shadow: none;
+}
+.bp-cs .bp-tog:disabled {
+  opacity: 0.5;
+}
+.bp-cs .bp-tog i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px rgba(10, 38, 87, 0.55);
 }
 
 /* ---- Shared inside rooms --------------------------------------------------------- */
@@ -857,7 +894,7 @@
 .bp-cs .bp-chart {
   padding-inline: 0;
 }
-.bp-cs .bp-chart > :not(.bp-wall) {
+.bp-cs .bp-chart > :not(.bp-figure) {
   margin-inline: 48px;
 }
 .bp-cs .bp-wall--chart {
@@ -880,6 +917,117 @@
 }
 .bp-cs .bp-interactive .bp-side {
   right: calc(214 / 1280 * 100%);
+}
+.bp-cs :is(.bp-static, .bp-live, .bp-readout) > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bp-cs .bp-grid {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.2;
+}
+.bp-cs .bp-line {
+  fill: none;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bp-cs .bp-line-name path {
+  fill: none;
+  stroke-width: 2.5;
+}
+.bp-cs :is(.bp-line, .bp-line-name) {
+  transition: opacity 0.25s;
+}
+/* Wide and invisible, so a line is easy to click. */
+.bp-cs .bp-line-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 18;
+  cursor: pointer;
+}
+.bp-cs .bp-live {
+  position: absolute;
+  inset: 0;
+  cursor: crosshair;
+  /* Sideways, a finger moves the tooltip. Up and down, it scrolls the page. */
+  touch-action: pan-y;
+}
+/* The tooltip and its line. `--at` is the year's place in the drawing's units; ZoomEngine keeps it up to date. */
+.bp-cs .bp-readout {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.bp-cs .bp-cursor {
+  transform: translateX(calc(var(--at) * 1px));
+}
+.bp-cs .bp-cursor path {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.bp-cs .bp-tip {
+  position: absolute;
+  top: 84px;
+  left: calc(var(--at) / 1280 * 100%);
+  min-width: 206px;
+  padding: 11px 14px 12px;
+  border-radius: 3px;
+  background: #fff;
+  color: var(--on-yellow);
+  font-size: 15px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transform: translateX(calc(-100% - 16px));
+}
+.bp-cs .bp-tip-right .bp-tip {
+  /* 250px is the widest tooltip and its gap. The last two years are too close to the edge for it. */
+  left: min(var(--at) / 1280 * 100% + 16px, 100% - 250px);
+  transform: none;
+}
+.bp-cs .bp-tip b {
+  display: block;
+  font-weight: 700;
+}
+.bp-cs .bp-tip span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bp-cs .bp-tip i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(10, 38, 87, 0.6);
+}
+.bp-cs .bp-tip em {
+  margin-left: auto;
+  padding-left: 16px;
+  font-style: normal;
+  font-weight: 700;
+}
+/* The box around the whole chart would be cut off by the wall, so the ring goes on the tooltip. */
+.bp-cs .bp-readout:focus-visible {
+  outline: 0;
+}
+.bp-cs .bp-readout:focus-visible .bp-tip {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+/* Above the chart until ChartExplorer adds `.on`. Only the arrival moves: going up there must not show. */
+.bp-cs.anim-ok .bp-readout {
+  opacity: 0;
+  transform: translateY(-90px);
+}
+.bp-cs.anim-ok .bp-figure.on .bp-readout {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.5s 0.5s,
+    transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.5s;
 }
 /* Shadows inside a framed wall: along its top and left edges, and beside the moving wall. */
 .bp-cs .bp-wall--chart::after,
@@ -924,6 +1072,64 @@
 .bp-cs .bp-panel p + * {
   margin-top: 16px;
 }
+.bp-cs .bp-panel > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.bp-cs .bp-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-self: stretch;
+  justify-content: space-between;
+  gap: 8px;
+}
+.bp-cs .bp-tools .bp-tog {
+  padding: 0 11px;
+  font-size: 15px;
+}
+.bp-cs .bp-years {
+  display: block;
+  width: 100%;
+}
+.bp-cs .bp-years span {
+  display: block;
+  font-weight: 700;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.bp-cs .bp-years input {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  background: linear-gradient(90deg, var(--thin) var(--at), var(--yellow) var(--at)) 0 50% / 100% 4px no-repeat;
+  cursor: ew-resize;
+  /* A finger can still scroll the page from here. */
+  touch-action: pan-y;
+}
+/* Clear of the years written above it. */
+.bp-cs .bp-years input:focus-visible {
+  outline-offset: 0;
+}
+.bp-cs .bp-years input::-webkit-slider-thumb {
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--yellow);
+  box-shadow: 0 0 0 4px var(--paper);
+}
+.bp-cs .bp-years input::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--yellow);
+  box-shadow: 0 0 0 4px var(--paper);
+}
 .bp-cs .bp-ask {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -935,6 +1141,9 @@
 }
 .bp-cs .bp-ask > div {
   grid-area: 1 / 2 / 3 / 3;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
 }
 .bp-cs .bp-ask > p:last-child {
   grid-area: 2 / 1;

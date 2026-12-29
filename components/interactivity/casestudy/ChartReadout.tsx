@@ -1,0 +1,133 @@
+'use client';
+
+import {
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
+import { FIRST_YEAR, LAST_YEAR } from '@/content/data/interactivity/dtp3Coverage';
+import { FADED } from './ChartPlot';
+import { PLOT, valueIn, xOf, yOf, type CountryLine } from './chartMath';
+import { useIsoLayoutEffect } from './useIsoLayoutEffect';
+import type { ZoomEngine } from './zoomEngine';
+
+/** The year the tooltip stands on when the page opens. */
+const OPENS_ON = 2012;
+/** ZoomEngine keeps this up to date. React only sets it once. */
+const OPENS_AT = { '--at': xOf(OPENS_ON, FIRST_YEAR).toFixed(1) } as CSSProperties;
+
+type ChartReadoutProps = {
+  engine: ZoomEngine;
+  lines: readonly CountryLine[];
+  /** The first year showing. */
+  from: number;
+  focused: string | null;
+  /** The id of what names this for screen readers. */
+  labelledBy: string;
+  /** The chart itself. */
+  children: ReactNode;
+};
+
+/**
+ * The interactive chart's tooltip: exact values for the year under the pointer,
+ * or a tap, or the arrow keys. The year lives here so that following the
+ * pointer never redraws the chart.
+ */
+export function ChartReadout({ engine, lines, from, focused, labelledBy, children }: ChartReadoutProps) {
+  const live = useRef<HTMLDivElement>(null);
+  const [year, setYear] = useState<number | null>(OPENS_ON);
+  // Zooming in can leave the last year behind. The tooltip then waits at the first one.
+  const shown = year === null ? null : Math.max(year, from);
+
+  useIsoLayoutEffect(() => {
+    if (!live.current) return;
+    engine.attach(live.current);
+    return () => engine.detach();
+  }, [engine]);
+
+  useIsoLayoutEffect(() => engine.show(shown), [engine, shown]);
+
+  const read = (e: PointerEvent<HTMLDivElement>) => setYear(engine.yearUnder(e.clientX));
+
+  const onPointerLeave = (e: PointerEvent<HTMLDivElement>) => {
+    // A finger leaves as soon as it lifts, and the arrow keys may still be in use.
+    if (e.pointerType === 'touch' || e.currentTarget.contains(document.activeElement)) return;
+    setYear(null);
+  };
+
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const now = shown ?? OPENS_ON;
+    const next: Partial<Record<string, number>> = {
+      ArrowLeft: now - 1,
+      ArrowDown: now - 1,
+      ArrowRight: now + 1,
+      ArrowUp: now + 1,
+      Home: from,
+      End: LAST_YEAR,
+    };
+    const target = next[e.key];
+    if (target === undefined) return;
+    e.preventDefault();
+    setYear(engine.nearestShowing(target));
+  };
+
+  const values = shown === null ? [] : lines.map((line) => ({ line, value: valueIn(line, shown) }));
+  const ranked = [...values].sort((a, b) => b.value - a.value);
+
+  return (
+    <div
+      ref={live}
+      className="bp-live"
+      style={OPENS_AT}
+      onPointerDown={read}
+      onPointerMove={read}
+      onPointerLeave={onPointerLeave}
+    >
+      {children}
+      <div
+        className="bp-readout"
+        role="slider"
+        tabIndex={0}
+        aria-labelledby={labelledBy}
+        aria-valuemin={from}
+        aria-valuemax={LAST_YEAR}
+        aria-valuenow={shown ?? OPENS_ON}
+        aria-valuetext={[shown ?? OPENS_ON, ...ranked.map(({ line, value }) => `${line.country} ${value}%`)].join(', ')}
+        onFocus={() => setYear(engine.nearestShowing(shown ?? OPENS_ON))}
+        onKeyDown={onKeyDown}
+      >
+        {shown !== null && lines.length > 0 && (
+          <>
+            <svg viewBox={`0 0 ${PLOT.width} ${PLOT.height}`} aria-hidden="true">
+              <g className="bp-cursor">
+                <path d={`M0 ${PLOT.top}V${PLOT.bottom}`} />
+                {values.map(({ line, value }) => (
+                  <circle
+                    key={line.country}
+                    cy={yOf(value)}
+                    r="6.5"
+                    fill={line.color}
+                    opacity={focused && focused !== line.country ? FADED : 1}
+                  />
+                ))}
+              </g>
+            </svg>
+            <div className="bp-tip">
+              <b>{shown}</b>
+              {ranked.map(({ line, value }) => (
+                <span key={line.country}>
+                  <i style={{ background: line.color }} />
+                  {line.country}
+                  <em>{value}%</em>
+                </span>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

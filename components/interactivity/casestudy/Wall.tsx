@@ -1,8 +1,6 @@
 'use client';
 
 import {
-  useEffect,
-  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -12,10 +10,8 @@ import {
 } from 'react';
 import { page } from '@/content/data/interactivity/caseStudy';
 import { cn } from '@/lib/cn';
+import { useIsoLayoutEffect } from './useIsoLayoutEffect';
 import { WallEngine, wallReach } from './wallEngine';
-
-// useLayoutEffect warns on the server; fall back to useEffect there.
-const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 const WAY: Partial<Record<string, -1 | 1>> = { ArrowLeft: -1, ArrowRight: 1 };
 
