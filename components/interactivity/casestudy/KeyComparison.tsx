@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { affordance, bandName } from '@/content/data/interactivity/caseStudy';
 import { bandOf, colorBands, scatterPlot } from '@/content/data/interactivity/studyCharts';
 import { cn } from '@/lib/cn';
+import { ByPointer } from './ByPointer';
 import { useLayout } from './useLayout';
 import { Wall } from './Wall';
 
@@ -67,7 +68,7 @@ function KeyVersion({ version, picked, isStop, onPick }: KeyVersionProps) {
           </button>
         ))}
       </div>
-      <p className="bp-version-note">{note}</p>
+      <p className="bp-version-note">{typeof note === 'string' ? note : <ByPointer {...note} />}</p>
     </div>
   );
 }

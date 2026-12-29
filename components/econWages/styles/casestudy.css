@@ -719,6 +719,10 @@
 .ew-cs .ew-bento-cell.sample {
   grid-column: span 1;
 }
+/* the longest label stops short of its glyph */
+.ew-cs .ew-bento-cell.sample:nth-child(4) .k {
+  padding-right: 28px;
+}
 @media (max-width: 720px) {
   .ew-cs .ew-bento {
     grid-template-columns: 1fr 1fr;
@@ -3722,6 +3726,9 @@
     top: 8px;
     bottom: auto;
     right: 6px;
+  }
+  .ew-cs .ew-bento-cell.sample:nth-child(4) .k {
+    padding-right: 0;
   }
 }
 /* wide phones: the headline can take one line or two as you drag, so keep room for two */

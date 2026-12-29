@@ -63,15 +63,18 @@ export type Box = {
   radius: number;
 };
 
-/** Small layout under 520 px of chart width (not window width). */
-export function chartBox(width: number, view: View): Box {
+/**
+ * Small layout under 520 px of chart width (not window width). `short` is a
+ * phone on its side: low enough to see the records and the tuner together.
+ */
+export function chartBox(width: number, view: View, short = false): Box {
   const small = width < 520;
   const lp = view === 'quarter';
   return {
     width,
     small,
     left: small ? 46 : 92,
-    height: small ? 300 : 386,
+    height: small ? 300 : short ? 226 : 386,
     pad: small ? 15 : 30,
     radius: lp ? (small ? 5 : 6.5) : small ? 4.2 : 5.5,
   };

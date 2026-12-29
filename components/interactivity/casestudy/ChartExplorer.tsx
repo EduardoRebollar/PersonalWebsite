@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { askedAbout, lineChart } from '@/content/data/interactivity/caseStudy';
 import { FIRST_YEAR } from '@/content/data/interactivity/dtp3Coverage';
+import { ByPointer } from './ByPointer';
 import { ChartPlot } from './ChartPlot';
 import { ChartQuestion } from './ChartQuestion';
 import { ChartReadout } from './ChartReadout';
@@ -138,7 +139,9 @@ export function ChartExplorer({ staticPlot, table }: { staticPlot: ReactNode; ta
         </div>
         <div>
           <h3>{focusing.heading}</h3>
-          <p>{focusing.text}</p>
+          <p>
+            <ByPointer {...focusing.text} />
+          </p>
           <button
             type="button"
             className="bp-tog"
@@ -158,7 +161,9 @@ export function ChartExplorer({ staticPlot, table }: { staticPlot: ReactNode; ta
         </div>
         <div>
           <h3 id="bp-tooltips">{tooltips.heading}</h3>
-          <p>{tooltips.text}</p>
+          <p>
+            <ByPointer {...tooltips.text} />
+          </p>
         </div>
         <div>
           <h3>{sorting.heading}</h3>

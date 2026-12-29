@@ -103,12 +103,19 @@ export const lineChart = {
   },
   focusing: {
     heading: 'Focusing',
-    text: 'Fades every line but one. Click a line, or use this button. 2 of 24 used it on question 6.',
+    text: {
+      mouse: 'Fades every line but one. Click a line, or use this button. 2 of 24 used it on question 6.',
+      touch: 'Fades every line but one. Tap a line, or use this button. 2 of 24 used it on question 6.',
+    },
     button: 'Focus a line',
   },
   tooltips: {
     heading: 'Tooltips',
-    text: 'Show exact values for one year. Move the pointer over the interactive side. Hovering wasn’t logged.',
+    text: {
+      mouse: 'Show exact values for one year. Move the pointer over the interactive side. Hovering wasn’t logged.',
+      touch:
+        'Show exact values for one year. Tap the interactive side, or slide a finger across it. Hovering wasn’t logged.',
+    },
   },
   sorting: {
     heading: 'Sorting and highlighting',
@@ -411,7 +418,7 @@ export const affordance = {
     lead: 'With an affordance',
     text: 'A redesign, not tested',
     label: 'Color key, marked as clickable',
-    note: 'Click a band to highlight its countries',
+    note: { mouse: 'Click a band to highlight its countries', touch: 'Tap a band to highlight its countries' },
   },
   unpicked: 'One dot per country in the scatter plot.',
   /** "40 to 49%: Central African Rep.", or "No countries at 50 to 59%." */

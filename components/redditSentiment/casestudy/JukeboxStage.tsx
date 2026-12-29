@@ -17,6 +17,7 @@ import {
   type View,
 } from '@/content/data/redditSentiment/caseStudy';
 import { Answer } from './Answer';
+import { prefersReducedMotion } from '@/lib/motion';
 import { useSound } from './CaseStudyShell';
 import { DanceFloor } from './DanceFloor';
 import { Jukebox } from './Jukebox';
@@ -45,6 +46,9 @@ const useNarrow = () =>
     () => window.matchMedia(NARROW).matches,
     () => false,
   );
+
+/** The site's fixed nav, plus a little room. */
+const NAV_CLEAR = 76;
 
 /** Sound is on until the saved choice is read, after mount. */
 const soundOnServer = () => true;
@@ -103,6 +107,7 @@ export function JukeboxStage({ title }: { title: ReactNode }) {
   const loud = useSyncExternalStore(sound.subscribe, sound.isOn, soundOnServer);
   const [engine] = useState(() => new JukeboxEngine(sound));
   const wrap = useRef<HTMLDivElement>(null);
+  const mech = useRef<HTMLDivElement>(null);
   const speaker = useRef<HTMLCanvasElement>(null);
   const floor = useRef<HTMLCanvasElement>(null);
   useJukeboxMotion(engine, { wrap, speaker, floor }, { view: s.view, at: s.at, phase: s.phase });
@@ -140,11 +145,27 @@ export function JukeboxStage({ title }: { title: ReactNode }) {
     );
   };
 
+  /**
+   * Under 1000px the title strips sit well below the record, so it would change
+   * off screen: scroll back up to it first. Does nothing while it's in view.
+   */
+  const showRecord = () => {
+    const box = mech.current?.getBoundingClientRect();
+    const drawing = mech.current?.querySelector('svg')?.getBoundingClientRect();
+    if (!narrow || !box || !drawing) return;
+    if (drawing.top >= NAV_CLEAR - 12 && drawing.bottom <= window.innerHeight) return;
+    window.scrollTo({
+      top: window.scrollY + box.top - NAV_CLEAR,
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
+  };
+
   /** Load a record. Loading the one on the platter asks about it again. */
   const load = (i: number) => {
     const q = latest.current;
     const next = records(q.view)[i];
     if (!next || !engine.canPress()) return;
+    showRecord();
     engine.stopRecord();
     if (i === q.at) {
       setS((x) => ({ ...x, phase: 'ask' }));
@@ -218,6 +239,7 @@ export function JukeboxStage({ title }: { title: ReactNode }) {
       setS((x) => ({ ...x, phase: 'ask', played: { ...x.played, [x.view]: new Set<number>() } }));
       return;
     }
+    if (engine.canPress()) showRecord();
     engine.sweep(
       view,
       records(view).map((r) => r.vsPeers),
@@ -282,7 +304,7 @@ export function JukeboxStage({ title }: { title: ReactNode }) {
             ))}
           </Reveal>
 
-          <div className="rs-mech">
+          <div className="rs-mech" ref={mech}>
             <Turntable
               view={s.view}
               at={s.at}

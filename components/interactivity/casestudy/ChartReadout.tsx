@@ -14,6 +14,8 @@ import { SHEETS, SHEET_NAMES, alongPlot, valueIn, yOf, type CountryLine } from '
 import { useIsoLayoutEffect } from './useIsoLayoutEffect';
 import type { ZoomEngine } from './zoomEngine';
 
+/** How far a finger can slip, in px, and still be a tap. */
+const SLIP = 6;
 /** The year the tooltip stands on when the page opens. */
 const OPENS_ON = 2012;
 /** ZoomEngine keeps this up to date. React only sets it once. */
@@ -38,6 +40,8 @@ type ChartReadoutProps = {
  */
 export function ChartReadout({ engine, lines, from, focused, labelledBy, children }: ChartReadoutProps) {
   const live = useRef<HTMLDivElement>(null);
+  /** Where a finger came down, and what it turned out to be doing. */
+  const touch = useRef({ x: 0, y: 0, doing: 'tap' as 'tap' | 'reading' | 'scrolling' });
   const [year, setYear] = useState<number | null>(OPENS_ON);
   // Zooming in can leave the last year behind. The tooltip then waits at the first one.
   const shown = year === null ? null : Math.max(year, from);
@@ -51,6 +55,27 @@ export function ChartReadout({ engine, lines, from, focused, labelledBy, childre
   useIsoLayoutEffect(() => engine.show(shown), [engine, shown]);
 
   const read = (e: PointerEvent<HTMLDivElement>) => setYear(engine.yearUnder(e.clientX));
+
+  // A finger may only be scrolling past, so the tooltip waits for a tap or a sideways slide.
+  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch') touch.current = { x: e.clientX, y: e.clientY, doing: 'tap' };
+    else read(e);
+  };
+
+  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    const start = touch.current;
+    if (e.pointerType === 'touch' && start.doing !== 'reading') {
+      const dx = Math.abs(e.clientX - start.x);
+      const dy = Math.abs(e.clientY - start.y);
+      if (Math.hypot(dx, dy) > SLIP && start.doing === 'tap') start.doing = dx > dy ? 'reading' : 'scrolling';
+      if (start.doing !== 'reading') return;
+    }
+    read(e);
+  };
+
+  const onPointerUp = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch' && touch.current.doing === 'tap') read(e);
+  };
 
   const onPointerLeave = (e: PointerEvent<HTMLDivElement>) => {
     // A finger leaves as soon as it lifts, and the arrow keys may still be in use.
@@ -82,8 +107,9 @@ export function ChartReadout({ engine, lines, from, focused, labelledBy, childre
       ref={live}
       className="bp-live"
       style={OPENS_AT}
-      onPointerDown={read}
-      onPointerMove={read}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
       onPointerLeave={onPointerLeave}
     >
       {children}

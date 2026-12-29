@@ -100,6 +100,7 @@ export function StageControls(p: StageControlsProps) {
       <div className="bl-trio__mid">
         <Pills
           label="What to try"
+          className="bl-modes"
           options={MODES}
           value={mode}
           onChange={p.onMode}

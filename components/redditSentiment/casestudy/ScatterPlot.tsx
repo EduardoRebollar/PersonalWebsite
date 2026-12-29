@@ -6,6 +6,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { gsap } from 'gsap';
@@ -51,6 +52,8 @@ const GOLD = '#ffc445';
 const BLUE = '#6d97ff';
 /** The width drawn on the server, before the chart can be measured. */
 const SSR_WIDTH = 700;
+/** A phone on its side. The width keeps short windows on a computer as they are. */
+const SHORT_SCREEN = '(max-height: 480px) and (max-width: 1279.98px)';
 /** Tag width per character, until the real text can be measured (Geist 600, 15px). */
 const TAG_PX_PER_CHAR = 7.2;
 /** The entrance, and a turn of the knob, in seconds. */
@@ -117,8 +120,9 @@ class Layout {
   constructor(
     readonly view: View,
     width: number,
+    short: boolean,
   ) {
-    this.box = chartBox(width, view);
+    this.box = chartBox(width, view, short);
     this.plays = records(view);
     this.moods = this.plays.map((p) => p.mood);
     this.spots = SPOTS[view];
@@ -666,7 +670,8 @@ export function ScatterPlot({ view, mix, dot, onDot }: ScatterPlotProps) {
   const screen = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const [width, setWidth] = useState(SSR_WIDTH);
-  const L = useMemo(() => new Layout(view, width), [view, width]);
+  const [short, setShort] = useState(false);
+  const L = useMemo(() => new Layout(view, width, short), [view, width, short]);
   const { box, plays } = L;
   const play = plays[dot] ?? plays[0]!;
   const tag = dotTag(play, mix, box.small);
@@ -681,7 +686,9 @@ export function ScatterPlot({ view, mix, dot, onDot }: ScatterPlotProps) {
     const el = screen.current;
     if (!el) return;
     const ro = new ResizeObserver(() => {
-      if (el.clientWidth) setWidth(el.clientWidth);
+      if (!el.clientWidth) return;
+      setWidth(el.clientWidth);
+      setShort(window.matchMedia(SHORT_SCREEN).matches);
     });
     ro.observe(el);
     return () => ro.disconnect();
@@ -719,17 +726,17 @@ export function ScatterPlot({ view, mix, dot, onDot }: ScatterPlotProps) {
     };
   }, [engine]);
 
-  // A new view, knob setting, picked record or width.
-  const was = useRef<{ view: View; width: number; mix: Mix; dot: number } | null>(null);
+  // A new view, knob setting, picked record or size.
+  const was = useRef<{ view: View; width: number; short: boolean; mix: Mix; dot: number } | null>(null);
   useIsoLayoutEffect(() => {
     const before = was.current;
-    was.current = { view, width, mix, dot };
+    was.current = { view, width, short, mix, dot };
     engine.set(L, mix, dot);
     if (!before) return;
     const newView = view !== before.view;
     const newMix = mix !== before.mix;
     const newDot = dot !== before.dot;
-    const newWidth = width !== before.width;
+    const newWidth = width !== before.width || short !== before.short;
     if (!newView && !newMix && !newDot && !newWidth) return;
     engine.measure();
     if (!engine.arrived) {
@@ -748,21 +755,25 @@ export function ScatterPlot({ view, mix, dot, onDot }: ScatterPlotProps) {
     if (newView) engine.moveDots(true);
     else if (newMix) engine.moveDots(false);
     else if (newDot) engine.glide(dragging.current);
-  }, [engine, L, view, width, mix, dot]);
+  }, [engine, L, view, width, short, mix, dot]);
 
   const choose = (index: number | null) => {
     if (index !== null) onDot(index);
   };
 
-  // A press on the chart picks the nearest record within 50 px. On the tuner
-  // strip below it, only left and right count, so you can drag along it.
+  // A press on the chart picks the nearest record within 50 px. A click, not a
+  // pointerdown, so swiping the page past the chart doesn't pick one.
+  const onClick = (e: ReactMouseEvent<SVGSVGElement>) => {
+    if (!engine.arrived) return;
+    const [x, y] = engine.toChart(e.clientX, e.clientY);
+    if (!engine.onTuner(y)) choose(engine.nearest(x, y, 50));
+  };
+
+  // On the tuner strip below it, only left and right count, so you can drag along it.
   const onPointerDown = (e: ReactPointerEvent<SVGSVGElement>) => {
     if (dragging.current || !engine.arrived) return;
     const [x, y] = engine.toChart(e.clientX, e.clientY);
-    if (!engine.onTuner(y)) {
-      choose(engine.nearest(x, y, 50));
-      return;
-    }
+    if (!engine.onTuner(y)) return;
     dragging.current = true;
     choose(engine.nearest(x, null, Infinity));
     const el = e.currentTarget;
@@ -806,6 +817,7 @@ export function ScatterPlot({ view, mix, dot, onDot }: ScatterPlotProps) {
         viewBox={`0 0 ${box.width} ${box.height + 88}`}
         role="img"
         aria-label={noise.plotLabel(plays.length, view)}
+        onClick={onClick}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
       >

@@ -53,7 +53,7 @@ export const meta = {
   dataset: '2025 Stack Overflow Annual Developer Survey',
   n: 17498,
   rawResponses: 49000,
-  countries: 177,
+  countries: 177, // in the full survey; see `sample` for the developers analyzed
   links: {
     // Conventional public asset paths — replace with the real PDFs once added
     // under public/projects/econometrics-final/ (see Known follow-ups).
@@ -114,10 +114,12 @@ export const main = {
 /** Descriptive statistics of the analytic sample (who is in the data). */
 export const sample = {
   developers: meta.n, // 17,498 respondents in the analytic sample
-  countries: meta.countries, // 177 countries represented
+  // Counted in the final dataset, leaving out "Nomadic" and the second spellings of
+  // South Korea and Moldova. The paper's 177 is for all 49,000 survey responses.
+  countries: 147,
   useAiPct: 81, // % who use AI tools in their workflow
   useAiDailyPct: 49, // % who use AI tools daily
-  medianExpYrs: 13.2, // median years of professional coding experience
+  meanExpYrs: 13.2, // mean years of professional work experience (the survey's WorkExp)
   r2Pct: Math.round(main.r2 * 100), // 35% — variance in log wage the model explains
 } as const;
 

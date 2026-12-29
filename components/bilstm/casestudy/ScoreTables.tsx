@@ -8,6 +8,7 @@ import {
   types,
   type Counts,
 } from '@/content/data/bilstm/caseStudy';
+import { TableScroll } from '@/components/ui/primitives/TableScroll';
 
 const four = (v: number) => v.toFixed(4);
 const SCORES = [precision, recall, f1] as const;
@@ -25,16 +26,21 @@ function Scores({ ffnn, bilstm }: { ffnn: Counts; bilstm: Counts }) {
 }
 
 /**
- * The two fold-out tables under the tug of war, closed at first. Each one
- * scrolls sideways inside its own box on small screens. Every number is
- * worked out from the counts in caseStudy.ts.
+ * The two fold-out tables under the tug of war, closed at first. On small
+ * screens the scores scroll sideways inside their own box, and the table of
+ * parts, which is mostly sentences, becomes one block per part (the roles keep
+ * it a table for screen readers there). Every number is worked out from the
+ * counts in caseStudy.ts.
  */
 export function ScoreTables() {
   return (
     <div className="bl-tables">
       <details className="bl-fold bl-fold--first">
         <summary>Detailed scores (precision, recall and F1)</summary>
-        <div className="bl-fold__scroll" role="region" aria-label="Detailed scores" tabIndex={0}>
+        <p className="bl-tablehint" aria-hidden="true">
+          Scroll sideways to see every column
+        </p>
+        <TableScroll className="bl-fold__scroll" label="Detailed scores">
           <table className="bl-table bl-table--scores bl-nums">
             <thead>
               <tr>
@@ -74,40 +80,50 @@ export function ScoreTables() {
               </tr>
             </tbody>
           </table>
-        </div>
+        </TableScroll>
       </details>
       <details className="bl-fold">
         <summary>How I built them, in technical terms</summary>
-        <div className="bl-fold__scroll" role="region" aria-label="How I built them" tabIndex={0}>
-          <table className="bl-table bl-table--build">
-            <thead>
-              <tr>
-                <th scope="col" className="bl-th-mute">
+        <TableScroll className="bl-fold__scroll" label="How I built them">
+          <table className="bl-table bl-table--build" role="table">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th scope="col" role="columnheader" className="bl-th-mute">
                   Part
                 </th>
-                <th scope="col" className="bl-ffnn-text">
+                <th scope="col" role="columnheader" className="bl-ffnn-text">
                   FFNN
                 </th>
-                <th scope="col" className="bl-bilstm-text">
+                <th scope="col" role="columnheader" className="bl-bilstm-text">
                   BiLSTM
                 </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {build.map((b) => (
-                <tr key={b.part}>
-                  <th scope="row">{b.part}</th>
-                  <td>{b.ffnn}</td>
-                  <td>{b.bilstm}</td>
+                <tr key={b.part} role="row">
+                  <th scope="row" role="rowheader">
+                    {b.part}
+                  </th>
+                  <td role="cell" className="bl-build__ffnn">
+                    {b.ffnn}
+                  </td>
+                  <td role="cell" className="bl-build__bilstm">
+                    {b.bilstm}
+                  </td>
                 </tr>
               ))}
-              <tr>
-                <th scope="row">Same for both</th>
-                <td colSpan={2}>{buildShared}</td>
+              <tr role="row">
+                <th scope="row" role="rowheader">
+                  Same for both
+                </th>
+                <td colSpan={2} role="cell">
+                  {buildShared}
+                </td>
               </tr>
             </tbody>
           </table>
-        </div>
+        </TableScroll>
       </details>
     </div>
   );

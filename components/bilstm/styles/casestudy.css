@@ -1248,21 +1248,6 @@
     order: 3;
   }
 }
-@media (max-width: 860px) {
-  .bl-cs .bl-long {
-    display: none;
-  }
-}
-@media (max-width: 620px) {
-  .bl-cs .bl-len__tick--far {
-    top: 172px;
-  }
-  .bl-cs .bl-snip {
-    width: 86px;
-    margin-left: -43px;
-    top: 52px;
-  }
-}
 
 /* ---- Charts: shared ---------------------------------------------------------------- */
 .bl-cs .bl-chart-head {
@@ -1628,7 +1613,10 @@
   line-height: 1.4;
   cursor: pointer;
 }
-/* Each table scrolls sideways inside its own box on small screens. */
+/* The scores scroll sideways inside this box on small screens. */
+.bl-cs .bl-tablehint {
+  display: none;
+}
 .bl-cs .bl-fold__scroll {
   overflow-x: auto;
   padding-bottom: 18px;
@@ -1888,6 +1876,258 @@
     border-color: #fff;
     background: #fff;
     font-weight: 500;
+  }
+}
+
+/* ---- Phones and tablets ------------------------------------------------------- */
+@media (max-width: 1279.98px), (pointer: coarse) {
+  /* "is" is narrower than a fingertip, and at 320px every word is a little shorter than one */
+  .bl-cs .bl-word {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  /* the needles stay on screen on a phone held sideways */
+  .bl-cs .bl-edge svg {
+    top: min(400px, 46vh);
+  }
+}
+
+/* The stage gives up height on short screens (a row never goes under 44px), so
+   the words are still in view while you use the controls below them. */
+@media (max-width: 860px), (max-width: 1279.98px) and (max-height: 480px) {
+  .bl-cs .bl-stage {
+    height: clamp(308px, 100svh - 300px, 430px);
+  }
+}
+@media (max-width: 860px) and (max-height: 480px) {
+  .bl-cs .bl-trio {
+    padding-top: 14px;
+  }
+  .bl-cs .bl-trio__mid {
+    gap: 10px;
+  }
+  .bl-cs .bl-trio__tools {
+    flex-flow: row wrap;
+    gap: 10px 18px;
+    min-height: 48px;
+  }
+  .bl-cs .bl-trio__scrub {
+    flex: 0 1 380px;
+  }
+}
+
+/* The three modes share one row, and the four steps two, for the same reason. */
+@media (max-width: 560px) {
+  .bl-cs .bl-modes {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .bl-cs .bl-modes .bl-pill {
+    min-height: 54px;
+    padding: 4px 9px;
+    font-size: 16px;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+}
+@media (max-width: 359.98px) {
+  .bl-cs .bl-modes .bl-pill {
+    font-size: 15px;
+  }
+}
+@media (min-width: 360px) and (max-width: 560px) {
+  .bl-cs .bl-steps {
+    width: 100%;
+    max-width: 360px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bl-cs .bl-steps .bl-pill {
+    width: 100%;
+    height: 100%;
+    padding: 4px 14px;
+    font-size: 16px;
+    text-wrap: balance;
+  }
+}
+
+/* The last line of text clears the rivets in the bottom corners. */
+@media (max-width: 980px) {
+  .bl-cs .bl-denim__body {
+    padding-bottom: 84px;
+  }
+}
+
+/* Yarn length. The longest comment's label breaks before the scissors. */
+@media (max-width: 860px) {
+  .bl-cs .bl-len__tick--far {
+    max-width: 140px;
+    text-wrap: balance;
+  }
+}
+/* On phones the labels take two levels, with a dashed line down to the yarn. */
+@media (max-width: 620px) {
+  .bl-cs .bl-len {
+    container-type: inline-size;
+    --y: 116px; /* where the yarn hangs */
+    --lead: 60px;
+    height: calc(var(--y) + 172px);
+  }
+  .bl-cs .bl-len__kept,
+  .bl-cs .bl-len__lost {
+    top: var(--y);
+  }
+  .bl-cs .bl-snip {
+    top: calc(var(--y) - 10px);
+    width: 86px;
+    margin-left: -43px;
+  }
+  .bl-cs .bl-len__tick strong {
+    white-space: nowrap;
+  }
+  .bl-cs .bl-len__tick--p85 {
+    left: auto;
+    right: 0;
+    top: 0;
+    transform: none;
+  }
+  .bl-cs .bl-len__tick--half::after,
+  .bl-cs .bl-len__tick--p85::after {
+    content: '';
+    position: absolute;
+    top: calc(100% + 3px);
+    left: 50%;
+    height: var(--lead);
+    margin-left: -1px;
+    border-left: 2px dashed rgba(255, 255, 255, 0.6);
+  }
+  /* 81.4% along the yarn, wherever its label ends up */
+  .bl-cs .bl-len__tick--p85::after {
+    left: auto;
+    right: 18.6cqw;
+  }
+  .bl-cs .bl-len__tick--cut {
+    top: 56px;
+  }
+  .bl-cs .bl-len__tick--avg {
+    top: calc(var(--y) + 22px);
+    transform: translateX(-100%);
+  }
+  .bl-cs .bl-len__tick--far {
+    top: calc(var(--y) + 124px);
+    max-width: none;
+  }
+}
+@media (max-width: 429.98px) {
+  .bl-cs .bl-len {
+    --y: 138px;
+  }
+  .bl-cs .bl-len__tick--half,
+  .bl-cs .bl-len__tick--p85 {
+    width: min-content;
+    min-width: 72px;
+    white-space: normal;
+  }
+  .bl-cs .bl-len__tick--cut {
+    top: 76px;
+  }
+}
+@media (max-width: 359.98px) {
+  .bl-cs .bl-len {
+    height: calc(var(--y) + 190px);
+  }
+  .bl-cs .bl-len__tick strong {
+    font-size: 16px;
+  }
+  .bl-cs .bl-len__tick--half {
+    left: 0;
+    transform: none;
+  }
+  /* 25.7% along the yarn, like the label at wider sizes */
+  .bl-cs .bl-len__tick--half::after {
+    left: 25.7cqw;
+  }
+  .bl-cs .bl-len__tick--far {
+    max-width: 160px;
+  }
+}
+
+/* The fold-out tables, by the width they get. */
+@media (max-width: 1279.98px), (pointer: coarse) {
+  .bl-cs .bl-tables {
+    container-type: inline-size;
+  }
+  .bl-cs .bl-fold__scroll {
+    overscroll-behavior-x: contain;
+  }
+  @container (max-width: 759.98px) {
+    .bl-cs .bl-tablehint {
+      display: block;
+      margin: 0 0 6px;
+      font-size: 15px;
+      line-height: 1.4;
+      color: var(--t-4);
+    }
+    /* the names stay put while the scores slide under them */
+    .bl-cs .bl-table--scores thead th:first-child {
+      width: 112px;
+    }
+    .bl-cs .bl-table--scores tr > :first-child {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      padding-left: 4px;
+    }
+    .bl-cs .bl-fold__scroll:not([data-start]) .bl-table--scores tr > :first-child {
+      background: linear-gradient(to left, var(--rule-2) 1px, transparent 1px) #000;
+    }
+    .bl-cs .bl-fold__scroll[data-more] {
+      -webkit-mask-image: linear-gradient(to left, transparent, #000 36px);
+      mask-image: linear-gradient(to left, transparent, #000 36px);
+    }
+  }
+  @container (max-width: 679.98px) {
+    .bl-cs .bl-table--build,
+    .bl-cs .bl-table--build :is(tbody, tr, th, td) {
+      display: block;
+      min-width: 0;
+      width: auto;
+    }
+    .bl-cs .bl-table--build thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .bl-cs .bl-table--build tr {
+      padding: 14px 4px;
+      border-bottom: 1px dashed var(--rule-2);
+    }
+    .bl-cs .bl-table--build tbody tr:last-child {
+      border-bottom: 0;
+    }
+    .bl-cs .bl-table--build tbody :is(th, td) {
+      padding: 0;
+      border: 0;
+    }
+    .bl-cs .bl-table--build tbody th {
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+    .bl-cs .bl-table--build td + td {
+      margin-top: 6px;
+    }
+    .bl-cs .bl-build__ffnn::before {
+      content: 'FFNN: ';
+      color: var(--ffnn-text);
+    }
+    .bl-cs .bl-build__bilstm::before {
+      content: 'BiLSTM: ';
+      color: var(--bilstm);
+    }
   }
 }
 

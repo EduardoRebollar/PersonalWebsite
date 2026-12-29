@@ -138,39 +138,29 @@ export function YarnLength() {
       <span className="bl-len__kept" />
       <span className="bl-len__lost" />
       <span className="bl-len__tick bl-len__tick--half" style={{ '--t': 0.3 } as CSSProperties}>
-        <strong>
-          35<span className="bl-long"> words</span>
-        </strong>
+        <strong>35 words</strong>
         <br />
-        half<span className="bl-long"> are shorter</span>
+        half are shorter
       </span>
       <span className="bl-len__tick bl-len__tick--avg" style={{ '--t': 0.55 } as CSSProperties}>
-        <strong>
-          65<span className="bl-long"> words</span>
-        </strong>
+        <strong>65 words</strong>
         <br />
         average
       </span>
       <span className="bl-len__tick bl-len__tick--cut" style={{ '--t': 0.8 } as CSSProperties}>
-        <strong>
-          75<span className="bl-long"> words</span>
-        </strong>
+        <strong>75 words</strong>
         <br />
         cut
       </span>
       <span className="bl-len__tick bl-len__tick--p85" style={{ '--t': 1.5 } as CSSProperties}>
-        <strong>
-          111<span className="bl-long"> words</span>
-        </strong>
+        <strong>111 words</strong>
         <br />
-        85%<span className="bl-long"> are shorter</span>
+        85% are shorter
       </span>
       <span className="bl-len__tick bl-len__tick--far" style={{ '--t': 1.6 } as CSSProperties}>
-        <strong>
-          1,403<span className="bl-long"> words</span>
-        </strong>
+        <strong>1,403 words</strong>
         <br />
-        the longest<span className="bl-long">, far off this page</span>
+        the longest, far off this page
       </span>
       <svg className="bl-snip" viewBox="0 0 120 170" aria-hidden="true" focusable="false">
         <g className="bl-blade bl-blade--l">

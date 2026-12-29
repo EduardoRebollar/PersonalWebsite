@@ -120,7 +120,8 @@ export function Knob({ mix, labels, onMix, onPress }: KnobProps) {
   };
 
   // A press without moving goes to the next stop. Dragging around the knob
-  // points it at the nearest stop.
+  // points it at the nearest stop. A finger has to start sideways: up and down
+  // scrolls the page (`touch-action` in casestudy.css).
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     onPress?.();
     const k = e.currentTarget;
@@ -130,15 +131,20 @@ export function Knob({ mix, labels, onMix, onPress }: KnobProps) {
     const x0 = e.clientX;
     const y0 = e.clientY;
     k.setPointerCapture(e.pointerId);
+    const isFinger = e.pointerType === 'touch';
     let moved = false;
+    let turning = false;
     let now = mix;
     const stopAt = (v: PointerEvent): Mix => {
       const a = (Math.atan2(v.clientX - cx, cy - v.clientY) * 180) / Math.PI;
       return a < -20 ? 0 : a > 20 ? 2 : 1;
     };
     const move = (v: PointerEvent) => {
-      if (Math.hypot(v.clientX - x0, v.clientY - y0) > 6) moved = true;
-      if (!moved || Math.hypot(v.clientX - cx, v.clientY - cy) <= 14) return;
+      const dx = Math.abs(v.clientX - x0);
+      const dy = Math.abs(v.clientY - y0);
+      if (Math.hypot(dx, dy) > 6) moved = true;
+      if (moved && (!isFinger || dx > dy)) turning = true;
+      if (!turning || Math.hypot(v.clientX - cx, v.clientY - cy) <= 14) return;
       const m = stopAt(v);
       if (m === now) return;
       now = m;

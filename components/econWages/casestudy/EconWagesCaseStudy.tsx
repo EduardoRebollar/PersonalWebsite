@@ -22,7 +22,7 @@ import {
 import { LeadStory } from './LeadStory';
 import { NumberTicker } from './NumberTicker';
 import { RegressionSummaryTable } from './RegressionSummaryTable';
-import { TableScroll } from './TableScroll';
+import { TableScroll } from '@/components/ui/primitives/TableScroll';
 import { WageLevers } from './WageLevers';
 import { WageTimeline } from './WageTimeline';
 import { EconRail } from './EconRail';
@@ -327,9 +327,9 @@ export function EconWagesCaseStudy() {
                   <ClockIcon s={28} />
                 </span>
                 <div className="v">
-                  <NumberTicker value={sample.medianExpYrs} decimalPlaces={1} />
+                  <NumberTicker value={sample.meanExpYrs} decimalPlaces={1} />
                 </div>
-                <div className="k">Median years coding</div>
+                <div className="k">Average years of work experience</div>
               </div>
               <div className="ew-bento-cell sample">
                 <span className="ew-bento-ico" aria-hidden="true">
@@ -356,7 +356,7 @@ export function EconWagesCaseStudy() {
             <p className="ew-tablehint" aria-hidden="true">
               Scroll sideways to see every column
             </p>
-            <TableScroll label="Full results table">
+            <TableScroll label="Full results table" className="ew-tablescroll">
               <RegressionSummaryTable />
             </TableScroll>
           </div>

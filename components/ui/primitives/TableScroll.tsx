@@ -8,7 +8,15 @@ import { useEffect, useRef, type ReactNode } from 'react';
  * keys). `data-start` and `data-more` say whether it is at its left edge and whether
  * there is more to the right, for the pinned column's background and the edge fade.
  */
-export function TableScroll({ label, children }: { label: string; children: ReactNode }) {
+export function TableScroll({
+  label,
+  className,
+  children,
+}: {
+  label: string;
+  className: string;
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -33,7 +41,7 @@ export function TableScroll({ label, children }: { label: string; children: Reac
   }, []);
 
   return (
-    <div ref={ref} className="ew-tablescroll" role="region" aria-label={label}>
+    <div ref={ref} className={className} role="region" aria-label={label}>
       {children}
     </div>
   );
