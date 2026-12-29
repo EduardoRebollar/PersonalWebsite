@@ -1,5 +1,16 @@
 import { FIRST_YEAR, LAST_YEAR } from '@/content/data/interactivity/dtp3Coverage';
-import { PLOT, linePath, spread, tickYears, valueIn, xOf, yOf, type CountryLine } from './chartMath';
+import {
+  SHEETS,
+  SHEET_NAMES,
+  linePath,
+  spread,
+  tickYears,
+  valueIn,
+  xOf,
+  yOf,
+  type CountryLine,
+  type SheetName,
+} from './chartMath';
 import type { Version } from './seating';
 
 const PERCENTS = [0, 25, 50, 75, 100];
@@ -18,44 +29,53 @@ type ChartPlotProps = {
   onPick?: (country: string) => void;
 };
 
-/**
- * The study's line chart. Both versions draw the same figure on the same axes,
- * so a line runs straight through the wall between them. The static one names
- * its lines at the left end, the interactive one at the right.
- */
-export function ChartPlot({ version, lines, from = FIRST_YEAR, focused = null, onPick }: ChartPlotProps) {
+/** The chart on one of its sheets. */
+function PlotOnSheet({ name, version, lines, from = FIRST_YEAR, focused = null, onPick }: ChartPlotProps & { name: SheetName }) {
+  const sheet = SHEETS[name];
   const isStatic = version === 'static';
-  const clip = `bp-plot-${version}`;
+  const clip = `bp-plot-${version}-${name}`;
   const strength = (country: string) => (focused && focused !== country ? FADED : 1);
 
   // Names stand outside the plot, joined to their lines by a short stroke.
-  const edge = isStatic ? PLOT.left : PLOT.right;
+  const edge = isStatic ? sheet.left : sheet.right;
   const out = isStatic ? -1 : 1;
   const labelYear = isStatic ? FIRST_YEAR : LAST_YEAR;
-  const names = spread(
-    lines.map((line) => ({ line, y: yOf(valueIn(line, labelYear)) })),
-    LABEL_GAP,
-    PLOT.top,
-    PLOT.bottom,
-  );
+  const names = sheet.hasNames
+    ? spread(
+        lines.map((line) => ({ line, y: yOf(valueIn(line, labelYear), sheet) })),
+        LABEL_GAP,
+        sheet.top,
+        sheet.bottom,
+      )
+    : [];
 
   return (
-    <svg viewBox={`0 0 ${PLOT.width} ${PLOT.height}`} aria-hidden="true">
+    <svg className={`bp-chart--${name}`} viewBox={`0 0 ${sheet.width} ${sheet.height}`} data-sheet={name} aria-hidden="true">
       <defs>
         <clipPath id={clip}>
-          <rect x={PLOT.left - 3} width={PLOT.right - PLOT.left + 6} height={PLOT.height} />
+          <rect x={sheet.left - 3} width={sheet.right - sheet.left + 6} height={sheet.height} />
         </clipPath>
       </defs>
       {PERCENTS.map((v) => (
         <g key={v}>
-          <path className="bp-grid" d={`M${PLOT.left} ${yOf(v)}H${PLOT.right}`} />
-          <text x={isStatic ? 24 : PLOT.width - 24} y={yOf(v) + 6} textAnchor={isStatic ? 'start' : 'end'}>
+          <path className="bp-grid" d={`M${sheet.left} ${yOf(v, sheet)}H${sheet.right}`} />
+          <text
+            x={isStatic ? sheet.labelsIn : sheet.width - sheet.labelsIn}
+            y={yOf(v, sheet) + 6}
+            textAnchor={isStatic ? 'start' : 'end'}
+          >
             {v === 100 ? '100%' : v}
           </text>
         </g>
       ))}
-      {tickYears(from).map((year) => (
-        <text key={year} data-tick={year} x={xOf(year, from).toFixed(1)} y={PLOT.height - 20} textAnchor="middle">
+      {tickYears(from, sheet).map((year) => (
+        <text
+          key={year}
+          data-tick={year}
+          x={xOf(year, from, sheet).toFixed(1)}
+          y={sheet.height - sheet.labelsUp}
+          textAnchor="middle"
+        >
           {year}
         </text>
       ))}
@@ -65,7 +85,7 @@ export function ChartPlot({ version, lines, from = FIRST_YEAR, focused = null, o
             key={line.country}
             className="bp-line"
             data-line={line.country}
-            d={linePath(line, from)}
+            d={linePath(line, from, sheet)}
             stroke={line.color}
             opacity={strength(line.country)}
           />
@@ -76,7 +96,7 @@ export function ChartPlot({ version, lines, from = FIRST_YEAR, focused = null, o
               key={line.country}
               className="bp-line-hit"
               data-line={line.country}
-              d={linePath(line, from)}
+              d={linePath(line, from, sheet)}
               onClick={() => onPick(line.country)}
             />
           ))}
@@ -91,4 +111,13 @@ export function ChartPlot({ version, lines, from = FIRST_YEAR, focused = null, o
       ))}
     </svg>
   );
+}
+
+/**
+ * The study's line chart. Both versions draw the same figure on the same axes,
+ * so a line runs straight through the wall between them. The static one names
+ * its lines at the left end, the interactive one at the right.
+ */
+export function ChartPlot(props: ChartPlotProps) {
+  return SHEET_NAMES.map((name) => <PlotOnSheet key={name} name={name} {...props} />);
 }

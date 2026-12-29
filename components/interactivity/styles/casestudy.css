@@ -58,6 +58,8 @@
   /* How far down the sheet the building starts, and how much pavement follows it. */
   --above: 176px;
   --below: 300px;
+  /* Between a room's side walls and what's in it. */
+  --pad: 48px;
 
   --texture: url('/projects/interactivity-and-interpretability/blueprint-paper.webp') 0 0 / 640px;
 
@@ -220,7 +222,11 @@
   cursor: pointer;
 }
 /* More to press than the words. */
-.bp-cs :is(.bp-back, .bp-pause)::before {
+.bp-cs :is(.bp-links a:not(.bp-btn), .bp-street a) {
+  position: relative;
+}
+.bp-cs :is(.bp-back, .bp-pause)::before,
+.bp-cs :is(.bp-links a:not(.bp-btn), .bp-street a)::before {
   content: '';
   position: absolute;
   inset: -9px -12px;
@@ -295,7 +301,7 @@
   position: relative;
   container: bp-room / inline-size;
   margin: 0 var(--wall);
-  padding: 58px 48px 50px;
+  padding: 58px var(--pad) 50px;
   background: linear-gradient(var(--shade), var(--shade)) 0 var(--cast) / var(--cast) 100% no-repeat;
   /* A link to a room stops just under the site's fixed header. */
   scroll-margin-top: 74px;
@@ -966,7 +972,7 @@
     0 0 7px var(--floor);
 }
 
-/* The same two captions under the box, for phones. */
+/* The same two captions under the box, for small tablets and phones. */
 .bp-cs .bp-tags {
   display: none;
 }
@@ -975,7 +981,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
   gap: 32px 64px;
-  padding: 46px 48px;
+  padding: 46px var(--pad);
   border-top: var(--wall) solid var(--ink);
   background:
     linear-gradient(var(--shade), var(--shade)) 0 var(--cast) / var(--cast) 100% no-repeat,
@@ -1104,6 +1110,9 @@
   /* Room above the heading when a link lands on it: the site's fixed header, then the wall. */
   scroll-margin-top: 194px;
 }
+.bp-cs .bp-keep {
+  white-space: nowrap;
+}
 .bp-cs .bp-head p {
   color: var(--soft);
   font-size: 20px;
@@ -1172,6 +1181,10 @@
   max-width: none;
   margin: 0 -16px;
   overflow: visible;
+}
+/* Some plans take another shape in a narrow room. `--layout` tells the scripts which one shows; see layout.ts. */
+.bp-cs .bp-when-narrow {
+  display: none;
 }
 .bp-cs .bp-fill-static {
   fill: url(#bp-hatch);
@@ -1333,14 +1346,26 @@
   padding-inline: 0;
 }
 .bp-cs .bp-chart > :not(.bp-figure) {
-  margin-inline: 48px;
+  margin-inline: var(--pad);
 }
 .bp-cs .bp-wall--chart {
+  /* The same measurements as SHEETS in chartMath.ts: the sheet's size, and the plot's left and right ends. */
+  --sheet: wide;
+  --sheet-width: 1280;
+  --plot-left: 214;
+  --plot-right: 1066;
   box-sizing: content-box;
   aspect-ratio: 1280 / 610;
   border: solid var(--ink);
   border-width: var(--wall) 0;
   box-shadow: 0 var(--cast) 0 var(--shade);
+}
+/* Where the tooltip's year stands on the sheet. ZoomEngine keeps `--at`, from 0 to 1, up to date. */
+.bp-cs .bp-live {
+  --year: calc(var(--plot-left) + var(--at) * (var(--plot-right) - var(--plot-left)));
+}
+.bp-cs :is(.bp-chart--middle, .bp-chart--phone) {
+  display: none;
 }
 .bp-cs .bp-wall--chart .bp-static {
   background: var(--paper);
@@ -1351,13 +1376,12 @@
   font: 800 23px/1.3 var(--display);
 }
 .bp-cs .bp-static .bp-side {
-  left: calc(214 / 1280 * 100%);
+  left: calc(var(--plot-left) / var(--sheet-width) * 100%);
 }
 .bp-cs .bp-interactive .bp-side {
-  right: calc(214 / 1280 * 100%);
+  right: calc(var(--plot-left) / var(--sheet-width) * 100%);
 }
 .bp-cs :is(.bp-static, .bp-live, .bp-readout) > svg {
-  display: block;
   width: 100%;
   height: 100%;
 }
@@ -1393,14 +1417,14 @@
   /* Sideways, a finger moves the tooltip. Up and down, it scrolls the page. */
   touch-action: pan-y;
 }
-/* The tooltip and its line. `--at` is the year's place in the drawing's units; ZoomEngine keeps it up to date. */
+/* The tooltip and its line. */
 .bp-cs .bp-readout {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 .bp-cs .bp-cursor {
-  transform: translateX(calc(var(--at) * 1px));
+  transform: translateX(calc(var(--year) * 1px));
 }
 .bp-cs .bp-cursor path {
   stroke: var(--ink);
@@ -1409,7 +1433,7 @@
 .bp-cs .bp-tip {
   position: absolute;
   top: 84px;
-  left: calc(var(--at) / 1280 * 100%);
+  left: calc(var(--year) / var(--sheet-width) * 100%);
   min-width: 206px;
   padding: 11px 14px 12px;
   border-radius: 3px;
@@ -1423,7 +1447,7 @@
 }
 .bp-cs .bp-tip-right .bp-tip {
   /* 250px is the widest tooltip and its gap. The last two years are too close to the edge for it. */
-  left: min(var(--at) / 1280 * 100% + 16px, 100% - 250px);
+  left: min(var(--year) / var(--sheet-width) * 100% + 16px, 100% - 250px);
   transform: none;
 }
 .bp-cs .bp-tip b {
@@ -1546,6 +1570,11 @@
   cursor: ew-resize;
   /* A finger can still scroll the page from here. */
   touch-action: pan-y;
+}
+@media (pointer: coarse) {
+  .bp-cs .bp-years input {
+    height: 44px;
+  }
 }
 /* Clear of the years written above it. */
 .bp-cs .bp-years input:focus-visible {
@@ -1842,7 +1871,7 @@
 /* The ground the building stands on, from wall to wall of the room. */
 .bp-cs .bp-tower-ground {
   height: 14px;
-  margin: 0 -48px 0 -88px;
+  margin: 0 calc(-1 * var(--pad)) 0 calc(-40px - var(--pad));
   border-top: 5px solid var(--ink);
   background: repeating-linear-gradient(135deg, var(--ink) 0 2px, transparent 2px 8px);
 }
@@ -2109,7 +2138,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--wall);
-  margin: 0 -48px;
+  margin: 0 calc(-1 * var(--pad));
   padding: var(--wall) 0;
   background: var(--ink);
   box-shadow: 0 var(--cast) 0 var(--shade);
@@ -2213,9 +2242,10 @@
 .bp-cs .bp-scatter {
   --faded: 0.22;
   width: 419px;
+  font-size: 14.5px;
 }
 .bp-cs .bp-scatter text {
-  font-size: 14.5px;
+  font-size: inherit;
 }
 .bp-cs .bp-scatter circle {
   stroke: var(--ink);
@@ -2407,6 +2437,10 @@
 .bp-cs .bp-verdict svg text:not(.bp-num) {
   font-size: 17.5px;
 }
+/* Over the narrow plan. Both sortings share one place. */
+.bp-cs .bp-room-names {
+  display: none;
+}
 /* The counts change with the sorting: the old ones go first, and the new ones wait for the wall. */
 .bp-cs .bp-caption {
   opacity: 0;
@@ -2522,17 +2556,19 @@
     transform: translateY(-4px);
   }
 }
-/* The keyboard goes through the marked key, whose first bands are behind the wall. The other key shows
-   the same focus ring in the same place, so it never disappears. */
-.bp-cs .bp-wall--keys:has(.bp-version--marked button:nth-child(1):focus-visible) .bp-version--study button:nth-child(1),
-.bp-cs .bp-wall--keys:has(.bp-version--marked button:nth-child(2):focus-visible) .bp-version--study button:nth-child(2),
-.bp-cs .bp-wall--keys:has(.bp-version--marked button:nth-child(3):focus-visible) .bp-version--study button:nth-child(3),
-.bp-cs .bp-wall--keys:has(.bp-version--marked button:nth-child(4):focus-visible) .bp-version--study button:nth-child(4),
-.bp-cs .bp-wall--keys:has(.bp-version--marked button:nth-child(5):focus-visible) .bp-version--study button:nth-child(5),
-.bp-cs .bp-wall--keys:has(.bp-version--marked button:nth-child(6):focus-visible) .bp-version--study button:nth-child(6),
-.bp-cs .bp-wall--keys:has(.bp-version--marked button:nth-child(7):focus-visible) .bp-version--study button:nth-child(7) {
-  outline: 3px solid #fff;
-  outline-offset: 4px;
+@media (min-width: 760px) {
+  /* The keyboard goes through the marked key, whose first bands are behind the wall. The other key shows
+     the same focus ring in the same place, so it never disappears. */
+  .bp-cs .bp-wall--keys:has(.bp-version--marked button:nth-child(1):focus-visible) .bp-version--study button:nth-child(1),
+  .bp-cs .bp-wall--keys:has(.bp-version--marked button:nth-child(2):focus-visible) .bp-version--study button:nth-child(2),
+  .bp-cs .bp-wall--keys:has(.bp-version--marked button:nth-child(3):focus-visible) .bp-version--study button:nth-child(3),
+  .bp-cs .bp-wall--keys:has(.bp-version--marked button:nth-child(4):focus-visible) .bp-version--study button:nth-child(4),
+  .bp-cs .bp-wall--keys:has(.bp-version--marked button:nth-child(5):focus-visible) .bp-version--study button:nth-child(5),
+  .bp-cs .bp-wall--keys:has(.bp-version--marked button:nth-child(6):focus-visible) .bp-version--study button:nth-child(6),
+  .bp-cs .bp-wall--keys:has(.bp-version--marked button:nth-child(7):focus-visible) .bp-version--study button:nth-child(7) {
+    outline: 3px solid #fff;
+    outline-offset: 4px;
+  }
 }
 .bp-cs .bp-version-note {
   width: min(588px, 100% - 52px);
@@ -2698,8 +2734,8 @@
   }
 }
 /* A measure's name, counts and definition keep the same height for all 17, or the lift would move away
-   under the pointer. The counts go under the name before the longest pair stops fitting, and each line
-   that wraps for some measures holds room for two. */
+   under the pointer. The counts go under the name before the longest pair stops fitting. From there on a
+   line that wraps for some measures needs room, and below 810px the tallest of the 17 sets the height. */
 @container bp-room (max-width: 1140px) {
   .bp-cs .bp-measure-head {
     grid-template-columns: minmax(0, 1fr);
@@ -2711,8 +2747,15 @@
   }
 }
 @container bp-room (max-width: 810px) {
-  .bp-cs .bp-measure-head p {
-    min-height: 2lh;
+  .bp-cs :is(.bp-measure-head, .bp-measure-plan) {
+    --head-h: 137px;
+  }
+  .bp-cs .bp-measure-head {
+    align-content: start;
+    min-height: var(--head-h);
+  }
+  .bp-cs .bp-measure-head .bp-measure-def {
+    min-height: 0;
   }
 }
 /* Drawings shrink with the building, so their labels take larger units to stay above 13px. */
@@ -2735,6 +2778,442 @@
   }
 }
 
+/* ---- Tablets --------------------------------------------------------------------------------------- */
+/* The same building with less sheet beside it and less floor inside its walls: 24px and 36px at 760px,
+   up to 40px and 48px. In whole pixels, like the walls. */
+@media (max-width: 1179px) {
+  .bp-cs {
+    --margin: 32px;
+    --pad: 40px;
+  }
+  @supports (width: round(down, 1.5px, 1px)) {
+    .bp-cs {
+      --margin: clamp(24px, round(down, 3.82vw - 5px, 1px), 40px);
+      --pad: clamp(36px, round(down, 2.86vw + 14.3px, 1px), 48px);
+    }
+  }
+  .bp-cs .bp-head--justified {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  }
+  .bp-cs .bp-head--justified h2 {
+    font-size: 38px;
+  }
+  .bp-cs .bp-head--justified p {
+    width: auto;
+    text-align: left;
+    text-align-last: auto;
+  }
+  .bp-cs .bp-tools {
+    justify-content: flex-start;
+  }
+  .bp-cs .bp-docs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 34px 14px;
+  }
+  .bp-cs .bp-plate div {
+    padding-inline: 13px;
+  }
+}
+/* Two columns become one. */
+@media (max-width: 999px) {
+  /* The title has the wall to itself, and each side's caption moves under it. */
+  .bp-cs .bp-title {
+    top: 7cqw;
+  }
+  .bp-cs .bp-wall--title .bp-tag {
+    display: none;
+  }
+  .bp-cs .bp-tags {
+    display: grid;
+    grid-template-columns: minmax(0, 47fr) minmax(0, 53fr);
+    gap: 24px;
+  }
+  .bp-cs .bp-tags .bp-tag {
+    position: static;
+    font-size: 17px;
+  }
+  .bp-cs .bp-tags .bp-tag b {
+    font-size: 23px;
+  }
+  .bp-cs .bp-foyer {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+    padding-block: 34px 46px;
+  }
+  .bp-cs .bp-about {
+    font-size: 20px;
+  }
+  .bp-cs .bp-legend {
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    gap: 14px 20px;
+  }
+  .bp-cs .bp-legend li {
+    grid-template-columns: 40px 1fr;
+    gap: 12px;
+    font-size: 16px;
+    text-wrap: balance;
+  }
+  .bp-cs .bp-result {
+    font-size: 30px;
+  }
+  .bp-cs :is(.bp-head, .bp-head--justified) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .bp-cs :is(.bp-head, .bp-head--justified) h2 {
+    /* “in counterbalanced order” still fits on its line. */
+    font-size: 48px;
+  }
+  /* In the middle, between the doors. */
+  .bp-cs .bp-head--centered h2 {
+    max-width: 10.4em;
+    margin-inline: auto;
+    font-size: 40px;
+  }
+  .bp-cs .bp-sub {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .bp-cs .bp-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bp-cs .bp-ask {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .bp-cs .bp-ask > :is(div, p:last-child) {
+    grid-area: auto;
+  }
+  .bp-cs .bp-schedule .bp-sub p {
+    text-align: left;
+  }
+  .bp-cs .bp-verdict header {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .bp-cs .bp-verdict h2 {
+    font-size: 44px;
+  }
+}
+/* The controls under the drawing need the width more than the text beside them does. */
+@container bp-room (max-width: 900px) {
+  /* All six questions together, and then one by one in rows of three. */
+  .bp-cs .bp-questions {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 34px 20px;
+  }
+  .bp-cs .bp-questions li {
+    grid-column: span 2;
+  }
+  .bp-cs .bp-questions li:first-child {
+    grid-column: 1 / -1;
+  }
+  .bp-cs .bp-affordance {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+  .bp-cs .bp-notes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bp-cs .bp-notes > section + section {
+    border-top: 3px solid var(--ink);
+    border-left: 0;
+  }
+  .bp-cs .bp-mini {
+    max-width: 460px;
+    margin-inline: auto;
+  }
+}
+@container bp-room (max-width: 930px) {
+  .bp-cs .bp-door svg text {
+    font-size: 19.5px;
+  }
+}
+@container bp-room (max-width: 880px) {
+  .bp-cs :is(.bp-halls svg text:not(.bp-clock), .bp-verdict svg text:not(.bp-num)) {
+    font-size: 19.5px;
+  }
+}
+@container bp-room (max-width: 850px) {
+  /* As wide as half a door allows. */
+  .bp-cs .bp-door svg text {
+    font-size: 20.5px;
+    letter-spacing: -0.02em;
+  }
+}
+/* A line chart on a smaller sheet. Its room has no side padding, so this is its full width. */
+@container bp-room (max-width: 1039px) {
+  .bp-cs .bp-wall--chart {
+    --sheet: middle;
+    --sheet-width: 840;
+    --plot-left: 216;
+    --plot-right: 624;
+    aspect-ratio: 840 / 500;
+  }
+  /* Over the percents. Beside the plot, the wall would cut it off. */
+  .bp-cs .bp-side {
+    top: 10px;
+    font-size: 20px;
+  }
+  .bp-cs .bp-static .bp-side {
+    left: 12px;
+  }
+  .bp-cs .bp-interactive .bp-side {
+    right: 12px;
+  }
+  .bp-cs .bp-tip {
+    /* Over the lines and their names. */
+    top: 44px;
+    min-width: 0;
+    padding: 8px 11px 9px;
+    line-height: 1.45;
+  }
+  .bp-cs .bp-tip-right .bp-tip {
+    left: min(var(--year) / var(--sheet-width) * 100% + 14px, 100% - 230px);
+  }
+  .bp-cs .bp-tip em {
+    padding-left: 8px;
+  }
+  .bp-cs .bp-chart--wide {
+    display: none;
+  }
+  .bp-cs .bp-chart--middle {
+    display: block;
+  }
+  .bp-cs .bp-chart--middle text {
+    font-size: 15px;
+  }
+}
+@container bp-room (max-width: 760px) {
+  .bp-cs .bp-chart--middle text {
+    font-size: 17px;
+  }
+  /* These lines change with what you do above or below them, so each keeps room for its longest. */
+  .bp-cs .bp-study-plan + .bp-row {
+    min-height: 88px;
+  }
+  .bp-cs .bp-ask > p:last-child {
+    min-height: 2lh;
+  }
+  .bp-cs .bp-score {
+    min-height: 71px;
+  }
+}
+@media (min-width: 1000px) and (max-width: 1179px) {
+  .bp-cs .bp-ask > p:last-child {
+    min-height: 2lh;
+  }
+}
+
+/* ---- Narrow rooms: small tablets, and phones ------------------------------------------------------------ */
+/* The plans that would get too small take their other shape. The drawing stays as wide as the wide plan, in
+   the same units, and the plan on show fills its first 632. The rest of it is empty, and past the page's edge. */
+@container bp-room (max-width: 800px) {
+  .bp-cs :is(.bp-measure-plan, .bp-verdict-plan, .bp-hall-plan, .bp-tower) {
+    --layout: narrow;
+  }
+  .bp-cs :is(.bp-measure-plan, .bp-verdict-plan, .bp-hall-plan) .bp-when-wide {
+    display: none;
+  }
+  .bp-cs :is(.bp-measure-plan, .bp-verdict-plan, .bp-hall-plan) .bp-when-narrow {
+    display: block;
+  }
+  .bp-cs :is(.bp-measure-plan, .bp-verdict-plan) [style*='--narrow'] {
+    transform: var(--narrow);
+  }
+  .bp-cs :is(.bp-measure-plan, .bp-verdict-plan) {
+    margin: 0 -16px;
+    aspect-ratio: 632 / 472;
+  }
+  .bp-cs .bp-measure-plan {
+    aspect-ratio: 632 / 486;
+  }
+  .bp-cs :is(.bp-measure-plan, .bp-verdict-plan) .bp-draw {
+    width: calc(100% * 1216 / 632);
+    margin: 0;
+  }
+
+  /* 4. Measures. Picking a floor far down the building brings its name back into view, over the plan. */
+  .bp-cs .bp-measure-plan {
+    scroll-margin-top: min(118px + var(--head-h), 45svh);
+  }
+  .bp-cs .bp-floor-plan .bp-fill-static {
+    width: 600px;
+    height: 440px;
+  }
+  .bp-cs .bp-hold rect {
+    x: -36px;
+    width: 72px;
+    height: 440px;
+  }
+  /* Higher on its wall, clear of the counts. */
+  .bp-cs .bp-hold-grip {
+    transform: translateY(-22px);
+  }
+  /* Each floor is one button, with its name over its windows, and there's no lift. */
+  .bp-cs .bp-tower {
+    --floor-h: 50px;
+    --floor-gap: 54px;
+    --columns: 48px 66px 84px;
+    margin: 84px 0 0;
+  }
+  .bp-cs :is(.bp-shaft, .bp-roof i),
+  .bp-cs .bp-tower-group b::before,
+  .bp-cs .bp-tower-group b::after {
+    display: none;
+  }
+  .bp-cs .bp-roof {
+    margin: 0;
+  }
+  .bp-cs .bp-tower li {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr) var(--columns);
+    grid-template-rows: minmax(0, 1fr) 17px;
+    gap: 1px 0;
+    margin-right: 0;
+    padding: 3px 12px 7px;
+    border: solid var(--ink);
+    border-width: 0 5px;
+    background: linear-gradient(var(--thin), var(--thin)) 0 100% / 100% 1px no-repeat;
+  }
+  .bp-cs .bp-tower .bp-now {
+    background-color: rgba(255, 255, 255, 0.16);
+  }
+  .bp-cs .bp-tower li > button {
+    justify-self: start;
+    height: auto;
+    padding: 0;
+    text-align: left;
+    white-space: normal;
+  }
+  .bp-cs .bp-tower li > button::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .bp-cs .bp-tower li > button:focus-visible {
+    outline: 0;
+  }
+  .bp-cs .bp-tower li > button:focus-visible::before {
+    outline: 3px solid #fff;
+    outline-offset: -3px;
+  }
+  .bp-cs .bp-tower .bp-windows {
+    grid-area: 2 / 1 / 3 / -1;
+    border: 0;
+    background: none;
+  }
+  .bp-cs .bp-tower-ground {
+    margin-inline: calc(-1 * var(--pad));
+  }
+  .bp-cs .bp-tower-group {
+    left: 0;
+    display: block;
+    width: auto;
+    overflow: visible;
+    border: 0;
+    color: var(--ink);
+  }
+  .bp-cs .bp-tower-group--survey {
+    top: -66px;
+    height: auto;
+  }
+  .bp-cs .bp-tower-group--outcome {
+    top: calc(11 * var(--floor-h) + 14px);
+    bottom: auto;
+    height: auto;
+  }
+  .bp-cs .bp-tower-group b {
+    padding: 0;
+    writing-mode: horizontal-tb;
+    transform: none;
+    font-size: 19px;
+  }
+  .bp-cs .bp-tower-columns {
+    right: 17px;
+    top: -40px;
+  }
+
+  /* 5. Results. A door beside its result. */
+  .bp-cs .bp-doors {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+  .bp-cs .bp-door {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    column-gap: 40px;
+    padding: 0 8px;
+    text-align: left;
+  }
+  .bp-cs .bp-door svg {
+    grid-row: 1 / 3;
+  }
+  .bp-cs .bp-door svg text {
+    font-size: 16px;
+    letter-spacing: 0;
+  }
+  .bp-cs .bp-door h3 {
+    align-self: end;
+    margin-top: 0;
+  }
+  .bp-cs .bp-hall-plan .bp-draw {
+    width: calc(100% + 32px);
+  }
+  .bp-cs .bp-halls .bp-hall-plan text:not(.bp-clock) {
+    font-size: 18px;
+  }
+
+  /* 6. Control use. One chart per row, and a control's name and count over its windows. */
+  .bp-cs .bp-cells {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bp-cs .bp-schedule li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 16px;
+    padding: 12px 0 14px;
+  }
+  .bp-cs .bp-schedule li > span:first-child {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 10px;
+  }
+  .bp-cs .bp-schedule li small {
+    margin: 0;
+  }
+  .bp-cs .bp-schedule li > b {
+    grid-area: 1 / 2;
+  }
+  .bp-cs .bp-schedule svg {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+
+  /* 7. Conclusions. What each room's people have in common stands over the plan, as wide as the room. */
+  .bp-cs .bp-verdict header {
+    margin-bottom: 26px;
+  }
+  .bp-cs .bp-room-names {
+    display: grid;
+    align-items: end;
+    margin-bottom: 14px;
+    font-size: 17px;
+    line-height: 1.3;
+  }
+  .bp-cs .bp-room-names p {
+    grid-area: 1 / 2;
+    display: flex;
+  }
+  .bp-cs .bp-room-names span {
+    padding-right: 10px;
+    text-wrap: balance;
+  }
+  .bp-cs .bp-room-names p span {
+    padding-left: 5px;
+  }
+}
+
 /* ---- Phones ------------------------------------------------------------------------------------------ */
 /* The same building with thinner walls, almost as wide as the screen. */
 @media (max-width: 759px) {
@@ -2744,6 +3223,8 @@
     --margin: 12px;
     /* The room starts two bays down the sheet. */
     --above: 150px;
+    --below: 225px;
+    --pad: 18px;
   }
   .bp-cs :is(.bp-back, .bp-pause) {
     top: 70px;
@@ -2806,25 +3287,29 @@
   .bp-cs .bp-sketch path {
     stroke-width: 1.2;
   }
-  .bp-cs .bp-wall--title .bp-tag {
-    display: none;
-  }
   .bp-cs .bp-tags {
-    display: grid;
     grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
     gap: 18px;
   }
   .bp-cs .bp-tags .bp-tag {
-    position: static;
     font-size: 15.5px;
   }
   .bp-cs .bp-tags .bp-tag b {
     font-size: 16px;
   }
   .bp-cs .bp-foyer {
-    grid-template-columns: minmax(0, 1fr);
     gap: 28px;
     padding: 24px 18px 32px;
+  }
+  .bp-cs .bp-legend {
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: normal;
+    gap: 14px;
+  }
+  .bp-cs .bp-legend li {
+    grid-template-columns: 46px 1fr;
+    gap: 16px;
+    font-size: 17px;
   }
   .bp-cs .bp-about {
     font-size: 18px;
@@ -2842,5 +3327,543 @@
   }
   .bp-cs .bp-links a:not(.bp-btn) {
     padding: 8px 0;
+  }
+
+  /* Shared inside rooms. */
+  .bp-cs .bp-room {
+    padding-block: 32px;
+  }
+  .bp-cs :is(.bp-head, .bp-head--justified, .bp-head--centered) {
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .bp-cs :is(.bp-head, .bp-head--justified, .bp-head--centered, .bp-verdict, .bp-affordance) h2 {
+    max-width: none;
+    margin-inline: 0;
+    font-size: 34px;
+    text-align: left;
+    scroll-margin-top: 116px;
+  }
+  .bp-cs .bp-keep {
+    white-space: normal;
+  }
+  .bp-cs :is(.bp-head, .bp-head--justified, .bp-head--centered) p {
+    font-size: 17px;
+    text-align: left;
+  }
+  .bp-cs .bp-sub {
+    margin-bottom: 20px;
+  }
+  .bp-cs .bp-sub h3 {
+    font-size: 26px;
+  }
+  .bp-cs :is(.bp-sub, .bp-schedule .bp-sub) p {
+    font-size: 17px;
+  }
+  .bp-cs .bp-study-plan + .bp-row p {
+    min-height: 2lh;
+  }
+  /* The line reads as the drawing's caption. The button goes under it, beside the door. */
+  .bp-cs .bp-row {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 16px;
+    margin-top: 20px;
+    padding-right: 0;
+    font-size: 17px;
+  }
+  /* Every door is on the right. One that opens into the room below it pushes the start of the heading aside. */
+  .bp-cs .bp-doorway--left {
+    --at: calc(100% - var(--gap) - var(--wall) - 4px);
+  }
+  .bp-cs .bp-doorway--left svg {
+    transform: scaleX(-1);
+  }
+  .bp-cs :is(.bp-head--centered, .bp-verdict) h2::before {
+    content: '';
+    float: right;
+    width: 78px;
+    height: 60px;
+  }
+
+  /* 2. Study design. The interactive room stands under the static one. */
+  .bp-cs .bp-study-plan {
+    --layout: narrow;
+    margin: 0 -9px;
+    aspect-ratio: 624 / 912;
+  }
+  .bp-cs .bp-study-plan .bp-when-wide {
+    display: none;
+  }
+  .bp-cs .bp-study-plan .bp-when-narrow {
+    display: block;
+  }
+  .bp-cs .bp-study-plan [style*='--narrow'] {
+    transform: var(--narrow);
+  }
+  .bp-cs .bp-study-plan .bp-draw {
+    width: calc(100% * 1216 / 624);
+    margin: 0;
+  }
+
+  /* 3. Line chart. */
+  .bp-cs .bp-panel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+  .bp-cs .bp-panel h3 {
+    font-size: 21px;
+  }
+  .bp-cs .bp-ask > p:first-child {
+    font-size: 21px;
+    line-height: 1.35;
+  }
+  .bp-cs .bp-ask > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* 4. Measures. */
+  .bp-cs :is(.bp-measure-head, .bp-measure-plan) {
+    --head-h: 121px;
+  }
+  .bp-cs .bp-measure-head {
+    margin-bottom: 44px;
+  }
+  .bp-cs .bp-measure-head h3 {
+    font-size: 28px;
+  }
+  .bp-cs .bp-measure-head p,
+  .bp-cs .bp-measure-head .bp-measure-def {
+    font-size: 17px;
+  }
+  .bp-cs :is(.bp-measure-plan, .bp-verdict-plan) {
+    margin: 0 -9px;
+  }
+  .bp-cs .bp-measures > .bp-fine {
+    text-align: left;
+    font-size: 17px;
+  }
+
+  /* 5. Results. */
+  .bp-cs .bp-halls .bp-hall-plan .bp-draw {
+    width: calc(100% + 18px);
+    margin: 0 -9px;
+  }
+
+  /* Where nobody walks, nothing has to keep its place but the door. */
+  @media (prefers-reduced-motion: reduce), (scripting: none) {
+    .bp-cs .bp-halls .bp-row > * {
+      display: none;
+    }
+  }
+
+  /* 6. Control use. */
+  .bp-cs .bp-score {
+    flex-direction: column;
+    justify-content: flex-start;
+    min-height: 98px;
+    margin: 0 0 24px;
+  }
+  .bp-cs .bp-score p {
+    font-size: 17px;
+  }
+  .bp-cs .bp-cell {
+    padding: 24px 18px;
+  }
+  /* As wide as the chart, and at least 40px a band. */
+  .bp-cs .bp-key > div {
+    width: 100%;
+  }
+  .bp-cs .bp-key button {
+    flex: 1;
+    width: auto;
+  }
+  .bp-cs .bp-key i {
+    height: 34px;
+  }
+  .bp-cs .bp-switch {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .bp-cs .bp-schedule svg {
+    height: 20px;
+  }
+  .bp-cs .bp-schedule :is(rect, path) {
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* 7. Conclusions. The keys stand one over the other, without a wall to drag. */
+  .bp-cs .bp-verdict header > div {
+    flex-wrap: wrap;
+  }
+  .bp-cs .bp-verdict .bp-tog {
+    flex: 1 1 auto;
+    padding: 0 12px;
+    font-size: 16px;
+  }
+  .bp-cs .bp-room-names {
+    font-size: 15.5px;
+    line-height: 1.25;
+  }
+  .bp-cs .bp-affordance {
+    gap: 24px;
+    margin-top: 48px;
+  }
+  .bp-cs .bp-divided {
+    display: none;
+  }
+  .bp-cs .bp-keys {
+    --layout: narrow;
+  }
+  .bp-cs .bp-wall--keys {
+    width: calc(100% - 2 * var(--wall));
+    height: auto;
+  }
+  .bp-cs .bp-wall--keys :is(.bp-static, .bp-interactive) {
+    position: static;
+    clip-path: none;
+  }
+  .bp-cs .bp-wall--keys .bp-interactive {
+    position: relative;
+    z-index: 2;
+    border-top: var(--wall) solid var(--ink);
+    box-shadow: inset var(--cast) var(--cast) 0 var(--shade);
+  }
+  .bp-cs .bp-wall--keys .bp-post,
+  .bp-cs .bp-wall--keys .bp-interactive::before {
+    display: none;
+  }
+  .bp-cs .bp-version {
+    padding: 20px 14px;
+  }
+  .bp-cs :is(.bp-version-top, .bp-version--study .bp-version-top) {
+    min-height: 0;
+    padding: 0;
+  }
+  .bp-cs :is(.bp-version-dots, .bp-bands, .bp-version-note) {
+    width: 100%;
+  }
+  .bp-cs .bp-version--marked p {
+    text-align: left;
+  }
+  .bp-cs .bp-version--marked .bp-version-note {
+    padding-left: 0;
+  }
+  .bp-cs .bp-notes > section {
+    padding: 22px 15px;
+  }
+  .bp-cs .bp-limits {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 12px;
+  }
+  .bp-cs .bp-docs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 30px 12px;
+  }
+  .bp-cs .bp-credit {
+    text-align: left;
+  }
+  .bp-cs .bp-plate {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bp-cs .bp-plate div {
+    padding: 12px 14px 14px;
+  }
+  .bp-cs .bp-plate div + div {
+    border-left: 0;
+  }
+  .bp-cs .bp-plate div:nth-child(even) {
+    border-left: 1.5px solid var(--ink);
+  }
+  .bp-cs .bp-plate div:nth-child(n + 3) {
+    border-top: 1.5px solid var(--ink);
+  }
+  .bp-cs .bp-plate div:last-child {
+    grid-column: 1 / -1;
+  }
+
+  /* The garden at three quarters of its size, which is what the door is, so the path still meets it. */
+  .bp-cs .bp-garden svg {
+    width: 1080px;
+    height: 225px;
+    margin-left: -540px;
+  }
+  .bp-cs .bp-street {
+    padding: 156px 18px 0;
+    font-size: 21px;
+  }
+}
+
+/* ---- Phones and other very narrow rooms -------------------------------------------------------------------- */
+/* The line chart's own sheet. The country buttons are its color key, and the tooltip keeps to the top. */
+@container bp-room (max-width: 619px) {
+  .bp-cs .bp-wall--chart {
+    --sheet: phone;
+    --sheet-width: 360;
+    --plot-left: 46;
+    --plot-right: 314;
+    aspect-ratio: 360 / 440;
+  }
+  .bp-cs .bp-chart--middle {
+    display: none;
+  }
+  .bp-cs .bp-chart--phone {
+    display: block;
+  }
+  .bp-cs .bp-chart--phone text {
+    font-size: 15px;
+  }
+  .bp-cs .bp-chart--phone .bp-line {
+    stroke-width: 2.6;
+  }
+  .bp-cs .bp-chart--phone circle {
+    r: 5px;
+  }
+  .bp-cs .bp-side {
+    top: 25px;
+    font-size: 15.5px;
+  }
+  .bp-cs .bp-static .bp-side {
+    left: 12px;
+  }
+  .bp-cs .bp-interactive .bp-side {
+    right: 10px;
+  }
+  .bp-cs :is(.bp-tip, .bp-tip-right .bp-tip) {
+    top: 50px;
+    left: auto;
+    right: 6px;
+    min-width: 0;
+    /* Clear of the wall, wherever that stands, until there's no room left. */
+    max-width: max(130px, 100% - var(--w) - var(--wall) / 2 - 12px);
+    padding: 6px 8px 7px;
+    font-size: 14.5px;
+    line-height: 1.4;
+    white-space: normal;
+    transform: none;
+  }
+  .bp-cs .bp-tip span {
+    gap: 6px;
+  }
+  .bp-cs .bp-tip i {
+    flex: none;
+  }
+  .bp-cs .bp-tip em {
+    padding-left: 6px;
+  }
+}
+@container bp-room (max-width: 559px) {
+  /* Doors in one column, and the questions two by two. */
+  .bp-cs .bp-door {
+    display: block;
+    text-align: center;
+  }
+  .bp-cs .bp-door svg text {
+    font-size: 18.5px;
+  }
+  .bp-cs .bp-door h3 {
+    margin-top: 24px;
+  }
+  .bp-cs .bp-leaf rect {
+    x: 153px;
+    width: 60px;
+  }
+  .bp-cs .bp-questions li {
+    grid-column: span 3;
+  }
+  .bp-cs .bp-halls .bp-hall-plan text:not(.bp-clock) {
+    font-size: 28px;
+  }
+  .bp-cs .bp-halls .bp-hall-plan .bp-clock {
+    font-size: 34px;
+  }
+  .bp-cs .bp-hold rect {
+    x: -46px;
+    y: -72px;
+    width: 92px;
+    height: 512px;
+  }
+  .bp-cs .bp-hold-grip {
+    transform: translateY(-32px) scale(1.4);
+  }
+  /* What the windows mean, instead of a heading for each count. */
+  .bp-cs .bp-tower {
+    /* Counts are set to the right, so the first needs no space before it. */
+    --columns: 19px 27px 27px;
+    margin-top: 104px;
+  }
+  .bp-cs .bp-tower-columns {
+    left: 0;
+    right: 0;
+    top: -74px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    height: 24px;
+    color: var(--ink);
+  }
+  .bp-cs .bp-tower-columns span::before {
+    content: '';
+    display: inline-block;
+    width: 11px;
+    height: 14px;
+    margin-right: 7px;
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+    vertical-align: -2px;
+  }
+  .bp-cs .bp-tower-columns span:first-child::before {
+    background: repeating-linear-gradient(135deg, var(--ink) 0 1.5px, transparent 1.5px 5px);
+  }
+  .bp-cs .bp-tower-columns span:last-child::before {
+    background: var(--ink);
+  }
+  .bp-cs .bp-tower li {
+    padding-inline: 8px;
+  }
+}
+@container bp-room (max-width: 519px) {
+  .bp-cs .bp-study-plan + .bp-row p {
+    min-height: 3lh;
+  }
+  .bp-cs :is(.bp-measure-head, .bp-measure-plan) {
+    --head-h: 179px;
+  }
+}
+/* The scatter plot shrinks with the phone, and its text doesn't: 14.5px, in the drawing's units. */
+@container bp-room (max-width: 418px) {
+  .bp-cs .bp-ask > p:last-child {
+    min-height: 3lh;
+  }
+  .bp-cs :is(.bp-verdict, .bp-affordance) .bp-fine {
+    min-height: 2lh;
+  }
+  .bp-cs .bp-scatter {
+    font-size: 17.5px;
+  }
+}
+@container bp-room (max-width: 345px) {
+  .bp-cs :is(.bp-measure-head, .bp-measure-plan) {
+    --head-h: 207px;
+  }
+  .bp-cs .bp-scatter {
+    font-size: 19.6px;
+  }
+  /* Six years side by side don't fit over their columns, so they stand on end. */
+  .bp-cs .bp-heatmap {
+    height: 330px;
+  }
+  .bp-cs .bp-heatmap b {
+    justify-self: center;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    line-height: 1;
+  }
+  .bp-cs .bp-heatmap > div {
+    top: 46px;
+  }
+}
+@container bp-room (max-width: 370px) {
+  .bp-cs .bp-score {
+    min-height: 125px;
+  }
+}
+/* The smallest phones. */
+@container bp-room (max-width: 335px) {
+  .bp-cs .bp-chart--phone text {
+    font-size: 16px;
+  }
+  .bp-cs .bp-side {
+    font-size: 14.5px;
+  }
+  .bp-cs .bp-static .bp-side {
+    left: 9px;
+  }
+  .bp-cs :is(.bp-tip, .bp-tip-right .bp-tip) {
+    right: 4px;
+    max-width: calc(100% - var(--w) - var(--wall) / 2 - 7px);
+    /* Clear of the 100% under it. */
+    top: 46px;
+    padding: 5px;
+    line-height: 1.3;
+  }
+  .bp-cs .bp-tip span {
+    gap: 4px;
+  }
+  .bp-cs .bp-tip em {
+    padding-left: 3px;
+  }
+}
+@container bp-room (max-width: 300px) {
+  .bp-cs .bp-study-plan + .bp-row p {
+    min-height: 4lh;
+  }
+  .bp-cs .bp-ask > p:last-child {
+    min-height: 4lh;
+  }
+  .bp-cs .bp-key p {
+    min-height: 2lh;
+  }
+  .bp-cs .bp-scatter {
+    font-size: 21.7px;
+  }
+  /* Room for the longest names on two lines. */
+  .bp-cs .bp-tower {
+    --floor-h: 66px;
+  }
+  .bp-cs .bp-tower li {
+    padding-inline: 6px;
+  }
+  .bp-cs .bp-tower li > button {
+    align-self: center;
+    line-height: 1.2;
+  }
+}
+@container bp-room (max-width: 290px) {
+  .bp-cs .bp-chart--phone text {
+    font-size: 17px;
+  }
+  .bp-cs .bp-static .bp-side {
+    width: min-content;
+    line-height: 1.15;
+  }
+}
+@container bp-room (max-width: 270px) {
+  .bp-cs :is(.bp-measure-head, .bp-measure-plan) {
+    --head-h: 267px;
+  }
+  .bp-cs .bp-tower {
+    --columns: 17px 25px 25px;
+  }
+  .bp-cs .bp-tower li > b {
+    font-size: 14.5px;
+  }
+  .bp-cs .bp-tower li > button {
+    font-size: 15px;
+  }
+  .bp-cs .bp-tower-columns {
+    justify-content: space-between;
+    gap: 0;
+    white-space: nowrap;
+  }
+  .bp-cs .bp-tower-columns span::before {
+    margin-right: 5px;
+  }
+  .bp-cs .bp-findings {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .bp-cs .bp-findings b {
+    display: inline;
+  }
+  .bp-cs .bp-scatter {
+    font-size: 25px;
+  }
+  .bp-cs .bp-door svg text {
+    font-size: 21.5px;
+    letter-spacing: -0.035em;
+  }
+  .bp-cs .bp-halls .bp-hall-plan text:not(.bp-clock) {
+    font-size: 32px;
+    letter-spacing: -0.03em;
   }
 }

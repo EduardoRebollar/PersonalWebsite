@@ -1,7 +1,7 @@
 import { gsap } from 'gsap';
 import { FIRST_YEAR, LAST_YEAR } from '@/content/data/interactivity/dtp3Coverage';
 import { prefersReducedMotion } from '@/lib/motion';
-import { PLOT, countryLines, linePath, xOf, yearAt } from './chartMath';
+import { SHEETS, SHEET_NAMES, alongPlot, countryLines, linePath, xOf, yearAt, type Sheet, type SheetName } from './chartMath';
 
 const ZOOM_S = 0.26;
 /** The tooltip is about 234px wide and stands 16px from its line. */
@@ -10,6 +10,12 @@ const TIP_ROOM = 250;
 const TIP_TURNS_AFTER = 2008;
 /** Half of the 16px wall. */
 const HALF_WALL = 8;
+
+/** The one of the chart's sheets that casestudy.css shows. It says which in `--sheet`. */
+function sheetOn(live: HTMLElement): Sheet {
+  const now = getComputedStyle(live).getPropertyValue('--sheet').trim();
+  return SHEETS[SHEET_NAMES.find((name) => name === now) ?? 'wide'];
+}
 
 const lineOf = new Map(countryLines.map((line) => [line.country, line]));
 
@@ -81,15 +87,18 @@ export class ZoomEngine {
     if (!this.live) return LAST_YEAR;
     const { left, width } = this.live.getBoundingClientRect();
     const { from } = this.view;
-    const year = Math.round(yearAt(((clientX - left) / width) * PLOT.width, from));
+    const sheet = sheetOn(this.live);
+    const year = Math.round(yearAt(((clientX - left) / width) * sheet.width, from, sheet));
     return gsap.utils.clamp(Math.ceil(from), LAST_YEAR, year);
   }
 
   /** The nearest year that's on the interactive side of the wall. */
   nearestShowing(year: number): number {
+    if (!this.live) return year;
     const { from } = this.view;
-    const edge = (this.wall / 100) * PLOT.width + HALF_WALL;
-    const first = Math.min(LAST_YEAR, Math.ceil(Math.max(from, yearAt(edge, from))));
+    const sheet = sheetOn(this.live);
+    const edge = (this.wall / 100) * sheet.width + HALF_WALL;
+    const first = Math.min(LAST_YEAR, Math.ceil(Math.max(from, yearAt(edge, from, sheet))));
     return gsap.utils.clamp(first, LAST_YEAR, year);
   }
 
@@ -102,14 +111,17 @@ export class ZoomEngine {
     if (!this.live) return;
     const { from } = this.view;
     this.placeTip();
-    this.live.querySelectorAll<SVGPathElement>('[data-line]').forEach((path) => {
-      const line = lineOf.get(path.dataset.line ?? '');
-      if (line) path.setAttribute('d', linePath(line, from));
-    });
-    this.live.querySelectorAll<SVGTextElement>('[data-tick]').forEach((label) => {
-      const year = Number(label.dataset.tick);
-      label.setAttribute('x', xOf(year, from).toFixed(1));
-      label.setAttribute('visibility', year < from ? 'hidden' : 'visible');
+    this.live.querySelectorAll<SVGSVGElement>('[data-sheet]').forEach((plot) => {
+      const sheet = SHEETS[plot.dataset.sheet as SheetName];
+      plot.querySelectorAll<SVGPathElement>('[data-line]').forEach((path) => {
+        const line = lineOf.get(path.dataset.line ?? '');
+        if (line) path.setAttribute('d', linePath(line, from, sheet));
+      });
+      plot.querySelectorAll<SVGTextElement>('[data-tick]').forEach((label) => {
+        const year = Number(label.dataset.tick);
+        label.setAttribute('x', xOf(year, from, sheet).toFixed(1));
+        label.setAttribute('visibility', year < from ? 'hidden' : 'visible');
+      });
     });
   }
 
@@ -121,10 +133,11 @@ export class ZoomEngine {
   private placeTip(): void {
     const { live, year } = this;
     if (!live || year === null) return;
-    const x = xOf(year, this.view.from);
-    const roomOnTheLeft = (x / PLOT.width - this.wall / 100) * live.clientWidth - HALF_WALL;
+    const { from } = this.view;
+    const sheet = sheetOn(live);
+    const roomOnTheLeft = (xOf(year, from, sheet) / sheet.width - this.wall / 100) * live.clientWidth - HALF_WALL;
     const isBehindWall = roomOnTheLeft < 0;
-    live.style.setProperty('--at', x.toFixed(1));
+    live.style.setProperty('--at', alongPlot(year, from).toFixed(4));
     live.classList.toggle('bp-tip-right', !isBehindWall && (year <= TIP_TURNS_AFTER || roomOnTheLeft < TIP_ROOM));
   }
 }

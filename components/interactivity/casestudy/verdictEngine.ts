@@ -2,8 +2,9 @@ import { gsap } from 'gsap';
 import { prefersReducedMotion } from '@/lib/motion';
 import { Crowd } from './crowd';
 import { facingOf } from './floorPlan';
+import { forgetNarrow, layoutOf, watchLayout, type Layout } from './layout';
 import { SHARE, playOnce } from './scrollTrigger';
-import { PERSON_SIZE, PLAN, WALLS, drawingOrder, isFilledIn, spotsBy, type Sorting } from './verdictPlan';
+import { PERSON_SIZE, SHAPES, WALLS, drawingOrder, isFilledIn, spotsIn, type Sorting } from './verdictPlan';
 
 /** Time to read what people said before the scores come in. */
 const FIRST_SORT_WAIT_S = 1.7;
@@ -17,7 +18,7 @@ const COLORS_AFTER_S = 0.05;
 const WALL_S = 1;
 const WALL_COMES_AFTER_S = 0.5;
 /** Out of sight, past the outer wall. */
-export const WALL_AWAY = PLAN.width + 14;
+export const wallAway = (layout: Layout): number => SHAPES[layout].width + 14;
 
 /**
  * Sorts the crowd by what people said, or by what they scored: everyone walks
@@ -29,9 +30,10 @@ export const WALL_AWAY = PLAN.width + 14;
  */
 export class VerdictEngine {
   private readonly crowd = new Crowd(PERSON_SIZE);
+  private layout: Layout = 'wide';
   private sorting: Sorting = 'said';
   /** Everyone in the order they're drawn in now. */
-  private drawn = drawingOrder('said');
+  private drawn = drawingOrder('said', 'wide');
   /** How far in the second wall is, from 0 to 1. */
   private readonly wall = { in: 0 };
   private wallEl: Element | null = null;
@@ -40,11 +42,12 @@ export class VerdictEngine {
   private ctx: gsap.Context | null = null;
   private sliding: gsap.core.Tween | null = null;
   private coloring: gsap.core.Tween | null = null;
+  private stopWatching: (() => void) | null = null;
   private stopTrigger: (() => void) | null = null;
   private firstSort: gsap.core.Tween | null = null;
 
   /** `plan` holds the drawing, with the people in the order `verdictPlan.ts` lists them. */
-  attach(plan: SVGSVGElement, onSort: (sorting: Sorting) => void): void {
+  attach(plan: HTMLElement, onSort: (sorting: Sorting) => void): void {
     const inOrder = plan.querySelectorAll<SVGGElement>('.bp-p');
     // Numbered by person from here on, not by place in the drawing.
     const people: SVGGElement[] = [];
@@ -54,10 +57,10 @@ export class VerdictEngine {
     this.onSort = onSort;
     this.ctx = gsap.context(() => {});
     this.crowd.attach(people);
-    spotsBy[this.sorting].forEach((spot, person) => this.crowd.place(person, spot, 'st', facingOf(person)));
-    this.colorEveryone();
-    this.wall.in = this.wallBelongs();
-    this.drawWall();
+    this.layIn(layoutOf(plan));
+    this.stopWatching = watchLayout(plan, (layout) => {
+      if (layout !== this.layout) this.layIn(layout);
+    });
     if (prefersReducedMotion()) return;
     this.stopTrigger = playOnce(plan, SHARE.verdict, () =>
       this.ctx?.add(() => {
@@ -68,6 +71,8 @@ export class VerdictEngine {
 
   detach(): void {
     this.cancelFirstSort();
+    this.stopWatching?.();
+    this.stopWatching = null;
     this.sliding?.kill();
     this.coloring?.kill();
     this.sliding = this.coloring = null;
@@ -79,15 +84,28 @@ export class VerdictEngine {
     this.people = [];
   }
 
+  /** Puts everything in its place in one of the two layouts, at once. */
+  private layIn(layout: Layout): void {
+    this.layout = layout;
+    this.stack();
+    spotsIn[layout][this.sorting].forEach((spot, person) => this.crowd.place(person, spot, 'st', facingOf(person)));
+    this.settle();
+  }
+
+  /** People in front are drawn in front. */
+  private stack(): void {
+    const spots = spotsIn[this.layout][this.sorting];
+    this.drawn = drawingOrder(this.sorting, this.layout);
+    this.crowd.stack((person) => spots[person]![1]);
+  }
+
   sortBy(sorting: Sorting): void {
     this.cancelFirstSort();
     if (sorting === this.sorting) return;
     this.sorting = sorting;
     this.onSort?.(sorting);
-    const spots = spotsBy[sorting];
-    this.drawn = drawingOrder(sorting);
-    this.crowd.stack((person) => spots[person]![1]);
-    spots.forEach((spot, person) => {
+    this.stack();
+    spotsIn[this.layout][sorting].forEach((spot, person) => {
       const far = Math.abs(spot[0] - this.crowd.whereIs(person)[0]);
       this.crowd.walk(person, {
         stops: [spot],
@@ -100,16 +118,23 @@ export class VerdictEngine {
     this.change();
   }
 
-  /** The colors and the wall. */
-  private change(): void {
+  /** The colors and the wall as they belong, at once. */
+  private settle(): void {
     this.sliding?.kill();
     this.coloring?.kill();
+    this.colorEveryone();
+    this.wall.in = this.wallBelongs();
+    this.drawWall();
+  }
+
+  /** The colors and the wall. */
+  private change(): void {
     if (prefersReducedMotion()) {
-      this.colorEveryone();
-      this.wall.in = this.wallBelongs();
-      this.drawWall();
+      this.settle();
       return;
     }
+    this.sliding?.kill();
+    this.coloring?.kill();
     this.ctx?.add(() => {
       this.coloring = gsap.delayedCall(COLORS_AFTER_S, () => this.colorEveryone());
       this.sliding = gsap.to(this.wall, {
@@ -131,9 +156,12 @@ export class VerdictEngine {
   }
 
   private drawWall(): void {
-    const x = WALL_AWAY - (WALL_AWAY - WALLS.higher) * this.wall.in;
-    this.wallEl?.setAttribute('transform', `translate(${x.toFixed(1)} 0)`);
-    this.wallEl?.setAttribute('opacity', this.wall.in > 0 ? '1' : '0');
+    if (!this.wallEl) return;
+    const away = wallAway(this.layout);
+    const x = away - (away - WALLS[this.layout].higher) * this.wall.in;
+    forgetNarrow(this.wallEl);
+    this.wallEl.setAttribute('transform', `translate(${x.toFixed(1)} 0)`);
+    this.wallEl.setAttribute('opacity', this.wall.in > 0 ? '1' : '0');
   }
 
   private cancelFirstSort(): void {

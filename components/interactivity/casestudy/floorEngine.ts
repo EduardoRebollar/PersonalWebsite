@@ -2,17 +2,21 @@ import { gsap } from 'gsap';
 import { prefersReducedMotion } from '@/lib/motion';
 import { Crowd } from './crowd';
 import {
+  COUNT_Y,
   PERSON_SIZE,
-  PLAN,
+  SHAPES,
   drawingOrder,
   facingOf,
+  floorsIn,
   giveWay,
   pushBehind,
   pushed,
   pushedWalls,
   wayTo,
+  roomTransform,
   type Floor,
 } from './floorPlan';
+import { forgetNarrow, layoutOf, watchLayout, type Layout } from './layout';
 
 /** A new measure: the walls slide to their places while the doors stand open. */
 const WALLS_S = 0.8;
@@ -28,8 +32,6 @@ const COLORS_AFTER_S = 0.05;
 const HOME_S = 1.2;
 const AFTER_DRAG_S = 0.2;
 const AFTER_KEY_S = 0.7;
-/** One press of an arrow key, in units of the plan. */
-const KEY_PUSH = 60;
 /** How far a pushed person slides per radian of stride. */
 const SHUFFLE = 13;
 /** A middle room thinner than this is only there while the walls slide. */
@@ -38,8 +40,6 @@ const GLIDE = 'power2.inOut';
 
 /** How far the drawing reaches past the plan on both sides together, for the outer walls. */
 export const OUTER_WALLS = 32;
-/** The count in the middle room stands this far from its wall. */
-export const COUNT_INSET = 18;
 
 /** What the engine moves. MeasureFloor draws all of it. */
 const partsOf = (svg: SVGSVGElement) => {
@@ -74,6 +74,8 @@ const partsOf = (svg: SVGSVGElement) => {
  */
 export class FloorEngine {
   private readonly crowd = new Crowd(PERSON_SIZE);
+  private layout: Layout = 'wide';
+  private floor: Floor;
   private walls: { same: number; interactive: number };
   private readonly push = { by: 0 };
   /** Everyone in the order they're drawn in now. */
@@ -86,11 +88,13 @@ export class FloorEngine {
   private ctx: gsap.Context | null = null;
   private change: gsap.core.Timeline | null = null;
   private homing: gsap.core.Tween | null = null;
+  private stopWatching: (() => void) | null = null;
 
-  /** The server draws `floor`, with the people in its drawing order. */
-  constructor(private floor: Floor) {
-    this.walls = { ...floor.walls };
-    this.drawn = drawingOrder(floor);
+  /** The server draws floor `now` in the wide layout, with the people in its drawing order. */
+  constructor(private now: number) {
+    this.floor = floorsIn.wide[now]!;
+    this.walls = { ...this.floor.walls };
+    this.drawn = drawingOrder(this.floor);
   }
 
   attach(svg: SVGSVGElement): void {
@@ -103,38 +107,35 @@ export class FloorEngine {
     this.crowd.attach(people, (el, [x], person) => {
       if (this.crossing.has(person)) el.classList.toggle('on', x > this.wallsNow().interactive);
     });
-    this.walls = { ...this.floor.walls };
-    this.push.by = 0;
-    this.floor.spots.forEach(({ at }, person) => this.crowd.place(person, at, 'st', facingOf(person)));
-    this.colorEveryone();
-    this.drawWalls();
+    this.layIn(layoutOf(svg));
+    this.stopWatching = watchLayout(svg, (layout) => {
+      if (layout !== this.layout) this.layIn(layout);
+    });
   }
 
   detach(): void {
-    this.change?.kill();
-    this.homing?.kill();
-    this.change = this.homing = null;
-    this.crossing.clear();
-    this.grip = null;
+    this.stopWatching?.();
+    this.stopWatching = null;
+    this.standStill();
     this.crowd.detach();
     this.ctx?.revert();
     this.ctx = null;
-    this.parts?.svg.classList.remove('open');
     this.parts = null;
   }
 
   /** Rearranges everything for another measure, from wherever it is now. */
-  show(floor: Floor): void {
-    if (floor === this.floor) return;
+  show(now: number): void {
+    if (now === this.now) return;
     this.homing?.kill();
     this.grip = null;
     this.walls = this.wallsNow();
     this.push.by = 0;
-    this.floor = floor;
+    this.now = now;
+    this.floor = floorsIn[this.layout][now]!;
     if (!this.parts) return;
 
-    this.drawn = drawingOrder(floor);
-    this.crowd.stack((person) => floor.spots[person]!.at[1]);
+    const { floor } = this;
+    this.stack();
     this.crossing.clear();
     floor.spots.forEach((_, person) => this.sendHome(person));
     this.slideWalls();
@@ -158,11 +159,41 @@ export class FloorEngine {
   /** One arrow key: -1 is left, 1 is right. */
   step(way: -1 | 1): void {
     this.homing?.kill();
-    this.pushTo(giveWay(this.floor, pushBehind(this.floor, this.push.by) + way * KEY_PUSH));
+    this.pushTo(giveWay(this.floor, pushBehind(this.floor, this.push.by) + way * this.floor.shape.keyPush));
     this.pushBack(AFTER_KEY_S);
   }
 
+  /** Puts everything in its place in one of the two layouts, at once. */
+  private layIn(layout: Layout): void {
+    this.standStill();
+    this.layout = layout;
+    this.floor = floorsIn[layout][this.now]!;
+    this.walls = { ...this.floor.walls };
+    this.push.by = 0;
+    this.stack();
+    this.floor.spots.forEach(({ at }, person) => this.crowd.place(person, at, 'st', facingOf(person)));
+    this.colorEveryone();
+    this.drawWalls();
+  }
+
+  /** Drops the wall and whatever was still moving. */
+  private standStill(): void {
+    this.change?.kill();
+    this.homing?.kill();
+    this.change = this.homing = null;
+    this.crossing.clear();
+    this.grip = null;
+    this.parts?.svg.classList.remove('open');
+  }
+
   /* ---- The people ------------------------------------------------------------------ */
+
+  /** People in front are drawn in front. */
+  private stack(): void {
+    const { floor } = this;
+    this.drawn = drawingOrder(floor);
+    this.crowd.stack((person) => floor.spots[person]!.at[1]);
+  }
 
   /** Walks someone to their place on the floor. */
   private sendHome(person: number): void {
@@ -263,26 +294,23 @@ export class FloorEngine {
   private drawWalls(): void {
     if (!this.parts) return;
     const { sameRoom, interactiveRoom, sameWall, interactiveWall, sameCount, handle } = this.parts;
+    [sameRoom, interactiveRoom, sameWall, interactiveWall, sameCount, handle].forEach(forgetNarrow);
     const { same, interactive } = this.wallsNow();
-    // Each room is drawn to the end of the plan, and the next one covers the rest.
-    const room = (el: Element, from: number) => {
-      el.setAttribute('x', from.toFixed(1));
-      el.setAttribute('width', (PLAN.width - from).toFixed(1));
-    };
-    const move = (el: Element) => el.setAttribute('transform', `translate(${interactive.toFixed(1)} 0)`);
-    room(sameRoom, same);
-    room(interactiveRoom, interactive);
-    sameWall.setAttribute('transform', `translate(${same.toFixed(1)} 0)`);
+    const { countAt } = this.floor.shape;
+    const move = (el: Element, x: number, y = 0) => el.setAttribute('transform', `translate(${x.toFixed(1)} ${y})`);
+    sameRoom.setAttribute('transform', roomTransform(same, this.floor.shape));
+    interactiveRoom.setAttribute('transform', roomTransform(interactive, this.floor.shape));
+    move(sameWall, same);
     sameWall.setAttribute('opacity', same > A_ROOM && interactive - same > A_ROOM ? '1' : '0');
-    move(interactiveWall);
-    move(handle);
-    sameCount.setAttribute('x', (same + COUNT_INSET).toFixed(1));
+    move(interactiveWall, interactive);
+    move(handle, interactive);
+    move(sameCount, same + countAt.same, COUNT_Y);
   }
 
-  /** The pointer's place in units of the plan. */
+  /** The pointer's place in units of the plan. In either layout, the drawing is as wide as the wide plan. */
   private unitsAt(clientX: number): number {
     if (!this.parts) return 0;
     const { left, width } = this.parts.svg.getBoundingClientRect();
-    return ((clientX - left) / width) * (PLAN.width + OUTER_WALLS);
+    return ((clientX - left) / width) * (SHAPES.wide.width + OUTER_WALLS);
   }
 }

@@ -1,8 +1,8 @@
 import { facingOf } from './floorPlan';
 import { Person } from './People';
-import { placeTransform } from './stride';
+import { placeStyle, placeTransform } from './stride';
 import { VerdictExplorer } from './VerdictExplorer';
-import { PERSON_SIZE, drawingOrder, isFilledIn, spotsBy } from './verdictPlan';
+import { PERSON_SIZE, drawingOrder, isFilledIn, spotsIn } from './verdictPlan';
 
 /**
  * What people said about their accuracy against what they scored. The same 24
@@ -11,12 +11,13 @@ import { PERSON_SIZE, drawingOrder, isFilledIn, spotsBy } from './verdictPlan';
 export function Verdict() {
   return (
     <VerdictExplorer>
-      {drawingOrder('said').map((k) => (
+      {drawingOrder('said', 'wide').map((k) => (
         <Person
           key={k}
           k={k}
           on={isFilledIn('said', k)}
-          transform={placeTransform(spotsBy.said[k]!, PERSON_SIZE, facingOf(k))}
+          transform={placeTransform(spotsIn.wide.said[k]!, PERSON_SIZE, facingOf(k))}
+          narrow={placeStyle(spotsIn.narrow.said[k]!, PERSON_SIZE, facingOf(k))}
         />
       ))}
     </VerdictExplorer>

@@ -23,9 +23,9 @@ function Tag({ version }: { version: 'static' | 'interactive' }) {
  * title is drawn in both versions with a wall between them, and the dimension
  * line above measures how much of each is showing.
  *
- * Each side's caption stands inside it, or below the box on a phone, where
- * there's no room. Both are in the HTML and casestudy.css shows one, so screen
- * readers get one too.
+ * Each side's caption stands inside it, or below the box where the box is too
+ * low, on small tablets and phones. Both are in the HTML and casestudy.css shows
+ * one, so screen readers get one too.
  */
 export function Entrance() {
   return (

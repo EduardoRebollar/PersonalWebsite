@@ -1,15 +1,27 @@
 import { askedAbout, roomAnchor, studyDesign } from '@/content/data/interactivity/caseStudy';
 import { dtp3Coverage } from '@/content/data/interactivity/dtp3Coverage';
 import { seriesPath } from './chartMath';
+import { LAYOUTS, narrowPlace, type Layout } from './layout';
 import { Person } from './People';
 import { PlanWalls } from './plan';
 import { RoomHead } from './RoomHead';
-import { DESKS, OPENING, PERSON_SIZE, PLAN, people, seatAt, seatsIn, type Version } from './seating';
-import { placeTransform, type Pose } from './stride';
+import { DESKS, PERSON_SIZE, PLANS, ROOM, people, seatAt, seatsIn, type Version } from './seating';
+import { placeStyle, placeTransform, type Pose } from './stride';
 import { VersionSwap } from './VersionSwap';
 
-const { width: W, height: H } = PLAN;
-const WALLS = `M0 0H${W}V${H}H0ZM${W / 2} 0V${OPENING.from}M${W / 2} ${OPENING.to}V${H}`;
+const { width: W, height: H } = PLANS.wide;
+
+/** The outer walls, and the one between the rooms with its opening. */
+function wallsIn(layout: Layout): string {
+  const { width, height, opening } = PLANS[layout];
+  const outer = `M0 0H${width}V${height}H0Z`;
+  return layout === 'wide'
+    ? `${outer}M${ROOM.width} 0V${opening.from}M${ROOM.width} ${opening.to}V${height}`
+    : `${outer}M0 ${ROOM.height}H${opening.from}M${opening.to} ${ROOM.height}H${width}`;
+}
+
+/** The same point as a CSS transform. */
+const shift = ([x, y]: readonly [number, number]): string => `translate(${x}px, ${y}px)`;
 
 const VERSIONS: readonly Version[] = ['static', 'interactive'];
 const SIT_AND_WALK: readonly Pose[] = ['sd', 'si'];
@@ -45,9 +57,13 @@ function Screens() {
 }
 
 function Desk({ version, desk }: { version: Version; desk: number }) {
-  const [x, y] = seatAt(version, desk);
+  const [x, y] = seatAt(version, desk, 'wide');
   return (
-    <g className={`bp-desk bp-desk--${version}`} transform={`translate(${x} ${y})`}>
+    <g
+      className={`bp-desk bp-desk--${version}`}
+      transform={`translate(${x} ${y})`}
+      style={narrowPlace(shift(seatAt(version, desk, 'narrow')))}
+    >
       <path d="M-47 -44V-10M47 -44V-10" />
       <rect x="-52" y="-57" width="104" height="13" />
       <rect x="-32" y="-112" width="64" height="44" rx="2" />
@@ -59,10 +75,12 @@ function Desk({ version, desk }: { version: Version; desk: number }) {
 
 /**
  * 2. Study design: everyone used both versions, half of them starting with
- * each. All 24 people sit at the version they really started with.
+ * each. All 24 people sit at the version they really started with. On a phone
+ * the interactive room stands under the static one instead of beside it.
  */
 export function StudyDesign() {
-  const seats = seatsIn(1);
+  const seats = seatsIn(1, 'wide');
+  const narrowSeats = seatsIn(1, 'narrow');
   return (
     <section id={roomAnchor('both')} className="bp-room" aria-labelledby="bp-study-design">
       <RoomHead id="bp-study-design" heading={studyDesign.heading} text={studyDesign.text} />
@@ -74,14 +92,24 @@ export function StudyDesign() {
           aria-label={studyDesign.drawingLabel}
         >
           <Screens />
-          <rect className="bp-fill-static" width={W / 2} height={H} />
-          <rect className="bp-fill-interactive" x={W / 2} width={W / 2} height={H} />
+          <rect className="bp-fill-static" width={ROOM.width} height={ROOM.height} />
+          <rect
+            className="bp-fill-interactive"
+            width={ROOM.width}
+            height={ROOM.height}
+            transform={`translate(${ROOM.width} 0)`}
+            style={narrowPlace(shift(PLANS.narrow.interactiveAt))}
+          />
           {VERSIONS.map((version) =>
             Array.from({ length: DESKS }, (_, desk) => (
               <Desk key={`${version}-${desk}`} version={version} desk={desk} />
             )),
           )}
-          <PlanWalls d={WALLS} />
+          {LAYOUTS.map((layout) => (
+            <g key={layout} className={`bp-when-${layout}`}>
+              <PlanWalls d={wallsIn(layout)} />
+            </g>
+          ))}
           <g>
             {people.map((k, i) => {
               const { at, version } = seats[i]!;
@@ -93,6 +121,7 @@ export function StudyDesign() {
                   pose="si"
                   views={SIT_AND_WALK}
                   transform={placeTransform(at, PERSON_SIZE)}
+                  narrow={placeStyle(narrowSeats[i]!.at, PERSON_SIZE)}
                 />
               );
             })}

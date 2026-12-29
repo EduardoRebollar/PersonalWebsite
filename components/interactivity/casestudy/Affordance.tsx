@@ -7,7 +7,9 @@ export function Affordance() {
     <div className="bp-affordance">
       <div>
         <h2>{affordance.heading}</h2>
-        <p>{affordance.text}</p>
+        <p>
+          {affordance.text} <span className="bp-divided">{affordance.drag}</span>
+        </p>
       </div>
       <KeyComparison />
     </div>

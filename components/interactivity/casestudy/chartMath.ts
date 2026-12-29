@@ -42,8 +42,71 @@ export function spread<T extends { y: number }>(
 
 /* ---- The line chart ------------------------------------------------------------- */
 
-/** The drawing's size, and the lines the plot sits between. It fills the room from wall to wall. */
-export const PLOT = { width: 1280, height: 610, left: 214, right: 1066, top: 62, bottom: 556 } as const;
+export type Sheet = {
+  /** The drawing's size, and the lines the plot sits between. */
+  width: number;
+  height: number;
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+  /** The percent labels stand this far from the drawing's edge, and the years this far from its bottom. */
+  labelsIn: number;
+  labelsUp: number;
+  /** Years between two labels: usually, and once fewer than 20 years are showing. */
+  steps: readonly [usually: number, zoomedIn: number];
+  /** Every line's name at its end. Where they don't fit, the country buttons are the color key. */
+  hasNames: boolean;
+};
+
+export type SheetName = 'wide' | 'middle' | 'phone';
+
+/**
+ * The chart fills the room from wall to wall, and is drawn three times, each on
+ * a sheet close to a width it's seen at, so its labels are never too small to
+ * read. casestudy.css shows one of them, and has the same measurements for the
+ * tooltip.
+ */
+export const SHEETS: Readonly<Record<SheetName, Sheet>> = {
+  wide: {
+    width: 1280,
+    height: 610,
+    left: 214,
+    right: 1066,
+    top: 62,
+    bottom: 556,
+    labelsIn: 24,
+    labelsUp: 20,
+    steps: [5, 3],
+    hasNames: true,
+  },
+  middle: {
+    width: 840,
+    height: 500,
+    left: 216,
+    right: 624,
+    top: 62,
+    bottom: 446,
+    labelsIn: 12,
+    labelsUp: 20,
+    steps: [5, 3],
+    hasNames: true,
+  },
+  phone: {
+    width: 360,
+    height: 440,
+    left: 46,
+    right: 314,
+    top: 137,
+    bottom: 400,
+    labelsIn: 7,
+    labelsUp: 14,
+    steps: [10, 5],
+    hasNames: false,
+  },
+};
+
+export const SHEET_NAMES: readonly SheetName[] = ['wide', 'middle', 'phone'];
 
 /** A country keeps its color whatever else is showing. */
 const COLORS: Readonly<Record<string, string>> = {
@@ -70,26 +133,33 @@ export const countryLines: readonly CountryLine[] = dtp3Coverage.map(({ country,
   return { country, values, color };
 });
 
-export const yOf = (percent: number): number => PLOT.top + (1 - percent / 100) * (PLOT.bottom - PLOT.top);
+export const yOf = (percent: number, { top, bottom }: Sheet): number => top + (1 - percent / 100) * (bottom - top);
 
-/** Where a year stands when the plot starts at `from`. */
-export const xOf = (year: number, from: number): number =>
-  PLOT.left + ((year - from) / (LAST_YEAR - from)) * (PLOT.right - PLOT.left);
+/** How far along the plot a year stands, from 0 to 1, when the plot starts at `from`. */
+export const alongPlot = (year: number, from: number): number => (year - from) / (LAST_YEAR - from);
+
+/** Where a year stands on a sheet. */
+export const xOf = (year: number, from: number, { left, right }: Sheet): number =>
+  left + alongPlot(year, from) * (right - left);
 
 /** The other way round: the year at `x`, between whole years too. */
-export const yearAt = (x: number, from: number): number =>
-  from + ((x - PLOT.left) / (PLOT.right - PLOT.left)) * (LAST_YEAR - from);
+export const yearAt = (x: number, from: number, { left, right }: Sheet): number =>
+  from + ((x - left) / (right - left)) * (LAST_YEAR - from);
 
 /** A country's line. Years before `from` run off to the left, where the plot is clipped. */
-export const linePath = ({ values }: CountryLine, from: number): string =>
-  seriesPath(values, (i) => xOf(FIRST_YEAR + i, from), yOf);
+export const linePath = ({ values }: CountryLine, from: number, sheet: Sheet): string =>
+  seriesPath(
+    values,
+    (i) => xOf(FIRST_YEAR + i, from, sheet),
+    (percent) => yOf(percent, sheet),
+  );
 
 /** A country's percent in a year. */
 export const valueIn = ({ values }: CountryLine, year: number): number => values[year - FIRST_YEAR] ?? 0;
 
-/** The years under the plot: every fifth, or every third once fewer than 20 years are showing. */
-export function tickYears(from: number): number[] {
-  const step = LAST_YEAR - from < 20 ? 3 : 5;
+/** The years under the plot. */
+export function tickYears(from: number, { steps: [usually, zoomedIn] }: Sheet): number[] {
+  const step = LAST_YEAR - from < 20 ? zoomedIn : usually;
   const first = Math.ceil(from / step) * step;
   return Array.from({ length: Math.floor((LAST_YEAR - first) / step) + 1 }, (_, i) => first + i * step);
 }

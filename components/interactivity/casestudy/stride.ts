@@ -83,3 +83,7 @@ export const leanTransform = (degrees: number): string => `rotate(${degrees} ${H
 /** Stands a person on the plan, at `size` times full size. */
 export const placeTransform = ([x, y]: Point, size: number, facing: Facing = 1): string =>
   `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${size * facing} ${size})`;
+
+/** The same place for a stylesheet, where lengths have units. */
+export const placeStyle = ([x, y]: Point, size: number, facing: Facing = 1): string =>
+  `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${size * facing}, ${size})`;

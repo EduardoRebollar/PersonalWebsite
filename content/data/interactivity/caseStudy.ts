@@ -397,7 +397,9 @@ export const verdict = {
 
 export const affordance = {
   heading: 'Controls need a visible affordance',
-  text: 'Both keys work the same way. Only one looks clickable. Drag the divider to compare them.',
+  text: 'Both keys work the same way. Only one looks clickable.',
+  /** Not on a phone, where the two stand one over the other. */
+  drag: 'Drag the divider to compare them.',
   wallLabel: 'Drag to compare the color key in the study with a marked version',
   study: {
     lead: 'In the study',

@@ -23,6 +23,14 @@ export const SHARE = {
 
 /** Browser zoom can leave a fully visible element a hair under a ratio of 1. */
 const ALMOST = 0.99;
+/** How often a piece too tall for the screen is looked at on its way in, as a share of itself. */
+const LOOKS = Array.from({ length: 20 }, (_, i) => i / 20);
+
+/** `share` of the piece is on screen, or as much as would be if it were no taller than the screen. */
+function hasArrived({ intersectionRatio, intersectionRect, rootBounds }: IntersectionObserverEntry, share: number): boolean {
+  const screen = rootBounds?.height ?? window.innerHeight;
+  return intersectionRatio >= share || intersectionRect.height >= share * screen;
+}
 
 /**
  * Calls `play` once, when `share` of `el` is on screen, or at once if the page
@@ -31,14 +39,17 @@ const ALMOST = 0.99;
  */
 export function playOnce(el: Element, share: number, play: () => void): () => void {
   const threshold = Math.min(share, ALMOST);
+  // The observer always reports once at the start. A piece flung past later still plays on the way back.
+  let isOpening = true;
   const io = new IntersectionObserver(
     (entries) => {
-      const arrived = entries.some((e) => e.intersectionRatio >= threshold || e.boundingClientRect.bottom < 0);
-      if (!arrived) return;
+      const isPast = isOpening && entries.some((e) => e.boundingClientRect.bottom < 0);
+      isOpening = false;
+      if (!isPast && !entries.some((e) => hasArrived(e, threshold))) return;
       io.disconnect();
       play();
     },
-    { threshold },
+    { threshold: [...LOOKS.filter((look) => look < threshold), threshold] },
   );
   io.observe(el);
   return () => io.disconnect();

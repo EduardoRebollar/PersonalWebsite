@@ -1,6 +1,7 @@
 import { gsap } from 'gsap';
 import { prefersReducedMotion } from '@/lib/motion';
 import { walkingPace } from './ease';
+import { forgetNarrow } from './layout';
 import {
   STRIDE,
   footTransform,
@@ -109,19 +110,14 @@ export class Crowd {
   /** `size`: how large people are drawn, 1 being 100 units tall. */
   constructor(private readonly size: number) {}
 
-  /** `onMove` hears every step, to change a person as they cross into another room. */
+  /** `onMove` hears every step, to change a person as they cross into another room. Place everyone right after this. */
   attach(els: Iterable<SVGGElement>, onMove?: OnMove): void {
     this.ctx = gsap.context(() => {});
     this.onMove = onMove;
-    this.people = [...els].map((el, i) => ({
-      i,
-      el,
-      setStride: rig(el),
-      at: [0, 0],
-      facing: 1,
-      pose: null,
-      walk: null,
-    }));
+    this.people = [...els].map((el, i) => {
+      forgetNarrow(el);
+      return { i, el, setStride: rig(el), at: [0, 0], facing: 1, pose: null, walk: null };
+    });
   }
 
   detach(): void {
@@ -191,10 +187,12 @@ export class Crowd {
 
   /** People lower on the plan stand in front. `height` is how far down person `i` is, or will be. */
   stack(height: (i: number) => number): void {
-    this.people
+    const order = this.people
       .map(({ el }, i) => ({ el, height: height(i) }))
       .sort((a, b) => a.height - b.height)
-      .forEach(({ el }) => el.parentNode?.appendChild(el));
+      .map(({ el }) => el);
+    if (order.every((el, i) => i === 0 || order[i - 1]!.nextElementSibling === el)) return;
+    for (const el of order) el.parentNode?.appendChild(el);
   }
 
   private person(i: number): Walker {

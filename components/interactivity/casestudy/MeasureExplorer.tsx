@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { measuresSection } from '@/content/data/interactivity/caseStudy';
 import { prefersReducedMotion } from '@/lib/motion';
-import { OPENS_ON, floors } from './floorPlan';
+import { OPENS_ON, floorsIn } from './floorPlan';
 import { MeasureFloor } from './MeasureFloor';
 import { Tower } from './Tower';
 
@@ -14,7 +14,7 @@ import { Tower } from './Tower';
 export function MeasureExplorer({ children }: { children: ReactNode }) {
   const plan = useRef<HTMLDivElement>(null);
   const [now, setNow] = useState(OPENS_ON);
-  const floor = floors[now]!;
+  const { measure, counts } = floorsIn.wide[now]!;
 
   // A floor low in the building can be picked with the plan off screen, so bring it back into view.
   const showPlan = useCallback(() => {
@@ -24,12 +24,12 @@ export function MeasureExplorer({ children }: { children: ReactNode }) {
   return (
     <>
       <div className="bp-measure-head">
-        <h3>{floor.measure.name}</h3>
-        <p aria-live="polite">{measuresSection.counts(floor.counts)}</p>
-        <p className="bp-measure-def">{floor.measure.definition}</p>
+        <h3>{measure.name}</h3>
+        <p aria-live="polite">{measuresSection.counts(counts)}</p>
+        <p className="bp-measure-def">{measure.definition}</p>
       </div>
       <div ref={plan} className="bp-measure-plan">
-        <MeasureFloor floor={floor}>{children}</MeasureFloor>
+        <MeasureFloor now={now}>{children}</MeasureFloor>
       </div>
       <Tower now={now} onMove={setNow} onStop={showPlan} />
     </>

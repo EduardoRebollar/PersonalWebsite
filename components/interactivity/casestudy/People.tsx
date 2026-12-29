@@ -1,4 +1,5 @@
 import { cn } from '@/lib/cn';
+import { narrowPlace } from './layout';
 import { ARMS, HAIR, lookOf, type Look, type Tone } from './looks';
 import {
   footTransform,
@@ -263,14 +264,21 @@ type PersonProps = {
   /** The drawings this person will need. Each is a few dozen elements, so ask for no more. */
   views?: readonly Pose[];
   transform?: string;
+  /** Where they are in the narrow layout, for a drawing that has two. See layout.ts. */
+  narrow?: string;
 };
 
 const STAND_AND_WALK: readonly Pose[] = ['st', 'sd'];
 
-export function Person({ k, on, pose = 'st', views = STAND_AND_WALK, transform }: PersonProps) {
+export function Person({ k, on, pose = 'st', views = STAND_AND_WALK, transform, narrow }: PersonProps) {
   const look = lookOf(k);
   return (
-    <g className={cn('bp-p', on && 'on')} data-pose={pose} transform={transform}>
+    <g
+      className={cn('bp-p', on && 'on')}
+      data-pose={pose}
+      transform={transform}
+      style={narrow === undefined ? undefined : narrowPlace(narrow)}
+    >
       {views.includes('st') && <Standing look={look} />}
       {views.includes('sd') && <Side look={look} />}
       {views.includes('si') && <Seated look={look} />}

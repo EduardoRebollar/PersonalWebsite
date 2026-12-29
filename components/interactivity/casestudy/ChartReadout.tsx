@@ -10,14 +10,14 @@ import {
 } from 'react';
 import { FIRST_YEAR, LAST_YEAR } from '@/content/data/interactivity/dtp3Coverage';
 import { FADED } from './ChartPlot';
-import { PLOT, valueIn, xOf, yOf, type CountryLine } from './chartMath';
+import { SHEETS, SHEET_NAMES, alongPlot, valueIn, yOf, type CountryLine } from './chartMath';
 import { useIsoLayoutEffect } from './useIsoLayoutEffect';
 import type { ZoomEngine } from './zoomEngine';
 
 /** The year the tooltip stands on when the page opens. */
 const OPENS_ON = 2012;
 /** ZoomEngine keeps this up to date. React only sets it once. */
-const OPENS_AT = { '--at': xOf(OPENS_ON, FIRST_YEAR).toFixed(1) } as CSSProperties;
+const OPENS_AT = { '--at': alongPlot(OPENS_ON, FIRST_YEAR).toFixed(4) } as CSSProperties;
 
 type ChartReadoutProps = {
   engine: ZoomEngine;
@@ -101,20 +101,25 @@ export function ChartReadout({ engine, lines, from, focused, labelledBy, childre
       >
         {shown !== null && lines.length > 0 && (
           <>
-            <svg viewBox={`0 0 ${PLOT.width} ${PLOT.height}`} aria-hidden="true">
-              <g className="bp-cursor">
-                <path d={`M0 ${PLOT.top}V${PLOT.bottom}`} />
-                {values.map(({ line, value }) => (
-                  <circle
-                    key={line.country}
-                    cy={yOf(value)}
-                    r="6.5"
-                    fill={line.color}
-                    opacity={focused && focused !== line.country ? FADED : 1}
-                  />
-                ))}
-              </g>
-            </svg>
+            {SHEET_NAMES.map((name) => {
+              const { width, height, top, bottom } = SHEETS[name];
+              return (
+                <svg key={name} className={`bp-chart--${name}`} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+                  <g className="bp-cursor">
+                    <path d={`M0 ${top}V${bottom}`} />
+                    {values.map(({ line, value }) => (
+                      <circle
+                        key={line.country}
+                        cy={yOf(value, SHEETS[name])}
+                        r="6.5"
+                        fill={line.color}
+                        opacity={focused && focused !== line.country ? FADED : 1}
+                      />
+                    ))}
+                  </g>
+                </svg>
+              );
+            })}
             <div className="bp-tip">
               <b>{shown}</b>
               {ranked.map(({ line, value }) => (

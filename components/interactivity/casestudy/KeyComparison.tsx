@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { affordance, bandName } from '@/content/data/interactivity/caseStudy';
 import { bandOf, colorBands, scatterPlot } from '@/content/data/interactivity/studyCharts';
 import { cn } from '@/lib/cn';
+import { useLayout } from './useLayout';
 import { Wall } from './Wall';
 
 /** Where the wall between the two keys stands when the page opens, in percent from the left. */
@@ -21,15 +22,16 @@ const columnAt = (band: number): string => `${(((band + 0.5) / colorBands.length
 type KeyVersionProps = {
   version: 'study' | 'marked';
   picked: number | null;
+  /** Whether the keyboard stops at its buttons. */
+  isStop: boolean;
   onPick: (band: number) => void;
 };
 
 /**
  * One color key under its dots. Both versions work, but only the marked one
- * looks like it does. They lie on top of each other and do the same thing, so
- * the keyboard stops at one of them.
+ * looks like it does.
  */
-function KeyVersion({ version, picked, onPick }: KeyVersionProps) {
+function KeyVersion({ version, picked, isStop, onPick }: KeyVersionProps) {
   const { lead, text, label, note } = affordance[version];
   return (
     <div className={`bp-version bp-version--${version}`}>
@@ -55,7 +57,7 @@ function KeyVersion({ version, picked, onPick }: KeyVersionProps) {
           <button
             key={from}
             type="button"
-            tabIndex={version === 'marked' ? undefined : -1}
+            tabIndex={isStop ? undefined : -1}
             aria-label={bandName(band)}
             aria-pressed={picked === band}
             onClick={() => onPick(band)}
@@ -70,19 +72,26 @@ function KeyVersion({ version, picked, onPick }: KeyVersionProps) {
   );
 }
 
-/** The scatter plot's color key twice, with a wall between: as it was in the study, and marked as clickable. */
+/**
+ * The scatter plot's color key twice, as it was in the study and marked as
+ * clickable. They lie on top of each other with a wall between, and do the same
+ * thing, so the keyboard stops at one of them. On a phone they stand one over
+ * the other, without the wall, and the keyboard stops at both.
+ */
 export function KeyComparison() {
+  const box = useRef<HTMLDivElement>(null);
+  const isStacked = useLayout(box) === 'narrow';
   const [picked, setPicked] = useState<number | null>(null);
   const pick = (band: number) => setPicked((now) => (now === band ? null : band));
   return (
-    <div>
+    <div ref={box} className="bp-keys">
       <Wall
         at={WALL_AT}
         label={affordance.wallLabel}
         stay
         className="bp-wall--keys"
-        static={<KeyVersion version="study" picked={picked} onPick={pick} />}
-        interactive={<KeyVersion version="marked" picked={picked} onPick={pick} />}
+        static={<KeyVersion version="study" picked={picked} isStop={isStacked} onPick={pick} />}
+        interactive={<KeyVersion version="marked" picked={picked} isStop onPick={pick} />}
       />
       <p className="bp-fine" aria-live="polite">
         {picked === null ? affordance.unpicked : affordance.picked(picked, countriesIn[picked] ?? [])}

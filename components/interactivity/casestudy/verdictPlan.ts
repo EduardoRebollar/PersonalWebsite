@@ -6,6 +6,8 @@ import {
   verdicts,
   type Verdict,
 } from '@/content/data/interactivity/measures';
+import { SHAPES as FLOOR_SHAPES, placeAlong } from './floorPlan';
+import type { Layout } from './layout';
 import type { Point } from './stride';
 
 /* =============================================================================
@@ -17,45 +19,68 @@ import type { Point } from './stride';
 
 export type Sorting = 'said' | 'scored';
 
-export const PLAN = { width: 1184, height: 306 } as const;
+type Shape = {
+  width: number;
+  height: number;
+  /** People stand in rows, and take them in this order, so nobody hides a neighbor. */
+  rows: readonly number[];
+  /** People keep this far from the walls of their room. */
+  inset: number;
+};
+
+/** The plan, and the one for a narrow room, which is the same as in Measures. */
+export const SHAPES: Readonly<Record<Layout, Shape>> = {
+  wide: { width: 1184, height: 306, rows: [178, 294, 236], inset: 0 },
+  narrow: { ...FLOOR_SHAPES.narrow, inset: 15 },
+};
 /** How large people are drawn, 1 being 100 units tall. */
 export const PERSON_SIZE = 0.76;
 
 /** Everyone gets the same width of floor, so each room is as wide as its share of the people. */
-const EACH = PLAN.width / PARTICIPANTS;
-/** People stand in three rows, back, front and middle in turn, so nobody hides a neighbor. */
-const ROWS = [178, 294, 236] as const;
+const eachIn = (layout: Layout): number => SHAPES[layout].width / PARTICIPANTS;
 
 /** The wall beside the people who didn't say it helped, and the one that comes in between the two kinds who did. */
-export const WALLS = {
-  saidItHelped: saidItHelped.unsaid * EACH,
-  higher: (PARTICIPANTS - saidItHelped.higher) * EACH,
-} as const;
+const wallsIn = (layout: Layout) => ({
+  saidItHelped: saidItHelped.unsaid * eachIn(layout),
+  higher: (PARTICIPANTS - saidItHelped.higher) * eachIn(layout),
+});
+export const WALLS = { wide: wallsIn('wide'), narrow: wallsIn('narrow') } as const;
 
 const everyone = verdicts.map((_, person) => person);
 const those = (...wanted: Verdict[]) => everyone.filter((person) => wanted.includes(verdicts[person]!));
 
-/** Everyone in one line, left to right. */
-const LINES: Readonly<Record<Sorting, readonly number[]>> = {
-  said: [...those('unsaid'), ...those('notHigher', 'higher')],
-  scored: [...those('unsaid'), ...those('notHigher'), ...those('higher')],
+/** Who's in each room, left to right. */
+const ROOMS: Readonly<Record<Sorting, readonly (readonly number[])[]>> = {
+  said: [those('unsaid'), those('notHigher', 'higher')],
+  scored: [those('unsaid'), those('notHigher'), those('higher')],
 };
 
-const spotsAlong = (line: readonly number[]): readonly Point[] =>
-  everyone.map((person): Point => {
+const spotsAlong = (rooms: readonly (readonly number[])[], layout: Layout): readonly Point[] => {
+  const { rows, inset } = SHAPES[layout];
+  const each = eachIn(layout);
+  const line = rooms.flat();
+  return everyone.map((person): Point => {
     const place = line.indexOf(person);
-    return [(place + 0.5) * EACH, ROWS[place % ROWS.length]!];
+    const room = rooms.find((people) => people.includes(person))!;
+    const first = line.indexOf(room[0]!);
+    const x = placeAlong(first * each, room.length * each, place - first, room.length, inset);
+    return [x, rows[place % rows.length]!];
   });
+};
 
+const bySorting = (layout: Layout) => ({
+  said: spotsAlong(ROOMS.said, layout),
+  scored: spotsAlong(ROOMS.scored, layout),
+});
 /** Everyone's place, person by person. */
-export const spotsBy: Readonly<Record<Sorting, readonly Point[]>> = {
-  said: spotsAlong(LINES.said),
-  scored: spotsAlong(LINES.scored),
+export const spotsIn: Readonly<Record<Layout, Readonly<Record<Sorting, readonly Point[]>>>> = {
+  wide: bySorting('wide'),
+  narrow: bySorting('narrow'),
 };
 
 /** Everyone, back row first, so people in front are drawn in front. */
-export const drawingOrder = (sorting: Sorting): readonly number[] => {
-  const height = (person: number) => spotsBy[sorting][person]![1];
+export const drawingOrder = (sorting: Sorting, layout: Layout): readonly number[] => {
+  const height = (person: number) => spotsIn[layout][sorting][person]![1];
   return [...everyone].sort((a, b) => height(a) - height(b));
 };
 

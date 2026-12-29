@@ -4,9 +4,11 @@ import { memo, useCallback, useEffect, useRef, type CSSProperties, type Keyboard
 import { measuresSection } from '@/content/data/interactivity/caseStudy';
 import type { Tally } from '@/content/data/interactivity/measures';
 import { cn } from '@/lib/cn';
-import { floors } from './floorPlan';
+import { floorsIn } from './floorPlan';
 import { SHARE, playOnce } from './scrollTrigger';
+import { useLayout } from './useLayout';
 
+const floors = floorsIn.wide;
 const LAST = floors.length - 1;
 const WAY: Partial<Record<string, -1 | 1>> = { ArrowUp: -1, ArrowDown: 1 };
 
@@ -29,15 +31,26 @@ function Windows({ counts }: { counts: Tally }) {
   );
 }
 
-type TowerFloorProps = { floor: number; isNow: boolean; onPick: (floor: number) => void };
+type TowerFloorProps = {
+  floor: number;
+  isNow: boolean;
+  /** Without the lift, the keyboard stops at every name. With it, the lift is the one stop. */
+  hasLift: boolean;
+  onPick: (floor: number) => void;
+};
 
-/** One measure: its name, its windows and its counts. The lift is the one stop for the keyboard, so the names aren't. */
-const TowerFloor = memo(function TowerFloor({ floor, isNow, onPick }: TowerFloorProps) {
+/** One measure: its name, its windows and its counts. */
+const TowerFloor = memo(function TowerFloor({ floor, isNow, hasLift, onPick }: TowerFloorProps) {
   const { measure, counts } = floors[floor]!;
   const startsOutcomes = isOutcome(floor) && !isOutcome(floor - 1);
   return (
     <li className={cn(isNow && 'bp-now', startsOutcomes && 'bp-first-outcome')} style={level(floor)}>
-      <button type="button" tabIndex={-1} aria-current={isNow ? 'true' : undefined} onClick={() => onPick(floor)}>
+      <button
+        type="button"
+        tabIndex={hasLift ? -1 : undefined}
+        aria-current={isNow ? 'true' : undefined}
+        onClick={() => onPick(floor)}
+      >
         {measure.name}
       </button>
       <Windows counts={counts} />
@@ -61,13 +74,15 @@ type TowerProps = {
 /**
  * The building from the street: 17 measures as 17 floors, with a lift that
  * picks one. Drag the lift, press anywhere in its shaft, use the up and down
- * arrows, or press a measure's name. The windows light up once, from the ground
+ * arrows, or press a measure's name. A narrow room has no space for the lift,
+ * and there each floor is one button. The windows light up once, from the ground
  * up. `on` goes straight to the element, whose className never changes.
  */
 export function Tower({ now, onMove, onStop }: TowerProps) {
   const { groups, columns, liftLabel } = measuresSection;
   const tower = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLUListElement>(null);
+  const hasLift = useLayout(tower) === 'wide';
 
   useEffect(() => {
     const el = tower.current;
@@ -122,7 +137,7 @@ export function Tower({ now, onMove, onStop }: TowerProps) {
         </span>
         <ul ref={list}>
           {floors.map(({ measure }, floor) => (
-            <TowerFloor key={measure.name} floor={floor} isNow={floor === now} onPick={goTo} />
+            <TowerFloor key={measure.name} floor={floor} isNow={floor === now} hasLift={hasLift} onPick={goTo} />
           ))}
         </ul>
         <div

@@ -2,7 +2,8 @@ import { gsap } from 'gsap';
 import { timePerQuestion } from '@/content/data/interactivity/caseStudy';
 import { prefersReducedMotion } from '@/lib/motion';
 import { rig } from './crowd';
-import { PERSON_SIZE, clockAt, distanceBy, hasArrived, placeAt, type Version } from './hallPlan';
+import { PLANS, clockAt, distanceBy, hasArrived, placeAt, type Version } from './hallPlan';
+import { LAYOUTS, type Layout } from './layout';
 import { SHARE, playOnce } from './scrollTrigger';
 import { STRIDE, placeTransform } from './stride';
 
@@ -14,6 +15,7 @@ const END = timePerQuestion.interactive;
 const VERSIONS: readonly Version[] = ['static', 'interactive'];
 
 type Walker = {
+  layout: Layout;
   version: Version;
   el: SVGGElement;
   clock: Element;
@@ -25,6 +27,9 @@ type Walker = {
  * people, their feet and their clocks are drawn from it, so they can't drift
  * apart. It plays once on arrival and again from the start on every press.
  * Under reduced motion both simply stand at the end.
+ *
+ * Two people are few enough to draw once for each layout, so nothing here has to
+ * know which of the two drawings is on show: they walk in both.
  */
 export class HallEngine {
   private walkers: Walker[] = [];
@@ -34,15 +39,17 @@ export class HallEngine {
   private stopTrigger: (() => void) | null = null;
   private readonly now = { seconds: END as number };
 
-  /** `drawing` holds the hallways, each version's person and clock in the order of VERSIONS. */
+  /** `drawing` holds the hallways of each layout, with each version's person and clock in the order of VERSIONS. */
   attach(drawing: HTMLElement, onWalk: (walking: boolean) => void): void {
-    const people = drawing.querySelectorAll<SVGGElement>('.bp-p');
-    const clocks = drawing.querySelectorAll('.bp-clock');
-    this.walkers = VERSIONS.map((version, i) => {
-      const el = people[i];
-      const clock = clocks[i];
-      if (!el || !clock) throw new Error(`The ${version} hallway has no person or no clock`);
-      return { version, el, clock, setStride: rig(el) };
+    this.walkers = LAYOUTS.flatMap((layout) => {
+      const people = drawing.querySelectorAll<SVGGElement>(`.bp-when-${layout} .bp-p`);
+      const clocks = drawing.querySelectorAll(`.bp-when-${layout} .bp-clock`);
+      return VERSIONS.map((version, i) => {
+        const el = people[i];
+        const clock = clocks[i];
+        if (!el || !clock) throw new Error(`The ${version} hallway has no person or no clock`);
+        return { layout, version, el, clock, setStride: rig(el) };
+      });
     });
     this.onWalk = onWalk;
     this.ctx = gsap.context(() => {});
@@ -99,11 +106,12 @@ export class HallEngine {
 
   private draw(): void {
     const { seconds } = this.now;
-    for (const { version, el, clock, setStride } of this.walkers) {
+    for (const { layout, version, el, clock, setStride } of this.walkers) {
+      const { personSize } = PLANS[layout];
       const isWalking = seconds > 0 && !hasArrived(version, seconds);
       el.dataset.pose = isWalking ? 'sd' : 'st';
-      el.setAttribute('transform', placeTransform(placeAt(version, seconds), PERSON_SIZE));
-      if (isWalking) setStride(distanceBy(version, seconds) / (PERSON_SIZE * STRIDE));
+      el.setAttribute('transform', placeTransform(placeAt(version, seconds, layout), personSize));
+      if (isWalking) setStride(distanceBy(version, seconds, layout) / (personSize * STRIDE));
       const time = clockAt(version, seconds);
       if (clock.textContent !== time) clock.textContent = time;
     }

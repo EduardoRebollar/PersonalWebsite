@@ -27,7 +27,7 @@ const STEP = 32;
 /** One window per participant, filled for everyone who used the control. */
 function Windows({ filled }: { filled: number }) {
   return (
-    <svg viewBox={`0 0 ${PARTICIPANTS * STEP} 28`} aria-hidden="true">
+    <svg viewBox={`0 0 ${PARTICIPANTS * STEP} 28`} preserveAspectRatio="none" aria-hidden="true">
       <path d={`M0 14H${PARTICIPANTS * STEP}`} />
       {Array.from({ length: PARTICIPANTS }, (_, i) => (
         <rect key={i} className={cn(i < filled && 'bp-used')} x={5 + i * STEP} y="5" width="22" height="18" />

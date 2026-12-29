@@ -27,7 +27,7 @@ export function VersionSwap({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <div ref={plan}>{children}</div>
+      <div ref={plan} className="bp-study-plan">{children}</div>
       <div className="bp-row">
         <RippleButton className="bp-btn" rippleColor="rgba(10, 38, 87, 0.22)" onClick={() => engine.swap()}>
           {half === 1 ? studyDesign.swap : studyDesign.swapBack}

@@ -3,48 +3,63 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { measuresSection } from '@/content/data/interactivity/caseStudy';
 import { PARTICIPANTS } from '@/content/data/interactivity/measures';
-import { COUNT_INSET, FloorEngine, OUTER_WALLS } from './floorEngine';
-import { GAP, PLAN, openingFloor, type Floor } from './floorPlan';
+import { FloorEngine, OUTER_WALLS } from './floorEngine';
+import { COUNT_Y, OPENS_ON, SHAPES, floorsIn, roomStyle, roomTransform } from './floorPlan';
+import { LAYOUTS, narrowPlace } from './layout';
 import { PlanWalls } from './plan';
 import { useIsoLayoutEffect } from './useIsoLayoutEffect';
 
-const { width: W, height: H } = PLAN;
+const { width: W, height: H, countAt: COUNT_AT } = SHAPES.wide;
 /** The handle hangs on the plan's top wall, and needs this much room over it. */
 const OVERHEAD = 30;
 /** Where the walls stand when the page opens. FloorEngine moves them after that, so React always renders these. */
-const { walls: START, counts: AT_START } = openingFloor;
+const { walls: START, counts: AT_START } = floorsIn.wide[OPENS_ON]!;
+const { shape: NARROW, walls: NARROW_START } = floorsIn.narrow[OPENS_ON]!;
 
 const WAY: Partial<Record<string, -1 | 1>> = { ArrowLeft: -1, ArrowRight: 1 };
 
+/** Moved sideways in the wide layout, and to another place in the narrow one. */
+const across = (x: number, narrowX: number, y = 0) => ({
+  transform: `translate(${x} ${y})`,
+  style: narrowPlace(`translate(${narrowX}px, ${y}px)`),
+});
+
 /** A wall between two of the floor's rooms, with a gap closed by a thin door. */
-function RoomWall({ name, x, opacity }: { name: string; x: number; opacity?: number }) {
+function RoomWall({ name, between, opacity }: { name: string; between: 'same' | 'interactive'; opacity?: number }) {
   return (
-    <g className={name} transform={`translate(${x} 0)`} opacity={opacity}>
-      <path className="bp-wall-shade" d={`M9 7V${GAP.from + 9}M9 ${GAP.to + 9}V${H - 7}`} />
-      <path className="bp-wall-line" d={`M0 0V${GAP.from}M0 ${GAP.to}V${H}`} />
-      <path className="bp-gap-door" d={`M0 ${GAP.from}V${GAP.to}`} />
+    <g className={name} {...across(START[between], NARROW_START[between])} opacity={opacity}>
+      {LAYOUTS.map((layout) => {
+        const { height, gap } = SHAPES[layout];
+        return (
+          <g key={layout} className={`bp-when-${layout}`}>
+            <path className="bp-wall-shade" d={`M9 7V${gap.from + 9}M9 ${gap.to + 9}V${height - 7}`} />
+            <path className="bp-wall-line" d={`M0 0V${gap.from}M0 ${gap.to}V${height}`} />
+            <path className="bp-gap-door" d={`M0 ${gap.from}V${gap.to}`} />
+          </g>
+        );
+      })}
     </g>
   );
 }
 
 /**
- * The plan of one measure's floor: up to three rooms (static, no difference,
- * interactive), each as wide as its share of the people. A count of zero gets
- * no room and no number, except on the interactive side. The handle pushes the
- * walls, and the people behind them. `children` are the people, drawn by the
- * server where they stand on the opening floor.
+ * The plan of floor `now`, for one measure: up to three rooms (static, no
+ * difference, interactive), each as wide as its share of the people. A count of
+ * zero gets no room and no number, except on the interactive side. The handle
+ * pushes the walls, and the people behind them. `children` are the people,
+ * drawn by the server where they stand on the opening floor.
  */
-export function MeasureFloor({ floor, children }: { floor: Floor; children: ReactNode }) {
-  const { measure, counts } = floor;
+export function MeasureFloor({ now, children }: { now: number; children: ReactNode }) {
+  const { measure, counts } = floorsIn.wide[now]!;
   const plan = useRef<SVGSVGElement>(null);
-  const [engine] = useState(() => new FloorEngine(openingFloor));
+  const [engine] = useState(() => new FloorEngine(OPENS_ON));
 
   useEffect(() => {
     if (!plan.current) return;
     engine.attach(plan.current);
     return () => engine.detach();
   }, [engine]);
-  useIsoLayoutEffect(() => engine.show(floor), [engine, floor]);
+  useIsoLayoutEffect(() => engine.show(now), [engine, now]);
 
   const onKeyDown = (e: KeyboardEvent<SVGGElement>) => {
     const way = WAY[e.key];
@@ -69,25 +84,48 @@ export function MeasureFloor({ floor, children }: { floor: Floor; children: Reac
     >
       <g aria-hidden="true">
         <rect className="bp-fill-static" width={W} height={H} />
-        <rect className="bp-fill-paper" x={START.same} width={W - START.same} height={H} />
-        <rect className="bp-fill-interactive" x={START.interactive} width={W - START.interactive} height={H} />
-        <PlanWalls d={`M0 0H${W}V${H}H0Z`} />
-        <RoomWall name="bp-wall-same" x={START.same} opacity={AT_START.static && AT_START.same ? 1 : 0} />
-        <RoomWall name="bp-wall-interactive" x={START.interactive} />
-        <text className="bp-num" x="16" y="53">
+        <rect
+          className="bp-fill-paper"
+          width="1"
+          height="1"
+          transform={roomTransform(START.same, SHAPES.wide)}
+          style={narrowPlace(roomStyle(NARROW_START.same, NARROW))}
+        />
+        <rect
+          className="bp-fill-interactive"
+          width="1"
+          height="1"
+          transform={roomTransform(START.interactive, SHAPES.wide)}
+          style={narrowPlace(roomStyle(NARROW_START.interactive, NARROW))}
+        />
+        {LAYOUTS.map((layout) => (
+          <g key={layout} className={`bp-when-${layout}`}>
+            <PlanWalls d={`M0 0H${SHAPES[layout].width}V${SHAPES[layout].height}H0Z`} />
+          </g>
+        ))}
+        <RoomWall name="bp-wall-same" between="same" opacity={AT_START.static && AT_START.same ? 1 : 0} />
+        <RoomWall name="bp-wall-interactive" between="interactive" />
+        <text className="bp-num" {...across(COUNT_AT.static, NARROW.countAt.static, COUNT_Y)}>
           {counts.static || ''}
         </text>
-        <text className="bp-num bp-num-same" x={START.same + COUNT_INSET} y="53">
+        <text
+          className="bp-num bp-num-same"
+          {...across(START.same + COUNT_AT.same, NARROW_START.same + NARROW.countAt.same, COUNT_Y)}
+        >
           {counts.same || ''}
         </text>
-        <text className="bp-num" x={W - COUNT_INSET} y="53" textAnchor="end">
+        <text
+          className="bp-num"
+          {...across(W - COUNT_AT.interactive, NARROW.width - NARROW.countAt.interactive, COUNT_Y)}
+          textAnchor="end"
+        >
           {counts.interactive}
         </text>
         <g>{children}</g>
       </g>
       <g
         className="bp-hold"
-        transform={`translate(${START.interactive} 0)`}
+        {...across(START.interactive, NARROW_START.interactive)}
         role="slider"
         tabIndex={0}
         aria-label={measuresSection.dividerLabel}
@@ -102,9 +140,11 @@ export function MeasureFloor({ floor, children }: { floor: Floor; children: Reac
         onPointerCancel={() => engine.drop()}
       >
         <rect x="-22" width="44" height={H} />
-        <circle className="bp-hold-ring" r="29" />
-        <circle r="25" />
-        <path d="M-5 -9l-9 9 9 9M5 -9l9 9-9 9" />
+        <g className="bp-hold-grip">
+          <circle className="bp-hold-ring" r="29" />
+          <circle r="25" />
+          <path d="M-5 -9l-9 9 9 9M5 -9l9 9-9 9" />
+        </g>
       </g>
     </svg>
   );

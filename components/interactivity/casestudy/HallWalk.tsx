@@ -25,7 +25,7 @@ export function HallWalk({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <div ref={drawing}>{children}</div>
+      <div ref={drawing} className="bp-hall-plan">{children}</div>
       <div className="bp-row">
         <RippleButton className="bp-btn" rippleColor="rgba(10, 38, 87, 0.22)" onClick={() => engine.start()}>
           {isWalking ? time.again : time.compare}
