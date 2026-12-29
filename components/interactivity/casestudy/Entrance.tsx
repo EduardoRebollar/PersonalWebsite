@@ -8,10 +8,24 @@ import { TitleWall } from './TitleWall';
 /** Where the title's wall stands when the page opens, in percent from the left. */
 const WALL_AT = 47;
 
+/** Says what a side of the title stands for. */
+function Tag({ version }: { version: 'static' | 'interactive' }) {
+  const { lead, text } = entrance[version];
+  return (
+    <p className="bp-tag">
+      <b>{lead}</b> {text}
+    </p>
+  );
+}
+
 /**
  * 1. Entrance: the title, what was studied and the result, in one screen. The
  * title is drawn in both versions with a wall between them, and the dimension
  * line above measures how much of each is showing.
+ *
+ * Each side's caption stands inside it, or below the box on a phone, where
+ * there's no room. Both are in the HTML and casestudy.css shows one, so screen
+ * readers get one too.
  */
 export function Entrance() {
   return (
@@ -26,22 +40,22 @@ export function Entrance() {
           <>
             <TitleSketch />
             <TitleLetters />
-            <p className="bp-tag">
-              <b>{entrance.static.lead}</b> {entrance.static.text}
-            </p>
+            <Tag version="static" />
           </>
         }
         interactive={
           <>
             <TitleSketch />
             <TitleLetters />
-            <p className="bp-tag">
-              <b>{entrance.interactive.lead}</b> {entrance.interactive.text}
-            </p>
+            <Tag version="interactive" />
           </>
         }
       />
       <div className="bp-foyer">
+        <div className="bp-tags">
+          <Tag version="static" />
+          <Tag version="interactive" />
+        </div>
         <p className="bp-about">{entrance.about}</p>
         <ul className="bp-legend">
           <li>

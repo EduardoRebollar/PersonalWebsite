@@ -220,7 +220,7 @@
   cursor: pointer;
 }
 /* More to press than the words. */
-.bp-cs .bp-pause::before {
+.bp-cs :is(.bp-back, .bp-pause)::before {
   content: '';
   position: absolute;
   inset: -9px -12px;
@@ -325,6 +325,7 @@
 
 /* A 16px wall with a 112px gap (`--at` from the left), a door leaf and the arc it swings through. */
 .bp-cs .bp-doorway {
+  --gap: 112px;
   position: relative;
   z-index: 2;
   height: var(--wall);
@@ -333,10 +334,10 @@
   --at: 20px;
 }
 .bp-cs .bp-doorway--middle {
-  --at: calc(50% - 56px);
+  --at: calc(50% - var(--gap) / 2);
 }
 .bp-cs .bp-doorway--right {
-  --at: calc(100% - 132px);
+  --at: calc(100% - var(--gap) - var(--wall) - 4px);
 }
 .bp-cs .bp-doorway::before {
   content: '';
@@ -347,7 +348,7 @@
   background: linear-gradient(
     90deg,
     var(--shade) calc(var(--at) + var(--cast)),
-    transparent 0 calc(var(--at) + 112px + var(--cast)),
+    transparent 0 calc(var(--at) + var(--gap) + var(--cast)),
     var(--shade) 0
   );
   pointer-events: none;
@@ -363,13 +364,15 @@
   width: var(--at);
 }
 .bp-cs .bp-doorway i:nth-child(2) {
-  left: calc(var(--at) + 112px);
+  left: calc(var(--at) + var(--gap));
   right: 0;
 }
 .bp-cs .bp-doorway svg {
   position: absolute;
   left: var(--at);
   top: var(--wall);
+  width: var(--gap);
+  height: auto;
   pointer-events: none;
 }
 .bp-cs .bp-doorway--flip svg {
@@ -755,7 +758,7 @@
   content: '';
   position: absolute;
   z-index: 0;
-  inset: 0 -2016px auto;
+  inset: 0 calc(-2000px - var(--wall)) auto;
   height: var(--wall);
   background:
     linear-gradient(var(--ink), var(--ink)) 2000px 0 / calc(100% - 4000px) 100% no-repeat,
@@ -774,6 +777,7 @@
 }
 .bp-cs .bp-dims span {
   position: absolute;
+  container: bp-dim / inline-size;
   top: 0;
   bottom: 0;
   display: grid;
@@ -819,6 +823,12 @@
 .bp-cs .bp-dims b::after {
   right: auto;
   left: 100%;
+}
+/* Too short to hold its number. */
+@container bp-dim (max-width: 46px) {
+  .bp-cs .bp-dims b {
+    visibility: hidden;
+  }
 }
 
 /* 1280 x 376, with everything about the title in the same proportion to the box. */
@@ -884,7 +894,7 @@
   stroke-width: 1.6;
   stroke-linejoin: round;
 }
-.bp-cs .bp-sketch g + g {
+.bp-cs .bp-sketch :is(svg + svg, g + g) {
   display: none;
 }
 /* One chart draws itself, rests, and fades as the next begins: 11 seconds each, 44 for all four. */
@@ -896,8 +906,9 @@
     animation: bp-sketch-fade 44s linear var(--start) infinite paused;
   }
   .bp-cs .bp-sketch path {
-    stroke-dasharray: 1 1;
-    stroke-dashoffset: 1;
+    /* Undrawn is a little past the end, or a speck shows where the stroke will start. */
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1.02;
     animation: bp-sketch-stroke 44s cubic-bezier(0.45, 0, 0.35, 1) var(--start) infinite paused;
   }
   .bp-cs .bp-sketch.on :is(g, path) {
@@ -909,7 +920,7 @@
 }
 @keyframes bp-sketch-stroke {
   0% {
-    stroke-dashoffset: 1;
+    stroke-dashoffset: 1.02;
   }
   9%,
   70% {
@@ -917,7 +928,7 @@
   }
   70.01%,
   100% {
-    stroke-dashoffset: 1;
+    stroke-dashoffset: 1.02;
   }
 }
 @keyframes bp-sketch-fade {
@@ -953,6 +964,11 @@
     0 0 4px var(--floor),
     0 0 4px var(--floor),
     0 0 7px var(--floor);
+}
+
+/* The same two captions under the box, for phones. */
+.bp-cs .bp-tags {
+  display: none;
 }
 
 .bp-cs .bp-foyer {
@@ -2716,5 +2732,115 @@
   }
   .bp-cs .bp-wall--keys {
     height: 400px;
+  }
+}
+
+/* ---- Phones ------------------------------------------------------------------------------------------ */
+/* The same building with thinner walls, almost as wide as the screen. */
+@media (max-width: 759px) {
+  .bp-cs {
+    --wall: 10px;
+    --cast: 6px;
+    --margin: 12px;
+    /* The room starts two bays down the sheet. */
+    --above: 150px;
+  }
+  .bp-cs :is(.bp-back, .bp-pause) {
+    top: 70px;
+  }
+  .bp-cs .bp-doorway {
+    --gap: 84px;
+  }
+
+  /* 1. Entrance. The title takes four lines, and the longest, “in Data Visualization”, fills the box. It's
+     8.72 to 8.81em wide with its spaces, depending on how the phone rounds each letter. */
+  .bp-cs .bp-dims {
+    top: -48px;
+  }
+  .bp-cs .bp-dims b {
+    padding: 0 10px;
+    font-size: 18px;
+  }
+  .bp-cs .bp-grip {
+    width: 52px;
+    height: 52px;
+    margin: -26px 0 0 -26px;
+    box-shadow: 0 0 0 4px var(--floor);
+  }
+  .bp-cs .bp-grip svg {
+    width: 36px;
+  }
+  .bp-cs .bp-wall--title {
+    --letters: calc((100cqw - 36px) / 8.85);
+    aspect-ratio: auto;
+    height: calc(var(--letters) * 4.32 + 64px);
+  }
+  .bp-cs .bp-title {
+    left: 18px;
+    right: 18px;
+    top: 36px;
+    font: 800 var(--letters)/1.08 var(--display);
+  }
+  .bp-cs .bp-title div {
+    display: block;
+  }
+  .bp-cs .bp-title div + div {
+    font-size: inherit;
+  }
+  .bp-cs .bp-title span {
+    display: inline-block;
+    margin-right: 0.22em;
+  }
+  .bp-cs .bp-title span:last-child {
+    display: block;
+  }
+  .bp-cs .bp-static .bp-title {
+    -webkit-text-stroke-width: 0.052em;
+  }
+  .bp-cs .bp-sketch svg:first-child {
+    display: none;
+  }
+  .bp-cs .bp-sketch svg + svg {
+    display: block;
+  }
+  .bp-cs .bp-sketch path {
+    stroke-width: 1.2;
+  }
+  .bp-cs .bp-wall--title .bp-tag {
+    display: none;
+  }
+  .bp-cs .bp-tags {
+    display: grid;
+    grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
+    gap: 18px;
+  }
+  .bp-cs .bp-tags .bp-tag {
+    position: static;
+    font-size: 15.5px;
+  }
+  .bp-cs .bp-tags .bp-tag b {
+    font-size: 16px;
+  }
+  .bp-cs .bp-foyer {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding: 24px 18px 32px;
+  }
+  .bp-cs .bp-about {
+    font-size: 18px;
+  }
+  .bp-cs .bp-result {
+    text-align: left;
+    text-wrap: pretty;
+    font-size: 28px;
+  }
+  /* One under the other, clear of the door beside them. */
+  .bp-cs .bp-links {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .bp-cs .bp-links a:not(.bp-btn) {
+    padding: 8px 0;
   }
 }
