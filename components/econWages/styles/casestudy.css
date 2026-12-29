@@ -522,7 +522,7 @@
   text-transform: uppercase;
   color: var(--fg-dim);
 }
-.ew-cs .ew-ledger h4 {
+.ew-cs .ew-ledger h3 {
   font-family: var(--font-display);
   font-weight: 400;
   font-size: clamp(1.5rem, 2.6vw, 2rem);
@@ -530,7 +530,7 @@
   margin: 0;
   color: var(--fg);
 }
-.ew-cs .ew-ledger h4 em {
+.ew-cs .ew-ledger h3 em {
   font-style: italic;
   color: var(--accent);
 }
@@ -552,14 +552,14 @@
   text-align: center;
 }
 /* Story A is the rejected prior — mute its title + glyph */
-.ew-cs .ew-ledger-row.is-hypothesis h4 {
+.ew-cs .ew-ledger-row.is-hypothesis h3 {
   color: var(--fg-dim);
 }
 .ew-cs .ew-ledger-row.is-hypothesis .ico {
   color: var(--fg-faint);
 }
 /* the verdict resolves in violet */
-.ew-cs .ew-ledger-row.is-verdict h4 {
+.ew-cs .ew-ledger-row.is-verdict h3 {
   color: var(--accent);
   font-style: italic;
 }
@@ -927,7 +927,7 @@
   min-width: 680px;
 }
 @media (max-width: 960px) {
-  .ew-cs .bs-tablebox {
+  .ew-cs .ew-tablescroll {
     overflow-x: auto;
   }
 }
@@ -2694,7 +2694,7 @@
 .ew-cs.anim-ok .ew-ledger-row[data-reveal].in {
   transform: none;
 }
-.ew-cs.anim-ok .ew-ledger-row.is-verdict.in h4 {
+.ew-cs.anim-ok .ew-ledger-row.is-verdict.in h3 {
   animation: ewVerdictSeal 0.85s var(--ease) 0.55s both;
 }
 @keyframes ewVerdictSeal {
@@ -2776,7 +2776,7 @@
     transform: none;
     transition: none;
   }
-  .ew-cs.anim-ok .ew-ledger-row.is-verdict h4 {
+  .ew-cs.anim-ok .ew-ledger-row.is-verdict h3 {
     animation: none;
   }
   .ew-cs.anim-ok .reveal .ew-combtable .ew-tbl-strip .fill {
@@ -2916,8 +2916,16 @@
   margin-left: 5px;
 }
 
-/* range input — track painted via inline gradient, thumb styled here */
+/* range input — red up to break-even (`--be`, set by LeadStory), violet after */
 .ew-cs .ew-lead-range {
+  --range-track: linear-gradient(
+    90deg,
+    var(--neg) 0%,
+    var(--neg) var(--be),
+    var(--accent) var(--be),
+    var(--accent) 100%
+  );
+  background: var(--range-track);
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
@@ -3217,8 +3225,18 @@
 .ew-cs .ew-plate-chart .serieslab {
   font-size: 13px;
 }
+.ew-cs .ew-plate-chart .serieslab.sub {
+  font-size: 11px;
+}
 .ew-cs .ew-plate-chart .crosslab {
   font-size: 12px;
+}
+/* the drawing for phones; shown by the phone rules at the end of this file */
+.ew-cs .ew-chart .is-narrow {
+  display: none;
+}
+.ew-cs .ew-tablehint {
+  display: none;
 }
 
 /* drag scrubber (vertical guide at the current tenure) */
@@ -3235,4 +3253,480 @@
 .ew-cs .ew-lead-halo.non {
   fill: color-mix(in oklab, var(--fg) 14%, transparent);
   stroke: color-mix(in oklab, var(--fg) 30%, transparent);
+}
+
+/* =============================================================================
+   Phones and tablets. Desktop from 1280px up never sees these. Labels show at 12px
+   or more, reading text at 16px, and everything you tap is at least 44px tall.
+   ========================================================================== */
+@media (max-width: 1279.98px), (pointer: coarse) {
+  .ew-cs {
+    --fg-faint: #8c8c8c; /* small grey labels, still readable in daylight */
+  }
+  /* sized to the screen without the address bar, so they don't jump when the bar hides */
+  .ew-cs-backdrop,
+  .ew-cs-field {
+    bottom: auto;
+    height: 100lvh;
+  }
+
+  .ew-cs
+    :is(
+      .bs-edition,
+      .bs-byline,
+      .bs-divider span,
+      .bs-note .lbl,
+      .ew-finding-cap,
+      .ew-finding-turn .tag,
+      .ew-ledger .cn,
+      .ew-ledger .gl,
+      .ew-bento-eyebrow,
+      .ew-bento .k,
+      .ew-bento-crossover,
+      .ew-bento-note,
+      .bs-tablebox > .cap,
+      .ew-regtable,
+      .ew-regtable thead th,
+      .ew-combtable thead .grp th,
+      .ew-regtable tfoot td,
+      .ew-combtable .ew-dep,
+      .ew-strip .cap,
+      .ew-tl-era .lbl,
+      .ew-tl-method,
+      .ew-lever-head .hlbl,
+      .ew-lever-tick,
+      .ew-lever-nstag,
+      .ew-lead-badge,
+      .ew-lead-live,
+      .ew-lead-sliderlbl,
+      .ew-lead-val span,
+      .ew-lead-ticks,
+      .ew-lead-eq,
+      .ew-lead-jumplbl,
+      .ew-lead-chip,
+      .ew-plate-readout .k,
+      .ew-rail-n,
+      .ew-rail-l
+    ),
+  .ew-footer .ew-foot-meta {
+    font-size: 12px;
+  }
+  .ew-cs
+    :is(
+      .ew-finding-setup p,
+      .ew-finding-mech p,
+      .ew-ledger .desc,
+      .ew-tl-body p,
+      .ew-tl-era .sub,
+      .ew-levers-sub,
+      .ew-lever-note
+    ) {
+    font-size: 16px;
+  }
+  /* the lever notes are reading text, so at reading size they take the page's body
+     font; the code font fits only 37 characters across a phone */
+  .ew-cs :is(.ew-levers-sub, .ew-lever-note) {
+    font-family: var(--font-sans);
+    text-wrap: pretty;
+  }
+  .ew-cs .ew-levers-sub {
+    max-width: 60ch;
+    margin-inline: auto;
+  }
+  .ew-cs .ew-lead-body {
+    max-width: 60ch;
+  }
+
+  .ew-cs .btn,
+  .ew-cs .ew-lead-chip,
+  .ew-footer .btn {
+    min-height: 44px;
+  }
+  .ew-cs .ew-rail-item a {
+    min-height: 44px;
+  }
+  /* half a row, so the line still starts and ends inside the dots */
+  .ew-cs .ew-rail-list::before,
+  .ew-cs .ew-rail-list::after {
+    top: 22px;
+    bottom: 22px;
+  }
+
+  /* ---- slider: the strip you can grab is 44px tall, the line inside stays thin */
+  .ew-cs .ew-lead-range {
+    height: 44px;
+    margin: 0 0 -6px;
+    background: none;
+    touch-action: pan-y;
+  }
+  .ew-cs .ew-lead-range::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--range-track);
+  }
+  .ew-cs .ew-lead-range::-moz-range-track {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--range-track);
+  }
+  .ew-cs .ew-lead-range::-webkit-slider-thumb {
+    width: 26px;
+    height: 26px;
+    margin-top: -10px;
+  }
+  .ew-cs .ew-lead-range::-moz-range-thumb {
+    width: 26px;
+    height: 26px;
+  }
+  .ew-cs.anim-ok .ew-lead-range {
+    animation: none;
+  }
+  .ew-cs.anim-ok .ew-lead-range::-webkit-slider-runnable-track {
+    animation: ewSliderGlow 2.4s ease-in-out infinite;
+  }
+  .ew-cs.anim-ok .ew-lead-range::-moz-range-track {
+    animation: ewSliderGlow 2.4s ease-in-out infinite;
+  }
+
+  .ew-cs .ew-lead-jump {
+    margin-top: clamp(24px, 4vw, 40px);
+    gap: 4px 12px;
+  }
+  .ew-cs .ew-lead-jumprow {
+    justify-content: center;
+    gap: 8px;
+  }
+  .ew-cs .ew-lead-chip {
+    padding: 4px 14px;
+  }
+  .ew-cs :is(.bs-head, .ew-levers-title, .ew-lead-eq) {
+    text-wrap: balance;
+  }
+  .ew-cs .ew-lead-eq span {
+    white-space: nowrap;
+  }
+  .ew-cs .ew-plate-readout .k {
+    display: flex;
+  }
+  .ew-cs .ew-bento .v.inline {
+    font-size: 18px;
+  }
+  .ew-cs .ew-bento .v.inline .u {
+    font-size: 12px;
+  }
+
+  /* ---- chart: the narrow drawing whenever the card is too small for the wide one.
+     Its type is set in drawing units, so it gets smaller as the drawing grows and
+     shows at 12 to 13px at every size. */
+  .ew-cs .ew-lead-chart {
+    container-type: inline-size;
+  }
+  .ew-cs .ew-plate-chart :is(.axlbl, .serieslab.sub) {
+    font-size: 13px;
+  }
+  @container (max-width: 599.98px) {
+    .ew-cs .ew-chart .is-wide {
+      display: none;
+    }
+    .ew-cs .ew-chart .is-narrow {
+      display: block;
+      max-width: 520px;
+      margin-inline: auto;
+      font-size: 14.4px;
+    }
+  }
+  .ew-cs .ew-chart .is-narrow :is(.tick, .axlbl, .serieslab, .crosslab) {
+    font-size: inherit;
+  }
+  .ew-cs .ew-chart .is-narrow .axlbl {
+    letter-spacing: 0.03em;
+  }
+  .ew-cs .ew-chart .is-narrow .serieslab {
+    /* a dark edge keeps the label clear of the dots behind it */
+    paint-order: stroke;
+    stroke: #06070b;
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+  .ew-cs .ew-chart .dots {
+    fill: none;
+    stroke-width: 3.6;
+    stroke-linecap: round;
+  }
+  .ew-cs .ew-chart .dots.ai {
+    stroke: var(--accent);
+    opacity: 0.32;
+  }
+  .ew-cs .ew-chart .dots.non {
+    stroke: var(--fg-dim);
+    opacity: 0.22;
+  }
+  @container (min-width: 296px) {
+    .ew-cs .ew-chart .is-narrow {
+      font-size: 13px;
+    }
+  }
+  @container (min-width: 336px) {
+    .ew-cs .ew-chart .is-narrow {
+      font-size: 11.8px;
+    }
+  }
+  @container (min-width: 380px) {
+    .ew-cs .ew-chart .is-narrow {
+      font-size: 10.6px;
+    }
+  }
+  @container (min-width: 440px) {
+    .ew-cs .ew-chart .is-narrow {
+      font-size: 9.4px;
+    }
+  }
+  @container (min-width: 500px) {
+    .ew-cs .ew-chart .is-narrow {
+      font-size: 8.4px;
+    }
+  }
+
+  /* ---- results table: scrolls inside its card with the names pinned */
+  .ew-cs .bs-tablebox {
+    container-type: inline-size;
+  }
+  @container (max-width: 805.98px) {
+    .ew-cs .ew-tablehint {
+      display: block;
+      margin: 0 0 10px;
+      font-size: 14px;
+      text-align: center;
+      color: var(--fg-dim);
+    }
+  }
+  .ew-cs .ew-tablescroll {
+    container-type: inline-size;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  .ew-cs .ew-tablescroll[data-more] {
+    -webkit-mask-image: linear-gradient(to left, transparent, #000 36px);
+    mask-image: linear-gradient(to left, transparent, #000 36px);
+  }
+  .ew-cs .ew-combtable {
+    --pin-bg: #0a0b12; /* the card's color, solid */
+    --pin-edge: linear-gradient(to left, var(--line-2) 1px, transparent 1px);
+    /* collapsed borders don't travel with a pinned cell */
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .ew-cs .ew-combtable tbody td:first-child,
+  .ew-cs .ew-combtable thead th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--pin-edge), var(--pin-bg);
+  }
+  .ew-cs .ew-combtable tbody tr.interest td:first-child {
+    background: var(--pin-edge), color-mix(in srgb, var(--accent) 16%, var(--pin-bg));
+  }
+  .ew-cs .ew-tablescroll[data-start] .ew-combtable tr:not(.interest) > :first-child {
+    background: none;
+  }
+  .ew-cs .ew-tablescroll[data-start] .ew-combtable {
+    --pin-edge: linear-gradient(transparent, transparent);
+  }
+  .ew-cs .ew-tablenote {
+    position: sticky;
+    left: 10px;
+    width: calc(100cqw - 46px); /* stops short of the fade */
+    font-size: 14px;
+    text-wrap: pretty;
+  }
+
+  /* one layer per word is a lot for a phone to hold; they animate fine without */
+  .ew-cs .ew-word-in,
+  .ew-cs.anim-ok .reveal.in {
+    will-change: auto;
+  }
+}
+
+/* loops stop off screen (globals.css covers the rest; it can't reach the handle) */
+.ew-cs .ew-lead[data-offscreen] .ew-lead-range::-webkit-slider-thumb {
+  animation-play-state: paused;
+}
+.ew-cs .ew-lead[data-offscreen] .ew-lead-range::-webkit-slider-runnable-track {
+  animation-play-state: paused;
+}
+.ew-cs .ew-lead[data-offscreen] .ew-lead-range::-moz-range-thumb {
+  animation-play-state: paused;
+}
+.ew-cs .ew-lead[data-offscreen] .ew-lead-range::-moz-range-track {
+  animation-play-state: paused;
+}
+
+/* tablets: five sample tiles as three over two, so the labels clear the icons */
+@media (min-width: 721px) and (max-width: 1023.98px) {
+  .ew-cs .ew-bento-sampleband {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .ew-cs .ew-bento-cell.sample {
+    grid-column: span 2;
+  }
+  .ew-cs .ew-bento-cell.sample:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .ew-cs .ew-bento-cell.hero {
+    grid-column: 1 / -1;
+  }
+  .ew-cs .ew-bento-cell.accent {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 720px) {
+  /* the fifth tile takes the whole last row */
+  .ew-cs .ew-bento-cell.sample:last-child {
+    grid-column: 1 / -1;
+  }
+  /* the year sits on the card's top left corner here, so the tape goes beside it */
+  .ew-cs .ew-tl-item {
+    --clip-tape-x: 56px;
+  }
+  .ew-cs .ew-tl-item:nth-child(even) {
+    --clip-tape-x: 64px;
+  }
+  .ew-cs .ew-tl-method {
+    z-index: 1;
+    letter-spacing: 0.06em;
+  }
+}
+
+@media (max-width: 640px) {
+  .ew-cs .ew-ledger .desc {
+    text-align: left;
+    text-wrap: pretty;
+  }
+}
+
+@media (max-width: 560px) {
+  /* the paper's name on its own line, date and college below it */
+  .ew-cs .bs-edition {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    letter-spacing: 0.14em;
+  }
+  .ew-cs .bs-edition span:nth-child(2) {
+    order: -1;
+    flex-basis: 100%;
+    text-align: center;
+  }
+  .ew-cs .bs-byline {
+    letter-spacing: 0.08em;
+  }
+  .ew-cs .bs-divider {
+    gap: 12px;
+  }
+  .ew-cs .bs-divider span,
+  .ew-cs.anim-ok .ew-press {
+    letter-spacing: 0.1em;
+  }
+  .ew-cs.anim-ok .ew-press.is-in {
+    letter-spacing: 0.06em;
+  }
+  .ew-cs .bs-tablebox {
+    padding-inline: 12px;
+  }
+  .ew-cs .bs-tablebox > .cap {
+    letter-spacing: 0.08em;
+  }
+  .ew-cs .bs-note .lbl {
+    letter-spacing: 0.1em;
+  }
+  .ew-cs .ew-combtable .ew-dep {
+    display: table;
+    margin: 4px 0 0;
+  }
+
+  .ew-cs .ew-lead-live {
+    letter-spacing: 0.08em;
+  }
+  .ew-cs .ew-lead-chart {
+    padding: 14px 8px 8px;
+  }
+  .ew-cs .ew-plate-readout {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .ew-cs .ew-plate-readout .k {
+    letter-spacing: 0.06em;
+  }
+
+  /* the glyph sits beside the catch-up line, leaving the row above to the two figures */
+  .ew-cs .ew-bento-cell.hero .ew-bento-ico {
+    top: auto;
+    bottom: 14px;
+    right: 14px;
+  }
+  .ew-cs .ew-bento-duel {
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .ew-cs .ew-bento-cell.hero .v .sgn {
+    margin-right: 0.08em;
+  }
+  .ew-cs .ew-bento-cell.hero .v .u {
+    margin-left: 0.2em;
+  }
+  .ew-cs .ew-bento-duel .k {
+    letter-spacing: 0.08em;
+  }
+  .ew-cs .ew-bento-crossover {
+    padding-right: 48px;
+  }
+  .ew-cs .ew-bento-note {
+    margin-left: 0;
+    text-align: left;
+  }
+  .ew-cs .ew-bento .k {
+    letter-spacing: 0.08em;
+  }
+  .ew-cs .ew-bento-cell.sample {
+    padding: 16px;
+  }
+  .ew-footer .ew-foot-meta {
+    letter-spacing: 0.06em;
+  }
+  .ew-footer .ew-foot-tag {
+    white-space: normal;
+  }
+}
+
+/* small phones */
+@media (max-width: 400px) {
+  /* the longest method stamps reach the year here, so the card starts lower */
+  .ew-cs .ew-tl-item {
+    gap: 12px;
+  }
+  .ew-cs .ew-tl-item:not(.is-capstone) .ew-tl-body {
+    padding-top: 20px;
+  }
+}
+@media (max-width: 380px) {
+  .ew-cs .ew-bento-cell.hero .v {
+    font-size: 2rem;
+  }
+  .ew-cs .ew-bento-duel {
+    gap: 6px;
+  }
+  /* the labels need the full width, so the glyphs move up beside the figures */
+  .ew-cs .ew-bento-cell.sample .ew-bento-ico {
+    top: 8px;
+    bottom: auto;
+    right: 6px;
+  }
+}
+/* wide phones: the headline can take one line or two as you drag, so keep room for two */
+@media (max-width: 500px) {
+  .ew-cs .ew-lead-head {
+    min-height: 2.06em;
+  }
 }

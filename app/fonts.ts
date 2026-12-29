@@ -21,6 +21,11 @@ export const fontMono = JetBrains_Mono({
   display: 'swap',
   variable: '--font-jetbrains-mono',
   preload: false,
+  // Until it arrives, use the device's own code font: its letters are as wide, so lines
+  // break in the same places. Next's default stand-in is a stretched Arial, whose
+  // capitals are wider, and labels and buttons jumped when the real font replaced it.
+  adjustFontFallback: false,
+  fallback: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
 });
 
 export const fontClassNames = `${fontSans.variable} ${fontDisplay.variable} ${fontMono.variable}`;

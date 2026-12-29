@@ -161,10 +161,12 @@ export function RegressionSummaryTable() {
       <tfoot>
         <tr>
           <td colSpan={8}>
-            N = {fmt(m.n)} · R² = {m.r2.toFixed(3)} · F({m.df}) = {fmt(m.f, 2)} · one-sided tests at 5% ·
-            each bar spans the full range (<b>min–max</b>), the bright band covers the typical
-            spread (<b>±1 SD</b>), the tick marks the <b>average</b>, and yes/no rows show the{' '}
-            <b>share who said yes</b>
+            <div className="ew-tablenote">
+              N = {fmt(m.n)} · R² = {m.r2.toFixed(3)} · F({m.df}) = {fmt(m.f, 2)} · one-sided tests at 5% ·
+              each bar spans the full range (<b>min–max</b>), the bright band covers the typical
+              spread (<b>±1 SD</b>), the tick marks the <b>average</b>, and yes/no rows show the{' '}
+              <b>share who said yes</b>
+            </div>
           </td>
         </tr>
       </tfoot>

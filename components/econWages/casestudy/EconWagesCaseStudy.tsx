@@ -22,6 +22,7 @@ import {
 import { LeadStory } from './LeadStory';
 import { NumberTicker } from './NumberTicker';
 import { RegressionSummaryTable } from './RegressionSummaryTable';
+import { TableScroll } from './TableScroll';
 import { WageLevers } from './WageLevers';
 import { WageTimeline } from './WageTimeline';
 import { EconRail } from './EconRail';
@@ -128,7 +129,7 @@ export function EconWagesCaseStudy() {
                 The data showed the reverse. AI <em>adds to</em> experience instead of replacing it:
                 each extra year on the job raises pay about{' '}
                 <strong className="pct">2.0%</strong> for developers who don&rsquo;t use AI and{' '}
-                <strong className="pct">3.3%</strong> for those who do. That&rsquo;s a yearly raise
+                <strong className="pct">3.3%</strong>{' '}for those who do. That&rsquo;s a yearly raise
                 about <strong>{R.gapPct}% bigger</strong>, and it goes mostly to senior developers.
               </p>
             </div>
@@ -173,7 +174,7 @@ export function EconWagesCaseStudy() {
               <div className="lead">
                 <span className="cn">Story A</span>
                 <div className="title">
-                  <h4>Substitute</h4>
+                  <h3>Substitute</h3>
                   <span className="ico" aria-hidden="true">
                     <SwapIcon s={22} />
                   </span>
@@ -189,9 +190,9 @@ export function EconWagesCaseStudy() {
               <div className="lead">
                 <span className="cn">Story B</span>
                 <div className="title">
-                  <h4>
+                  <h3>
                     <em>Complement</em>
-                  </h4>
+                  </h3>
                   <span className="ico" aria-hidden="true">
                     <PlusIcon s={22} />
                   </span>
@@ -207,7 +208,7 @@ export function EconWagesCaseStudy() {
               <div className="lead">
                 <span className="cn">The verdict</span>
                 <div className="title">
-                  <h4>+1.3 pts</h4>
+                  <h3>+1.3 pts</h3>
                   <span className="ico" aria-hidden="true">
                     <SealCheckIcon s={22} />
                   </span>
@@ -352,7 +353,12 @@ export function EconWagesCaseStudy() {
               <span className="t">Full results · N = {fmt(meta.n)}</span>
               <span className="r" aria-hidden="true" />
             </p>
-            <RegressionSummaryTable />
+            <p className="ew-tablehint" aria-hidden="true">
+              Scroll sideways to see every column
+            </p>
+            <TableScroll label="Full results table">
+              <RegressionSummaryTable />
+            </TableScroll>
           </div>
         </Reveal>
 

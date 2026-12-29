@@ -39,6 +39,12 @@ function hexToRgb(hex: string): [number, number, number] {
   return [(int >> 16) & 255, (int >> 8) & 255, int & 255];
 }
 
+/** Phones and tablets get a lighter field: this share of the points, drawn at
+    most once per LIGHT_FRAME_MS (just under two 60 Hz frames). */
+const LIGHT_SCREEN = '(max-width: 1279.98px), (pointer: coarse)';
+const LIGHT_SHARE = 0.4;
+const LIGHT_FRAME_MS = 30;
+
 /**
  * Particles — a canvas field of points that each drift on their own constant
  * velocity, reading as a live scatter cloud behind a dark canvas.
@@ -51,6 +57,8 @@ function hexToRgb(hex: string): [number, number, number] {
  *     gradient backdrop remains)
  *   - the rAF loop pauses offscreen via `useInViewport` (the site-wide
  *     offscreen-pause convention) rather than running unconditionally
+ *   - on phones and tablets: fewer points, at most 2x resolution, and about 30
+ *     frames a second (each step covers more ground, so the drift speed is the same)
  *   - all mutable state (circles, canvas size) lives in effect-local vars — no
  *     React state in the loop, so the React Compiler `set-state-in-effect` rule
  *     stays happy
@@ -81,7 +89,9 @@ export const Particles = React.memo(
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
-      const dpr = window.devicePixelRatio || 1;
+      const light = window.matchMedia(LIGHT_SCREEN).matches;
+      const count = light ? Math.round(quantity * LIGHT_SHARE) : quantity;
+      const dpr = Math.min(window.devicePixelRatio || 1, light ? 2 : Infinity);
       const canvasSize = { w: 0, h: 0 };
       let circles: Circle[] = [];
 
@@ -124,7 +134,7 @@ export const Particles = React.memo(
 
       const seed = () => {
         circles = [];
-        for (let i = 0; i < quantity; i++) drawCircle(makeCircle());
+        for (let i = 0; i < count; i++) drawCircle(makeCircle());
       };
 
       const remap = (value: number, s1: number, e1: number, s2: number, e2: number) => {
@@ -132,7 +142,17 @@ export const Particles = React.memo(
         return out > 0 ? out : 0;
       };
 
-      const tick = () => {
+      let last = 0;
+      const tick = (now: number) => {
+        raf = requestAnimationFrame(tick);
+        // how many 60ths of a second this frame stands for (always 1 on desktop)
+        let step = 1;
+        if (light) {
+          const passed = now - last;
+          if (passed < LIGHT_FRAME_MS) return;
+          step = Math.min(passed / (1000 / 60), 3);
+          last = now;
+        }
         clear();
         circles.forEach((c, i) => {
           const edges = [
@@ -144,13 +164,13 @@ export const Particles = React.memo(
           const closest = Math.min(...edges);
           const fade = parseFloat(remap(closest, 0, 20, 0, 1).toFixed(2));
           if (fade > 1) {
-            c.alpha += 0.02;
+            c.alpha += 0.02 * step;
             if (c.alpha > c.targetAlpha) c.alpha = c.targetAlpha;
           } else {
             c.alpha = c.targetAlpha * fade;
           }
-          c.x += c.dx;
-          c.y += c.dy;
+          c.x += c.dx * step;
+          c.y += c.dy * step;
           drawCircle(c, true);
           // respawn particles that drift off the canvas
           if (
@@ -163,7 +183,6 @@ export const Particles = React.memo(
             drawCircle(makeCircle());
           }
         });
-        raf = requestAnimationFrame(tick);
       };
 
       resize();
