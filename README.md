@@ -80,7 +80,7 @@ scripts/              One-off image tools
 - **Animations stop when nobody can see them.** Loops pause once they scroll out of view.
 - **The intro plays once.** After a visitor presses Enter, that browser goes straight to the homepage.
 - **The API routes are guarded.** Each one checks where a request comes from, its size and its shape, and limits how often a visitor can call it. A Content Security Policy covers every page.
-- **Share images come from the pages themselves.** `node scripts/share-images.mjs` photographs the opening of each case study while the dev server is running.
+- **Share images come from the pages themselves.** `node scripts/share-images.mjs` photographs the opening of each case study while the dev server is running, then the homepage with all five.
 
 [CLAUDE.md](./CLAUDE.md) has the detailed notes: why things are built the way they are, and what to watch out for.
 

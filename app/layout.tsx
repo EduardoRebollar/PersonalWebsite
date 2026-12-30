@@ -11,6 +11,15 @@ import { SpeedInsights } from '@vercel/speed-insights/next';
 import { Analytics } from '@vercel/analytics/next';
 import './globals.css';
 
+/** The homepage's picture when it's shared, made by `scripts/share-images.mjs`. */
+const shareImage = {
+  url: '/og/home.jpg',
+  width: 1200,
+  height: 630,
+  type: 'image/jpeg',
+  alt: `${site.name}, above the openings of five case studies`,
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
@@ -40,13 +49,13 @@ export const metadata: Metadata = {
     siteName: site.name,
     title: `${site.name} — Computer Science & Economics Student`,
     description: site.description,
-    images: [{ url: '/og/default.png', width: 1200, height: 630, alt: site.name }],
+    images: [shareImage],
   },
   twitter: {
     card: 'summary_large_image',
     title: `${site.name} — Computer Science & Economics Student`,
     description: site.description,
-    images: ['/og/default.png'],
+    images: [shareImage],
   },
   robots: {
     index: true,

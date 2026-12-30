@@ -1,14 +1,17 @@
 /**
- * Takes the picture people see when a case study is shared on LinkedIn, X or in a
- * message: the page's own artwork, reframed to 1200 × 630.
+ * Takes the picture people see when the homepage or a case study is shared on
+ * LinkedIn, X or in a message: the page's own artwork, reframed to 1200 × 630.
  *
  *   bun run dev                              (in another terminal)
- *   node scripts/share-images.mjs            all five
- *   node scripts/share-images.mjs la-history just one
+ *   node scripts/share-images.mjs            the five case studies and the homepage
+ *   node scripts/share-images.mjs la-history just that one, and the homepage
+ *   node scripts/share-images.mjs home       just the homepage
  *
- * Run it again after changing how a case study opens. It writes
- * public/projects/<slug>/share.jpg, which lib/caseStudy.ts points to. SITE_URL
- * photographs another copy of the site, and CHROME_PATH another Chrome.
+ * Run it again after changing how one of them opens. It writes
+ * public/projects/<slug>/share.jpg, which lib/caseStudy.ts points to, and
+ * public/og/home.jpg, which app/layout.tsx points to. The homepage's shows the other
+ * five, so it is always taken again, after them. SITE_URL photographs another copy of
+ * the site, and CHROME_PATH another Chrome.
  *
  * Needs Node 22 or later, for its built-in WebSocket.
  */
@@ -74,6 +77,52 @@ const FRAMES = {
   },
 };
 
+/**
+ * The homepage's picture: the name and tagline over a fan of the case studies' pictures.
+ * A link to a section skips the intro. `ready` is true once the hero has faded in.
+ */
+const HOME = {
+  path: '/#hero',
+  file: join('public', 'og', 'home.jpg'),
+  width: 1200,
+  ready: `Number(getComputedStyle(document.querySelector('#hero-heading + p > :last-child') ?? document.body).opacity) > 0.99`,
+  css: `
+    #hero { height: 630px; min-height: 0; align-items: flex-start; background: #000 url(/stars.svg) 0 0 / 620px 540px; }
+    #hero > :not(:has(#hero-heading), .share-fan), #hero :has(+ #hero-heading), #hero-heading ~ p ~ * { display: none !important; }
+    #hero > :has(#hero-heading) { max-width: none; padding: 44px 0 0; gap: 20px; }
+    #hero-heading { flex-direction: row; gap: 0.26em; font-size: 128px; white-space: nowrap; }
+    #hero-heading + p { margin: 0; font-size: 32px; }
+    /* Without this, stars land in the words like stray periods. */
+    #hero-heading, #hero-heading + p { background: #000; }
+    .share-fan img { position: absolute; top: 290px; left: 50%; width: 470px; height: 247px; border: 2px solid rgb(255 255 255 / 0.22); border-radius: 14px; box-shadow: 0 18px 50px rgb(0 0 0 / 0.75); }
+  `,
+};
+
+/**
+ * The fan, back to front: how far each picture sits from the middle, and its tilt. BiLSTM
+ * is high enough for Reddit to cover "garbage", one of the toxic comments' words.
+ */
+const FAN = [
+  { slug: 'econometrics-final', x: -440, y: 24, tilt: -9 },
+  { slug: 'bilstm-vs-ffnn', x: 440, y: 24, tilt: 9 },
+  { slug: 'la-history', x: -250, y: 16, tilt: -5 },
+  { slug: 'reddit-sentiment', x: 250, y: 16, tilt: 5 },
+  { slug: 'interactivity-and-interpretability', x: 0, y: -4, tilt: 0 },
+];
+
+const shareImage = (slug) => join('public', 'projects', slug, 'share.jpg');
+
+/** The fan's HTML. The pictures come from disk, because SITE_URL may still have old ones. */
+async function fanOfCaseStudies() {
+  const images = await Promise.all(
+    FAN.map(async ({ slug, x, y, tilt }) => {
+      const picture = await readFile(shareImage(slug), 'base64');
+      return `<img alt="" src="data:image/jpeg;base64,${picture}" style="transform: translate(calc(-50% + ${x}px), ${y}px) rotate(${tilt}deg)">`;
+    }),
+  );
+  return `<div class="share-fan">${images.join('')}</div>`;
+}
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Starts Chrome on a free port and returns the address of its debugger. */
@@ -124,11 +173,12 @@ async function openTab(address) {
     });
 }
 
-async function photograph(address, slug, { width, css }) {
+/** `html`, if there is any, goes at the end of the hero. */
+async function photograph(address, { path, file, width, css, ready = 'true', html = '' }) {
   const send = await openTab(address);
   const run = async (expression) => {
     const { result, exceptionDetails } = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
-    if (exceptionDetails) throw new Error(`${slug}: ${exceptionDetails.exception?.description ?? exceptionDetails.text}`);
+    if (exceptionDetails) throw new Error(`${path}: ${exceptionDetails.exception?.description ?? exceptionDetails.text}`);
     return result.value;
   };
 
@@ -137,22 +187,22 @@ async function photograph(address, slug, { width, css }) {
   // With reduced motion every page is finished from the start.
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await send('Page.enable');
-  const { errorText } = await send('Page.navigate', { url: `${SITE}/work/${slug}` });
+  const { errorText } = await send('Page.navigate', { url: `${SITE}${path}` });
   if (errorText) throw new Error(`${SITE} didn't answer (${errorText}). Is the site running?`);
-  while (!(await run(`location.href !== 'about:blank' && document.readyState === 'complete'`))) await sleep(200);
+  while (!(await run(`location.href !== 'about:blank' && document.readyState === 'complete' && ${ready}`))) await sleep(200);
 
   // In <body>, after the page's own styles.
   await run(`(() => {
     const style = document.createElement('style');
     style.textContent = ${JSON.stringify(HIDE_SITE + css)};
     document.body.append(style);
+    document.querySelector('#hero')?.insertAdjacentHTML('beforeend', ${JSON.stringify(html)});
     scrollTo(0, 0);
   })()`);
   await run('document.fonts.ready.then(() => undefined)');
   await sleep(2000);
 
   const { data } = await send('Page.captureScreenshot', { format: 'png' });
-  const file = join('public', 'projects', slug, 'share.jpg');
   await sharp(Buffer.from(data, 'base64'))
     .resize(SIZE)
     .jpeg({ quality: 86, mozjpeg: true, chromaSubsampling: '4:4:4' })
@@ -161,13 +211,16 @@ async function photograph(address, slug, { width, css }) {
 }
 
 const wanted = process.argv.slice(2);
-const unknown = wanted.filter((slug) => !(slug in FRAMES));
+const unknown = wanted.filter((name) => name !== 'home' && !(name in FRAMES));
 if (unknown.length > 0) throw new Error(`No frame for: ${unknown.join(', ')}`);
 
 const chrome = await startChrome();
 try {
-  const slugs = wanted.length > 0 ? wanted : Object.keys(FRAMES);
-  await Promise.all(slugs.map((slug) => photograph(chrome.address, slug, FRAMES[slug])));
+  const slugs = wanted.length > 0 ? wanted.filter((name) => name !== 'home') : Object.keys(FRAMES);
+  await Promise.all(
+    slugs.map((slug) => photograph(chrome.address, { path: `/work/${slug}`, file: shareImage(slug), ...FRAMES[slug] })),
+  );
+  await photograph(chrome.address, { ...HOME, html: await fanOfCaseStudies() });
 } finally {
   await chrome.stop();
 }
