@@ -10,8 +10,9 @@
  * Run it again after changing how one of them opens. It writes
  * public/projects/<slug>/share.jpg, which lib/caseStudy.ts points to, and
  * public/og/home.jpg, which app/layout.tsx points to. The homepage's shows the other
- * five, so it is always taken again, after them. SITE_URL photographs another copy of
- * the site, and CHROME_PATH another Chrome.
+ * five, so it is always taken again, after them. LinkedIn keeps the picture it already
+ * has until the address changes, so add or raise the image's `?v=` in those files too.
+ * SITE_URL photographs another copy of the site, and CHROME_PATH another Chrome.
  *
  * Needs Node 22 or later, for its built-in WebSocket.
  */

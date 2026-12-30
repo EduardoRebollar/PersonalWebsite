@@ -53,12 +53,24 @@ export function projectMetadata(project: Project, images?: ShareImage[]): Metada
 }
 
 /**
+ * LinkedIn keeps its own copy of a share image for as long as the address stays the
+ * same, and sometimes that copy is tiny and blurry. A new number here is a new address,
+ * so it fetches the image again. Raise it too after retaking an image.
+ */
+const SHARE_IMAGE_VERSION: Partial<Record<BespokeSlug, number>> = {
+  'bilstm-vs-ffnn': 2,
+  'reddit-sentiment': 2,
+  'econometrics-final': 2,
+};
+
+/**
  * The share image of a bespoke case study: a picture of the page's own opening, taken
  * by `scripts/share-images.mjs`. Run that again if the opening changes.
  */
 export function caseStudyShareImage(slug: BespokeSlug): ShareImage {
+  const version = SHARE_IMAGE_VERSION[slug];
   return {
-    url: `/projects/${slug}/share.jpg`,
+    url: `/projects/${slug}/share.jpg${version ? `?v=${version}` : ''}`,
     width: 1200,
     height: 630,
     type: 'image/jpeg',
