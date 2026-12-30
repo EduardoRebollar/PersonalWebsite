@@ -341,6 +341,14 @@
   text-align: center;
   font: 800 28px/1.2 var(--display);
 }
+/* As wide as the links, because strollRoutes.ts sends people around it. */
+.bp-cs .bp-ways {
+  display: flex;
+  justify-content: center;
+  gap: 44px;
+  width: max-content;
+  margin-inline: auto;
+}
 
 /* A 16px wall with a 112px gap (`--at` from the left), a door leaf and the arc it swings through. */
 .bp-cs .bp-doorway {
@@ -3650,6 +3658,14 @@
   .bp-cs .bp-street {
     padding: 156px 18px 0;
     font-size: 21px;
+  }
+  /* Two links in the room of one: smaller on the narrowest phones, so they share a line. */
+  .bp-cs .bp-ways {
+    gap: 26px;
+    font-size: clamp(16px, 5vw, 21px);
+  }
+  .bp-cs .bp-street .bp-ways a::before {
+    inset: -13px;
   }
 }
 

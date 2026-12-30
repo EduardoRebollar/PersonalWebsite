@@ -12,6 +12,9 @@
  * has. Phones and tablets show the button at once.
  */
 
+/** Set in this browser once the visitor has pressed Enter, so the intro plays only once. */
+const SEEN_KEY = 'intro-seen';
+
 /** Matches the stylesheet's phones-and-tablets rule, which is what shows the button. */
 const SMALL = '(max-width: 1279.98px), (pointer: coarse)';
 
@@ -24,16 +27,19 @@ export const ENTER_TEXT =
 /**
  * Runs in <head>, before the first paint. It also remembers a press on Enter that
  * comes before the page is ready, and lets the visitor through if the page still
- * hasn't answered it 8 seconds later.
+ * hasn't answered it 8 seconds later. Storage is in a `try` because a browser that
+ * blocks it throws; there the intro just plays every time.
  */
 export const SPLASH_SCRIPT = `(function () {
   if (location.pathname !== '/' || location.hash.length > 1) return;
+  try { if (localStorage.getItem('${SEEN_KEY}')) return; } catch (e) {}
   var intro = document.documentElement.dataset;
   intro.intro = 'up';
   function press(e) {
     if (intro.intro !== 'up') return;
     if (e.type === 'click' ? !e.target.closest('.splash-cover button') : e.key !== 'Enter' && e.key !== 'Escape') return;
     intro.intro = 'pressed';
+    try { localStorage.setItem('${SEEN_KEY}', '1'); } catch (e) {}
     setTimeout(function () { if (intro.intro) intro.intro = 'lifted'; }, 8000);
   }
   addEventListener('click', press);
@@ -42,13 +48,22 @@ export const SPLASH_SCRIPT = `(function () {
 
 /**
  * Whether there is an intro to play. SPLASH_SCRIPT decides that once per page load,
- * so the mark is missing on a link to a section, once the intro has started, and
- * when the visitor came in on another page and followed a link here. `lifted` means
- * they have already been let through.
+ * so the mark is missing on a link to a section, once the intro has started, when
+ * the visitor has seen it before, and when they came in on another page and followed
+ * a link here. `lifted` means they have already been let through.
  */
 export function introIsWaiting(): boolean {
   const { intro } = document.documentElement.dataset;
   return intro === 'up' || intro === 'pressed';
+}
+
+/** Call when the visitor leaves the intro: from then on this browser skips it. */
+export function rememberIntro(): void {
+  try {
+    localStorage.setItem(SEEN_KEY, '1');
+  } catch {
+    // Storage is blocked, so the intro plays again next time.
+  }
 }
 
 /** Whether Enter is already on screen, so the animated splash shouldn't fade it in. */

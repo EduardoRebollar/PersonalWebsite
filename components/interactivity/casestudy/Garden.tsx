@@ -21,8 +21,8 @@ const PATH = { left: 664, right: 776 } as const;
 const WEST = -2000;
 const EAST = WIDTH - WEST;
 const PAVING = 80;
-/** No joints in the pavement here: the link back stands on it. */
-const CLEAR = { from: 500, to: 940 } as const;
+/** No joints in the pavement here: the closing links stand on it. */
+const CLEAR = { from: 460, to: 980 } as const;
 
 type Tree = readonly [x: number, y: number, radius: number];
 /** The design's ten, from left to right. */

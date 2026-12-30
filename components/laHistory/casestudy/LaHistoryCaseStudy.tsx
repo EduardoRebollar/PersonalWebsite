@@ -1,6 +1,7 @@
 import { caseStudy } from '@/content/data/laHistory/caseStudy';
 import { IntentLink } from '@/components/ui/nav/IntentLink';
 import { SizedImage } from '@/components/ui/primitives/SizedImage';
+import { nextCaseStudy } from '@/lib/caseStudy';
 import '@/components/laHistory/styles/casestudy.css';
 import { CaseStudyShell } from './CaseStudyShell';
 import { ScrollExpandCover, type CoverMedia } from './ScrollExpandCover';
@@ -39,6 +40,7 @@ const REFLECT_GROUPS = [
 
 const C = caseStudy;
 const M = C.meta;
+const NEXT = nextCaseStudy('la-history');
 
 // The cover footage at three sizes. The two small ones were cut from the desktop
 // video with ffmpeg (24 fps, no sound): 1.4 MB and 1.9 MB instead of 18 MB.
@@ -379,9 +381,14 @@ export function LaHistoryCaseStudy() {
           <Reveal className="bs-colophon">
             <div className="mark">✶</div>
             <LinkCluster accentLabel="Play the demo" />
-            <IntentLink className="cs-back" href={M.links.work}>
-              Back to all work
-            </IntentLink>
+            <div className="cs-ways">
+              <IntentLink className="cs-way cs-way--next" href={NEXT.href}>
+                {NEXT.label}
+              </IntentLink>
+              <IntentLink className="cs-way" href={M.links.work}>
+                Back to all work
+              </IntentLink>
+            </div>
           </Reveal>
         </div>
       </main>

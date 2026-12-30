@@ -1,19 +1,27 @@
 import { RippleLink } from '@/components/ui/cta/RippleLink';
+import { IntentLink } from '@/components/ui/nav/IntentLink';
 import { links } from '@/content/data/bilstm/caseStudy';
+import { nextCaseStudy } from '@/lib/caseStudy';
 
 /**
- * The closing links under a dashed rule: back to the work list on the left,
- * the paper and the code on the right. Page-level CTAs, so they go through
- * RippleLink per the site convention. The site's own footer follows.
+ * The closing links under a dashed rule: on to the next case study or back to the
+ * work list on the left, the paper and the code on the right. Page-level CTAs go
+ * through RippleLink per the site convention. The site's own footer follows.
  */
 export function BilstmFooter() {
+  const next = nextCaseStudy('bilstm-vs-ffnn');
   return (
     <footer className="bl-end">
       <div className="bl-end__rule" aria-hidden="true" />
       <div className="bl-end__row">
-        <RippleLink internal href={links.work} className="bl-end__back">
-          Back to all work
-        </RippleLink>
+        <div className="bl-end__ways">
+          <IntentLink href={next.href} className="bl-end__way bl-end__way--next">
+            {next.label}
+          </IntentLink>
+          <RippleLink internal href={links.work} className="bl-end__way">
+            Back to all work
+          </RippleLink>
+        </div>
         <div className="bl-end__links">
           <RippleLink
             href={links.paper}

@@ -14,7 +14,7 @@ import { isTouchScreen } from '@/lib/device';
 import { BIO_PARAGRAPHS, Ps1 } from './terminalEngine';
 import { useTerminal, type Line } from './useTerminal';
 
-const CHIPS = ['about', 'journey', 'projects', 'contact', 'resume'] as const;
+const CHIPS = ['about', 'projects', 'journey', 'contact', 'resume'] as const;
 
 function TermBody({ lines, bodyRef }: { lines: Line[]; bodyRef: RefObject<HTMLDivElement | null> }) {
   return (

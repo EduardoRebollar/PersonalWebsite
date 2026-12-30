@@ -53,17 +53,16 @@ export function projectMetadata(project: Project, images?: ShareImage[]): Metada
 }
 
 /**
- * The share image of a bespoke case study. Pages have to name it: it's drawn by
- * `app/work/[slug]/opengraph-image.tsx`, which Next only links automatically for
- * pages in that same folder.
+ * The share image of a bespoke case study: a picture of the page's own opening, taken
+ * by `scripts/share-images.mjs`. Run that again if the opening changes.
  */
 export function caseStudyShareImage(slug: BespokeSlug): ShareImage {
   return {
-    url: `/work/${slug}/opengraph-image`,
+    url: `/projects/${slug}/share.jpg`,
     width: 1200,
     height: 630,
-    type: 'image/png',
-    alt: 'Project case study',
+    type: 'image/jpeg',
+    alt: `The opening of the ${bespokeProject(slug).title} case study`,
   };
 }
 
@@ -72,7 +71,21 @@ export function caseStudyMetadata(slug: BespokeSlug): Metadata {
   return projectMetadata(bespokeProject(slug), [caseStudyShareImage(slug)]);
 }
 
+/**
+ * The link to the next case study, at the end of each one. They follow the order of
+ * the Work list, and the last leads back to the first.
+ */
+export function nextCaseStudy(slug: BespokeSlug): { href: string; label: string } {
+  const order = projects.filter((p) => isBespokeSlug(p.slug));
+  const next = order[(order.findIndex((p) => p.slug === slug) + 1) % order.length];
+  if (!next) throw new Error('There are no case studies to link to');
+  return { href: `/work/${next.slug}`, label: `Next: ${next.short ?? next.title}` };
+}
+
 /** Schema.org article data for a bespoke case study. */
 export function caseStudySchema(slug: BespokeSlug): Record<string, unknown> {
-  return projectArticleSchema(bespokeProject(slug));
+  return {
+    ...projectArticleSchema(bespokeProject(slug)),
+    image: `${site.url}${caseStudyShareImage(slug).url}`,
+  };
 }

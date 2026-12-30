@@ -1,6 +1,7 @@
 import '@/components/redditSentiment/styles/casestudy.css';
 import { preload } from 'react-dom';
 import { RippleLink } from '@/components/ui/cta/RippleLink';
+import { IntentLink } from '@/components/ui/nav/IntentLink';
 import {
   closing,
   crate,
@@ -13,6 +14,7 @@ import {
   noise,
   soundCheck,
 } from '@/content/data/redditSentiment/caseStudy';
+import { nextCaseStudy } from '@/lib/caseStudy';
 import { CaseStudyShell } from './CaseStudyShell';
 import { ClosingSign } from './ClosingSign';
 import { Crate } from './Crate';
@@ -32,6 +34,7 @@ import { TwoDjs } from './TwoDjs';
 
 /** A no-break space joins "&" and "Market": breaks as "Reddit Sentiment / & Market Response". */
 const TITLE = hero.title.replace('& ', '&\u00a0');
+const NEXT = nextCaseStudy('reddit-sentiment');
 
 /**
  * Text timing, in seconds after arrival. Each section heading starts lighting
@@ -216,7 +219,12 @@ export function RedditCaseStudy() {
             <RippleLink href={links.repo} className="rs-btn">
               {closing.repo}
             </RippleLink>
-            <RippleLink internal href={links.work} className="rs-end-back">
+          </Reveal>
+          <Reveal as="div" className="rs-end-ways" wait={4}>
+            <IntentLink href={NEXT.href} className="rs-end-way rs-end-way--next">
+              {NEXT.label}
+            </IntentLink>
+            <RippleLink internal href={links.work} className="rs-end-way">
               {closing.back}
             </RippleLink>
           </Reveal>

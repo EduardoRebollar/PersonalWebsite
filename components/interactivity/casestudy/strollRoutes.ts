@@ -16,7 +16,7 @@ const BESIDE_TEXT = 24;
 const LEFT_STRIP = 35;
 /** From the building's left edge to someone walking past it outside. */
 const OUTSIDE = 32;
-/** Two ways along the pavement, from its top edge. The tallest head stays just under the link's yellow line. */
+/** Two ways along the pavement, from its top edge. The tallest head stays just under the links' yellow lines. */
 const LANES = [288, 292] as const;
 /** How far past the edge of the page someone has gone once nobody can see them. */
 const PAST_EDGE = 40;
@@ -69,6 +69,7 @@ export function measureRoutes(page: HTMLElement): StrollRoute[] {
   const toMeasures = box('.bp-doorway', 2);
   const outdoors = box('.bp-doorway', 6);
   const street = box('.bp-street').top;
+  const links = box('.bp-ways').right;
   /** The middle of the way out, and of the path behind it. */
   const path = (outdoors.left + outdoors.right) / 2;
 
@@ -121,7 +122,7 @@ export function measureRoutes(page: HTMLElement): StrollRoute[] {
       ],
     },
     {
-      // Out of the last door and down the path, then around the link on the pavement.
+      // Out of the last door and down the path, then around the links on the pavement.
       ...INDOORS,
       corners: [
         [drawings - 22, keys.bottom - 34],
@@ -131,8 +132,8 @@ export function measureRoutes(page: HTMLElement): StrollRoute[] {
         [path, outdoors.top - 6],
         [path + 2, street + 150],
         [path + 40, street + 184],
-        [path + 132, street + 184],
-        [path + 200, street + 286],
+        [links + 28, street + 184],
+        [links + 96, street + 286],
         [east, street + 286],
       ],
     },

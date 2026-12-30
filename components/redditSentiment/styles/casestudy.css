@@ -2086,7 +2086,7 @@
   margin-top: 32px;
 }
 /* The report is the white button, the code the outlined one; both turn gold
-   on hover. The way back is a plain underlined link. */
+   on hover. The next case study and the way back are plain underlined links. */
 .rs-cs .rs-btn {
   display: inline-flex;
   align-items: center;
@@ -2115,9 +2115,19 @@
     color: #000;
   }
 }
-.rs-cs .rs-end-back {
+.rs-cs .rs-end-ways {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 22px;
+  margin-top: 18px;
+}
+.rs-cs .rs-end-way {
   padding: 12px 6px;
   text-decoration: underline;
+}
+.rs-cs .rs-end-way--next {
+  font-weight: 600;
 }
 
 /* ---- Small screens ------------------------------------------------------------------ */

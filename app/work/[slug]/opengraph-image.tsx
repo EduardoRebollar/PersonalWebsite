@@ -9,7 +9,13 @@ export const contentType = 'image/png';
 
 type RouteParams = { slug: string };
 
-/** Only real case studies get an image, so nobody can keep the server drawing new ones. */
+/**
+ * A plain card for case studies written as MDX articles. The bespoke pages use their own
+ * pictures instead (`caseStudyShareImage` in lib/caseStudy.ts), but their cards are still
+ * made, because links shared before then point here.
+ *
+ * Only real case studies get an image, so nobody can keep the server drawing new ones.
+ */
 export const dynamicParams = false;
 
 export async function generateStaticParams(): Promise<RouteParams[]> {

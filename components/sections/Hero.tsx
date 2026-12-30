@@ -207,7 +207,7 @@ export function Hero() {
             className="flex flex-col items-center gap-3 sm:flex-row sm:gap-4"
           >
             <p className="text-base leading-snug text-balance text-fg">{site.availability}</p>
-            {/* A new tab, so closing the PDF doesn't replay the intro. */}
+            {/* A new tab, so closing the PDF leaves the page where it was. */}
             <RippleLink
               href={site.resumeHref ?? '/resume.pdf'}
               target="_blank"

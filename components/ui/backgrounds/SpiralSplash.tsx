@@ -29,6 +29,7 @@ import {
   SplashCover,
   coverShowsEnter,
   introIsWaiting,
+  rememberIntro,
   removeCover,
 } from './SplashCover';
 import { WarpTransition } from './WarpTransition';
@@ -50,7 +51,8 @@ const HERO_CASCADE_DELAY = 900;
 
 export function SpiralSplash() {
   // The intro only plays when the homepage itself was loaded, never on arriving
-  // from another page of the site. Decided once, from the mark the page's head
+  // from another page of the site, and only until the visitor has pressed Enter
+  // once in this browser. Decided once, from the mark the page's head
   // leaves (see introIsWaiting). Don't read the URL's hash here: during a
   // navigation inside the site (case study → /#work) it isn't always set yet.
   // Reading the document is safe despite SSR: the component renders the cover
@@ -103,6 +105,7 @@ export function SpiralSplash() {
   // → warp → reveal). Repeat triggers once bursting has started are no-ops.
   const dismiss = useCallback(() => {
     if (exploding) return;
+    rememberIntro();
     const motion = useSceneStore.getState();
     if (!motion.initialized || motion.reducedMotion) {
       reveal();
@@ -127,9 +130,10 @@ export function SpiralSplash() {
   }, [exploding, startWarp]);
 
   useEffect(() => {
-    // When skipping (a link to a section, or arriving from another page), reveal
-    // the page so the Hero and its sections show immediately. dismissSplash
-    // is a store action, so this is a no-op on the overlay's own lifecycle.
+    // When skipping (a link to a section, arriving from another page, or a visitor
+    // who has seen the intro), reveal the page so the Hero and its sections show
+    // immediately. dismissSplash is a store action, so this is a no-op on the
+    // overlay's own lifecycle.
     if (skipIntro) dismissSplash();
     // Flip the SSR/client boundary so createPortal only runs after hydration.
     // eslint-disable-next-line react-hooks/set-state-in-effect

@@ -1,90 +1,93 @@
-# eduardorebollar
+# Eduardo Rebollar's portfolio
 
-Personal portfolio for Eduardo Rebollar — Computer Science & Economics @ Occidental College.
-
-A single-page atmospheric portfolio that opens with a full-bleed `SpiralSplash` intro, then animates the hero in over a starfield and orbital backdrop. Five projects get bespoke, full-bleed case-study pages: Interactivity & Interpretability (a building drawn as a blueprint), LA History (an editorial broadsheet), BiLSTM vs FFNN (a "sewn" textile treatment), Reddit Sentiment (a playable jukebox), and AI & Developer Wages (a newspaper front page). Built with Next.js 16 (App Router, Turbopack), React 19, Tailwind v4 (CSS-first), `motion`, GSAP and TypeScript strict mode.
+My personal site: Computer Science & Economics at Occidental College, graduating May 2027.
 
 **Live:** [eduardorebollar.vercel.app](https://eduardorebollar.vercel.app/)
 
-## Prerequisites
+The homepage runs Hero → About → Work → Journey → Skills → Contact, and a first visit opens with a short animated intro. Five projects have a case study, each designed and drawn for its subject:
 
-- **Node.js 20+** (see [.nvmrc](./.nvmrc))
-- **Bun 1.3+** as the package manager and script runner ([install](https://bun.sh/docs/installation))
+| | |
+|---|---|
+| [![A building drawn as a blueprint, with the title split between a static and an interactive half](public/projects/interactivity-and-interpretability/share.jpg)](https://eduardorebollar.vercel.app/work/interactivity-and-interpretability) | **[Interactivity & Interpretability](https://eduardorebollar.vercel.app/work/interactivity-and-interpretability)**<br>Do interactive charts help people read data, or only feel easier? My senior project, drawn as a blueprint. |
+| [![LA History over a photo of the Griffith Observatory](public/projects/la-history/share.jpg)](https://eduardorebollar.vercel.app/work/la-history) | **[LA History](https://eduardorebollar.vercel.app/work/la-history)**<br>A map-based learning game with an AI tutor, told as a newspaper broadsheet. The game is [playable in the browser](https://eduardorebollar.vercel.app/work/la-history/play). |
+| [![The words of a comment, joined by threads to two spools](public/projects/bilstm-vs-ffnn/share.jpg)](https://eduardorebollar.vercel.app/work/bilstm-vs-ffnn) | **[BiLSTM vs FFNN](https://eduardorebollar.vercel.app/work/bilstm-vs-ffnn)**<br>Two models learn to spot toxic comments. A sewn page, with one thread per model. |
+| [![A neon jukebox playing a record labelled Tesla](public/projects/reddit-sentiment/share.jpg)](https://eduardorebollar.vercel.app/work/reddit-sentiment) | **[Reddit Sentiment](https://eduardorebollar.vercel.app/work/reddit-sentiment)**<br>Does Reddit's mood tell you where a stock goes next? A jukebox where every data point is a record. |
+| [![A newspaper front page with a chart of developer pay](public/projects/econometrics-final/share.jpg)](https://eduardorebollar.vercel.app/work/econometrics-final) | **[AI & Developer Wages](https://eduardorebollar.vercel.app/work/econometrics-final)**<br>A wage regression on 17,498 developers, laid out as a front page. |
 
-## Local development
+## Built with
+
+Next.js 16 (App Router, Turbopack), React 19, TypeScript in strict mode, Tailwind CSS v4, Motion, GSAP and Zustand. The LA History game adds Leaflet, Cytoscape and the AI SDK. Hosted on Vercel.
+
+## Run it locally
+
+You need [Node.js 24](./.nvmrc) and [Bun 1.3+](https://bun.sh/docs/installation).
 
 ```bash
 bun install        # install dependencies
-bun run dev        # start dev server at http://localhost:3000
-bun run build      # production build (Next 16 / Turbopack)
-bun run start      # serve production build locally
-bun run lint       # eslint via flat config + eslint-config-next@16
-bun run type-check # tsc --noEmit (strict TypeScript)
-bun run analyze    # bundle-size analysis report (ANALYZE=true build)
+bun run dev        # start the dev server at http://localhost:3000
+```
+
+Everything works without keys except two features. To turn them on, copy [.env.example](./.env.example) to `.env.local` and fill in:
+
+| Variable | What it's for | Without it |
+|---|---|---|
+| `AI_GATEWAY_API_KEY` | The AI tutor, hints and concept-map feedback in the LA History game | Those requests fail; the rest of the game works |
+| `RESEND_API_KEY` | Emailing messages from the contact form | The form offers a pre-filled email instead |
+
+Other commands:
+
+```bash
+bun run build      # production build
+bun run start      # serve the production build
+bun run lint       # ESLint
+bun run type-check # TypeScript, without building
+bun run analyze    # bundle-size report
+bun audit          # known security holes in dependencies (also runs weekly on GitHub)
 ```
 
 ## Folder map
 
 ```
-app/                  Next.js App Router
-  layout.tsx          Root layout: fonts, providers, Nav, Footer
-  page.tsx            Main page composing the sections
-  providers.tsx       Client boundary — MotionConfig + DeviceDetector
-  globals.css         Tailwind v4 + @theme tokens + keyframes + base type
-  sitemap.ts, robots.ts, opengraph-image.tsx, icon.tsx
-  work/[slug]/        Project case-study route — the five case studies branch
-                        to bespoke pages (MDX is the fallback) — + per-route OG
-  api/contact/        Contact form → email via Resend
-  api/la-history/     LA History tutor + concept-map chat (AI SDK)
-mdx-components.tsx    Next.js convention — MDX element + component map
+app/                  Routes, layout, sitemap, robots, share images, 404 page
+  work/<slug>/        One folder per case study, so each page loads only its own
+                        fonts, styles and scripts
+  api/contact/        Contact form → email through Resend
+  api/la-history/     AI routes for the LA History game
 components/
-  sections/           One file per page section: Hero, About, Journey, Skills,
-                        Projects, Contact (Education + Experience merged into Journey)
-  ui/                 Grouped subfolders — primitives/ (Container, Card, Pill, Heading…),
-                        nav/ (Nav, FloatingDock, ScrollHint), cta/ (RippleButton,
-                        RippleLink, ShinyButton), three/ (Spotlight),
-                        backgrounds/ (SpiralSplash, OrbitalField, PageStarfield,
-                        stars-background, shooting-stars, Particles)
-                        — plus flat section widgets (Journey timeline, Skills orbit + marquee,
-                        Hero text effects)
-  a11y/               DeviceDetector, SkipToContent
-  mdx/                MDX components (Figure, Aside, TechStack, Lessons, RepoLink, DemoLink)
-  bilstm/             Bespoke "sewn" BiLSTM case study (scoped .bl-cs, GSAP + SVG)
-  econWages/          Bespoke "broadsheet" AI & Developer Wages case study (scoped .ew-cs):
-                        interactive years slider, regression table, coefficient bars,
-                        press-clipping literature timeline
-  interactivity/      Bespoke "blueprint" Interactivity case study (scoped .bp-cs, GSAP + SVG)
-  redditSentiment/    Bespoke "jukebox" Reddit Sentiment case study (scoped .rs-cs, GSAP + Web Audio)
-  laHistory/          Native LA History port (Leaflet map, Cytoscape concept map, AI chat)
-                        + its bespoke broadsheet case study (casestudy/, scoped .lah-cs)
-  seo/                JsonLd
+  sections/           The homepage sections
+  ui/                 Shared pieces: primitives, nav, buttons, backgrounds
+  a11y/               Reduced-motion detection, skip link
+  interactivity/      ┐
+  laHistory/          │
+  bilstm/             ├ One folder per case study, styles included
+  redditSentiment/    │   (laHistory/ also holds the game)
+  econWages/          ┘
+  games/              Pac-Mania, playable from the Work section
+  mdx/, seo/          MDX components, structured data
 content/
-  data/               Typed TS content (site, projects, experience, education, skills,
-                        plus per-case-study data in its own folder)
-  projects/           MDX case studies (slug-by-slug, registered in lib/mdx.ts)
-lib/                  cn, device, mdx, motion, seo, useRipple, useInViewport,
-                        useOutsideClick, contact (form ↔ API shared limits)
-stores/               Zustand: useSceneStore (reduced-motion + splash-dismissed state)
-types/                Shared TypeScript types
-public/               Static assets (photo.jpg, projects/<slug>/*, OG)
-scripts/              optimize-images.mjs (one-off sharp image pipeline)
+  data/               All the site's text and data, as typed TypeScript
+  projects/           Short text versions of the case studies. They register each
+                        project's address but aren't shown on the site
+lib/                  Helpers and hooks; lib/server/ guards the API routes
+stores/               Zustand stores
+public/               Images, papers, résumé
+scripts/              One-off image tools
 ```
 
-## Architecture in 30 seconds
+## How it works
 
-- **Intro splash:** `SpiralSplash` overlays a full-bleed animation on first load. Dismissing it (Enter / Esc / click) fades it out and starts the hero's staged entrance.
-- **No persistent canvas, native scroll.** The homepage backdrop is a static canvas starfield plus an SVG `OrbitalField`; every always-on animation loop pauses offscreen (`lib/useInViewport.ts`).
-- **Motion gating:** `components/a11y/DeviceDetector.tsx` reads `prefers-reduced-motion` on mount and writes it to `useSceneStore`. Animated surfaces read it from there and hold still when motion is reduced.
-- **Bespoke case studies:** all five render a full-bleed page with its CSS scoped under one root class. A shell adds `.anim-ok` before paint only when motion is allowed, so reduced-motion and no-JS visitors get the finished, static page.
-- **Content is hybrid:** structured data (experience, education, skills, project metadata) in typed TS files; project case studies are MDX in `content/projects/`, registered in `lib/mdx.ts`.
+- **Motion is optional.** The server sends every case study finished. Animations are added only for visitors who allow motion, so with reduced motion, or without JavaScript, the page is complete and still.
+- **Animations stop when nobody can see them.** Loops pause once they scroll out of view.
+- **The intro plays once.** After a visitor presses Enter, that browser goes straight to the homepage.
+- **The API routes are guarded.** Each one checks where a request comes from, its size and its shape, and limits how often a visitor can call it. A Content Security Policy covers every page.
+- **Share images come from the pages themselves.** `node scripts/share-images.mjs` photographs the opening of each case study while the dev server is running.
+
+[CLAUDE.md](./CLAUDE.md) has the detailed notes: why things are built the way they are, and what to watch out for.
 
 ## Deploy
 
-Push to `main`. Vercel rebuilds and deploys to `eduardorebollar.vercel.app` automatically (linked via the Vercel dashboard → GitHub).
+Pushing to `main` deploys to Vercel. Set the two variables above in the Vercel project.
 
-Environment variables (set in Vercel):
+## License
 
-- An AI provider key for the LA History tutor under `/work/la-history/play`.
-- `RESEND_API_KEY` for the contact form. Without it the form shows an inline error with a pre-filled `mailto:` fallback.
-
-The rest of the site needs no environment variables.
+[MIT](./LICENSE)

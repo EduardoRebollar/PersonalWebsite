@@ -1843,13 +1843,21 @@
   justify-content: space-between;
   gap: 20px;
 }
-.bl-cs .bl-end__back {
+.bl-cs .bl-end__ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+}
+.bl-cs .bl-end__way {
   min-height: 48px;
   display: inline-flex;
   align-items: center;
   font-size: 18px;
   text-decoration: underline;
   text-underline-offset: 5px;
+}
+.bl-cs .bl-end__way--next {
+  font-weight: 500;
 }
 .bl-cs .bl-end__links {
   display: flex;

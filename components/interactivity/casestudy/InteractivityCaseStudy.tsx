@@ -2,6 +2,7 @@ import '@/components/interactivity/styles/casestudy.css';
 import Link from 'next/link';
 import { IntentLink } from '@/components/ui/nav/IntentLink';
 import { links, page } from '@/content/data/interactivity/caseStudy';
+import { nextCaseStudy } from '@/lib/caseStudy';
 import { Background } from './Background';
 import { CaseStudyShell } from './CaseStudyShell';
 import { Conclusions } from './Conclusions';
@@ -16,6 +17,8 @@ import { HatchPattern } from './plan';
 import { Results } from './Results';
 import { SideMap } from './SideMap';
 import { StudyDesign } from './StudyDesign';
+
+const NEXT = nextCaseStudy('interactivity-and-interpretability');
 
 /** The people who go for a walk, by their look. */
 const STROLLERS = [1, 4, 6, 9, 11, 13] as const;
@@ -67,7 +70,10 @@ export function InteractivityCaseStudy() {
         <Doorway at="middle" />
       </div>
       <div className="bp-street">
-        <Link href={links.work}>{page.backAtEnd}</Link>
+        <div className="bp-ways">
+          <IntentLink href={NEXT.href}>{NEXT.label}</IntentLink>
+          <Link href={links.work}>{page.backAtEnd}</Link>
+        </div>
       </div>
     </CaseStudyShell>
   );
