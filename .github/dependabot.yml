@@ -1,7 +1,7 @@
 # Every week, one pull request with the newest compatible versions.
 #
 # GitHub's security updates and alerts don't read bun.lock, so they miss packages
-# that come in through other packages. `bun audit` checks all of them.
+# that come in through other packages. workflows/audit.yml checks all of them.
 version: 2
 updates:
   - package-ecosystem: bun

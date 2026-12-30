@@ -46,9 +46,8 @@ const contentSecurityPolicy = [
 
 /** Vercel adds Strict-Transport-Security by itself. */
 const securityHeaders = [
-  // Report-Only: the browser lists what the policy would block, but blocks nothing.
-  { key: 'Content-Security-Policy-Report-Only', value: contentSecurityPolicy },
-  // Report-Only can't stop other sites from framing a page, so this does.
+  { key: 'Content-Security-Policy', value: contentSecurityPolicy },
+  // The same as frame-ancestors, for browsers too old to know it.
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   // Don't go stricter: YouTube's player refuses to play when it can't see the site's address.
