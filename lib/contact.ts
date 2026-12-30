@@ -20,3 +20,6 @@ export const CONTACT_LIMITS = {
 export const CONTACT_HONEYPOT = 'website';
 
 export const CONTACT_ENDPOINT = '/api/contact';
+
+/** Largest request the route reads: every field full, in any alphabet, fits twice over. */
+export const CONTACT_MAX_BYTES = 32 * 1024;

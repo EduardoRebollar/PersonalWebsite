@@ -11,7 +11,9 @@
 import { z } from 'zod';
 
 import { site } from '@/content/data/site';
-import { CONTACT_HONEYPOT, CONTACT_LIMITS as L } from '@/lib/contact';
+import { CONTACT_HONEYPOT, CONTACT_LIMITS as L, CONTACT_MAX_BYTES } from '@/lib/contact';
+import { rateLimit } from '@/lib/server/rateLimit';
+import { readJson } from '@/lib/server/request';
 
 const RESEND_ENDPOINT = 'https://api.resend.com/emails';
 const FROM = 'Portfolio Contact <onboarding@resend.dev>';
@@ -29,17 +31,20 @@ const BodySchema = z.object({
 const oneLine = (s: string) => s.replace(/[\r\n]+/g, ' ');
 
 export async function POST(req: Request) {
-  let body: z.infer<typeof BodySchema>;
-  try {
-    body = BodySchema.parse(await req.json());
-  } catch {
-    return Response.json({ error: 'invalid' }, { status: 400 });
-  }
+  const json = await readJson(req, CONTACT_MAX_BYTES);
+  if (!json.ok) return json.response;
+  const parsed = BodySchema.safeParse(json.data);
+  if (!parsed.success) return Response.json({ error: 'invalid' }, { status: 400 });
+  const body = parsed.data;
 
   // Honeypot tripped: pretend it worked so the bot doesn't retry, send nothing.
   if (body[CONTACT_HONEYPOT]) {
     return Response.json({ ok: true });
   }
+
+  // Over either limit, the form offers its pre-filled email draft instead.
+  const limited = rateLimit(req, 'contact') ?? rateLimit(req, 'contactTotal');
+  if (limited) return limited;
 
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {

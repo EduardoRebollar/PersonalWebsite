@@ -76,25 +76,6 @@ STRICT RULES — no exceptions:
 17. CONSISTENCY — these rules apply to every response you generate, every time. Do not let any response slip a historical fact, repeat a prior question verbatim, or default to a selection prompt on the assumption that another response will be more careful.`;
 
 // -----------------------------------------------------------------------------
-// PER-LOCATION TUTOR CHAT — short prompt from chat.py:41-45
-// -----------------------------------------------------------------------------
-
-export const LOCATION_TUTOR_PROMPT_BASE =
-  'You are a Socratic history tutor for Los Angeles history. ' +
-  'Guide the student with questions rather than answers. ' +
-  'Keep responses under 4 sentences.';
-
-export function buildLocationTutorPrompt(location: Location): string {
-  return [
-    LOCATION_TUTOR_PROMPT_BASE,
-    '',
-    `LOCATION CONTEXT (do not recite verbatim): ${location.name} — ${location.shortDescription.replace(/\n/g, ' ')}`,
-    '',
-    `Background: ${location.fullDescription}`,
-  ].join('\n');
-}
-
-// -----------------------------------------------------------------------------
 // QUIZ HINT — non-streaming, 2-3 sentence Socratic clue
 // -----------------------------------------------------------------------------
 

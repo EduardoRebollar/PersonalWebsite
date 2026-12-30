@@ -1,21 +1,23 @@
 import 'server-only';
 
 /**
- * How many requests one visitor may make in ten minutes.
+ * How many requests a visitor may make before a route starts refusing them.
  *
  * The counts live in this server's memory, so each copy of the server that Vercel
  * runs counts separately and forgets when it stops. That is enough to stop one
  * script from running up the bill by itself. The Vercel firewall rule on /api and
  * the AI Gateway budget are what hold when there are many servers or many visitors.
  */
-const WINDOW_MS = 10 * 60 * 1000;
+type Limit = { max: number; minutes: number; everyone?: true };
 const LIMITS = {
-  /** The location tutor and the concept-map tutor together. */
-  chat: 20,
-  hint: 20,
-  insight: 10,
-  evaluate: 6,
-} as const;
+  chat: { max: 20, minutes: 10 },
+  hint: { max: 20, minutes: 10 },
+  insight: { max: 10, minutes: 10 },
+  evaluate: { max: 6, minutes: 10 },
+  contact: { max: 5, minutes: 10 },
+  /** All visitors together, well under the 100 emails a day Resend's free plan sends. */
+  contactTotal: { max: 40, minutes: 24 * 60, everyone: true },
+} satisfies Record<string, Limit>;
 
 /** Stops the list of visitors from growing without end. */
 const MAX_TRACKED = 10_000;
@@ -26,38 +28,40 @@ type Count = { used: number; resetAt: number };
 const shared = globalThis as typeof globalThis & { rateLimitCounts?: Map<string, Count> };
 const counts = (shared.rateLimitCounts ??= new Map<string, Count>());
 
-/** Counts this request. Gives back the refusal when the visitor is over the limit. */
+/** Counts this request. Gives back the refusal when it is over the limit. */
 export function rateLimit(req: Request, name: keyof typeof LIMITS): Response | null {
+  const { max, minutes, everyone }: Limit = LIMITS[name];
   const now = Date.now();
-  const key = `${name} ${visitorOf(req)}`;
+  const key = everyone ? name : `${name} ${visitorOf(req)}`;
   let count = counts.get(key);
 
   if (!count || count.resetAt <= now) {
     makeRoom(now);
-    count = { used: 0, resetAt: now + WINDOW_MS };
-    counts.delete(key);
+    count = { used: 0, resetAt: now + minutes * 60_000 };
     counts.set(key, count);
   }
 
   count.used += 1;
-  if (count.used <= LIMITS[name]) return null;
+  if (count.used <= max) return null;
 
   const seconds = Math.ceil((count.resetAt - now) / 1000);
-  const minutes = Math.ceil(seconds / 60);
+  const wait = Math.ceil(seconds / 60);
   return Response.json(
     {
       error: 'rate_limited',
-      message: `Too many requests. Try again in ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}.`,
+      message: `Too many requests. Try again in ${wait} ${wait === 1 ? 'minute' : 'minutes'}.`,
     },
     { status: 429, headers: { 'Retry-After': String(seconds) } },
   );
 }
 
-/** Drops finished counts, and the oldest one if the list is still full. They are in order of age. */
+/** When the list is full, drops the finished counts, or else the visitor who came first. */
 function makeRoom(now: number) {
-  for (const [key, count] of counts) {
-    if (count.resetAt > now && counts.size < MAX_TRACKED) return;
-    counts.delete(key);
+  if (counts.size < MAX_TRACKED) return;
+  for (const [key, count] of counts) if (count.resetAt <= now) counts.delete(key);
+  if (counts.size < MAX_TRACKED) return;
+  for (const key of counts.keys()) {
+    if (key.includes(' ')) return void counts.delete(key);
   }
 }
 

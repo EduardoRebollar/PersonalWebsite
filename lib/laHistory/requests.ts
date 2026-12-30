@@ -9,10 +9,9 @@ import { z } from 'zod';
 import { CHAT_LIMITS, MAP_LIMITS } from '@/lib/laHistory/limits';
 import { countEdges, countNodes } from '@/lib/laHistory/graphSummary';
 
-/** Largest request body each kind of route reads. */
+/** Largest request body each kind of route reads. A map route also carries the chat. */
 export const MAX_BYTES = {
   quiz: 1024,
-  chat: 64 * 1024,
   map: 128 * 1024,
 } as const;
 
