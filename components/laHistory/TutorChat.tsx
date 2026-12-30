@@ -6,6 +6,7 @@ import { DefaultChatTransport, type UIMessage } from 'ai';
 
 import { cn } from '@/lib/cn';
 import { locationForId } from '@/lib/laHistory/gamification';
+import { CHAT_LIMITS, recentMessages } from '@/lib/laHistory/limits';
 import { playSfx } from '@/lib/laHistory/sfx';
 import { useTts } from '@/lib/laHistory/tts';
 import { useVoiceInput } from '@/lib/laHistory/voice';
@@ -51,7 +52,7 @@ export function TutorChat({ locationId }: Props) {
   const [draft, setDraft] = useState('');
   const tts = useTts();
   const voice = useVoiceInput((text) =>
-    setDraft((d) => (d ? `${d} ${text}` : text)),
+    setDraft((d) => (d ? `${d} ${text}` : text).slice(0, CHAT_LIMITS.text)),
   );
 
   const location = locationId != null ? locationForId(locationId) : undefined;
@@ -73,7 +74,9 @@ export function TutorChat({ locationId }: Props) {
     () =>
       new DefaultChatTransport({
         api: '/api/la-history/tutor',
-        body: locationId != null ? { locationId } : undefined,
+        prepareSendMessagesRequest: ({ messages }) => ({
+          body: { locationId, messages: recentMessages(messages) },
+        }),
       }),
     [locationId],
   );
@@ -224,6 +227,7 @@ export function TutorChat({ locationId }: Props) {
               }
             }}
             rows={1}
+            maxLength={CHAT_LIMITS.text}
             placeholder={
               locationId == null ? 'Open a location first…' : 'Ask the tutor…'
             }

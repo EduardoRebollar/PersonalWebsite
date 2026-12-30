@@ -6,22 +6,22 @@
 import { generateObject } from 'ai';
 import { z } from 'zod';
 
-import { EVALUATOR_MODEL } from '@/lib/laHistory/llm';
-import { buildConceptMapEvalPrompt } from '@/lib/laHistory/prompts';
 import { countEdges, summarizeGraphForEval } from '@/lib/laHistory/graphSummary';
-import type { ConceptMapEvaluation, ConceptMapGraph } from '@/types/laHistory';
+import { MAP_LIMITS } from '@/lib/laHistory/limits';
+import { EVALUATOR_MODEL, evaluationTokens, logAiError } from '@/lib/laHistory/llm';
+import { buildConceptMapEvalPrompt } from '@/lib/laHistory/prompts';
+import { EraOrder, MAX_BYTES, MapGraph } from '@/lib/laHistory/requests';
+import { rateLimit } from '@/lib/server/rateLimit';
+import { readJson } from '@/lib/server/request';
+import type { ConceptMapEvaluation } from '@/types/laHistory';
 
 export const maxDuration = 120;
 
 const MIN_EDGES_TO_SUBMIT = 3;
 
-const GraphSchema = z.object({
-  elements: z.array(z.unknown()).default([]),
-});
-
 const BodySchema = z.object({
-  eraOrder: z.number().int().min(1).max(4),
-  graph: GraphSchema,
+  eraOrder: EraOrder,
+  graph: MapGraph,
 });
 
 const EvaluationSchema = z.object({
@@ -59,15 +59,23 @@ const EvaluationSchema = z.object({
 });
 
 export async function POST(req: Request) {
-  let parsed: z.infer<typeof BodySchema>;
-  try {
-    parsed = BodySchema.parse(await req.json());
-  } catch {
-    return new Response('Invalid request body', { status: 400 });
+  const body = await readJson(req, MAX_BYTES.map);
+  if (!body.ok) return body.response;
+  const parsed = BodySchema.safeParse(body.data);
+  if (!parsed.success) {
+    // The game shows this message. Its own maps only fail here by being too big.
+    return Response.json(
+      {
+        error: 'invalid',
+        message: `This map is too big to grade. Keep it to ${MAP_LIMITS.nodes} places and ${MAP_LIMITS.edges} connections.`,
+      },
+      { status: 400 },
+    );
   }
 
-  const graph = parsed.graph as ConceptMapGraph;
-  if (countEdges(graph) < MIN_EDGES_TO_SUBMIT) {
+  const { eraOrder, graph } = parsed.data;
+  const edges = countEdges(graph);
+  if (edges < MIN_EDGES_TO_SUBMIT) {
     return Response.json(
       {
         error: 'min_edges',
@@ -77,10 +85,12 @@ export async function POST(req: Request) {
     );
   }
 
-  const graphSummary = summarizeGraphForEval(graph);
+  const limited = rateLimit(req, 'evaluate');
+  if (limited) return limited;
+
   const prompt = buildConceptMapEvalPrompt({
-    eraOrder: parsed.eraOrder,
-    graphSummary,
+    eraOrder,
+    graphSummary: summarizeGraphForEval(graph),
   });
 
   try {
@@ -89,6 +99,7 @@ export async function POST(req: Request) {
       schema: EvaluationSchema,
       prompt,
       temperature: 0.3,
+      maxOutputTokens: evaluationTokens(edges),
     });
 
     const evaluation: Omit<ConceptMapEvaluation, 'pointsAwarded' | 'evaluatedAt'> = {
@@ -104,14 +115,9 @@ export async function POST(req: Request) {
 
     return Response.json({ evaluation });
   } catch (err) {
+    logAiError('concept-map/evaluate', err);
     return Response.json(
-      {
-        error: 'evaluator_failed',
-        message:
-          err instanceof Error
-            ? err.message
-            : 'The evaluator returned an invalid response.',
-      },
+      { error: 'evaluator_failed', message: 'The evaluator couldn’t grade your map. Try again.' },
       { status: 502 },
     );
   }

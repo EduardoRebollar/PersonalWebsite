@@ -1,3 +1,5 @@
+import 'server-only';
+
 // Prompt templates ported from
 // Personal Data/Personal Projects/LA History/app/services/ollama_service.py
 // and prompts/system_prompt_v3.txt. The 17 Socratic rules are the heart of
@@ -6,6 +8,15 @@
 import { locations } from '@/content/data/laHistory/locations';
 import { eraByOrder } from '@/content/data/laHistory/eras';
 import type { Location, QuizQuestion } from '@/types/laHistory';
+
+/**
+ * Puts the values in place of their {names}. In one pass and through a function,
+ * because a label a student typed must stay just text: `replace` with a string
+ * would swap a `$` followed by a backtick for the whole prompt so far.
+ */
+function fill(template: string, values: Record<string, string>): string {
+  return template.replace(/\{(\w+)\}/g, (name, key: string) => values[key] ?? name);
+}
 
 // -----------------------------------------------------------------------------
 // CONCEPT-MAP CHAT — full 17-rule Socratic system prompt (system_prompt_v3.txt)
@@ -120,13 +131,12 @@ export function buildQuizHintPrompt(args: {
     if (question.optionC) lines.push(`C) ${question.optionC}`);
     if (question.optionD) lines.push(`D) ${question.optionD}`);
   }
-  return QUIZ_HINT_TEMPLATE.replace('{location_name}', location.name)
-    .replace(
-      '{location_description}',
-      location.fullDescription.slice(0, 400),
-    )
-    .replace('{question_text}', question.questionText)
-    .replace('{options_text}', lines.join('\n'));
+  return fill(QUIZ_HINT_TEMPLATE, {
+    location_name: location.name,
+    location_description: location.fullDescription.slice(0, 400),
+    question_text: question.questionText,
+    options_text: lines.join('\n'),
+  });
 }
 
 // -----------------------------------------------------------------------------
@@ -150,12 +160,11 @@ export function buildConceptMapInsightPrompt(args: {
   graphSummary: string;
 }): string {
   const era = eraByOrder.get(args.eraOrder);
-  return CONCEPT_MAP_INSIGHT_TEMPLATE.replace(
-    '{era_name}',
-    era?.name ?? `Era ${args.eraOrder}`,
-  )
-    .replace('{locations_summary}', buildLocationsSummary(args.eraOrder))
-    .replace('{graph_summary}', args.graphSummary);
+  return fill(CONCEPT_MAP_INSIGHT_TEMPLATE, {
+    era_name: era?.name ?? `Era ${args.eraOrder}`,
+    locations_summary: buildLocationsSummary(args.eraOrder),
+    graph_summary: args.graphSummary,
+  });
 }
 
 // -----------------------------------------------------------------------------
@@ -193,12 +202,11 @@ export function buildConceptMapEvalPrompt(args: {
   graphSummary: string;
 }): string {
   const era = eraByOrder.get(args.eraOrder);
-  return CONCEPT_MAP_EVAL_TEMPLATE.replace(
-    '{era_name}',
-    era?.name ?? `Era ${args.eraOrder}`,
-  )
-    .replace('{locations_context}', buildLocationsContext(args.eraOrder))
-    .replace('{graph_summary}', args.graphSummary);
+  return fill(CONCEPT_MAP_EVAL_TEMPLATE, {
+    era_name: era?.name ?? `Era ${args.eraOrder}`,
+    locations_context: buildLocationsContext(args.eraOrder),
+    graph_summary: args.graphSummary,
+  });
 }
 
 // -----------------------------------------------------------------------------
@@ -210,12 +218,11 @@ export function buildConceptMapChatPrompt(args: {
   graphSummary: string;
 }): string {
   const era = eraByOrder.get(args.eraOrder);
-  return CONCEPT_MAP_CHAT_TEMPLATE.replace(
-    '{era_name}',
-    era?.name ?? `Era ${args.eraOrder}`,
-  )
-    .replace('{locations_summary}', buildLocationsSummary(args.eraOrder))
-    .replace('{graph_summary}', args.graphSummary);
+  return fill(CONCEPT_MAP_CHAT_TEMPLATE, {
+    era_name: era?.name ?? `Era ${args.eraOrder}`,
+    locations_summary: buildLocationsSummary(args.eraOrder),
+    graph_summary: args.graphSummary,
+  });
 }
 
 // -----------------------------------------------------------------------------

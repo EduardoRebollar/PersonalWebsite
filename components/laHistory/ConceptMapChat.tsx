@@ -9,6 +9,7 @@ import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport, type UIMessage } from 'ai';
 
 import { cn } from '@/lib/cn';
+import { CHAT_LIMITS, recentMessages } from '@/lib/laHistory/limits';
 import { playSfx } from '@/lib/laHistory/sfx';
 import { useVoiceInput } from '@/lib/laHistory/voice';
 import { useLaHistoryStore } from '@/stores/useLaHistoryStore';
@@ -20,6 +21,9 @@ import type {
 
 const TRANSPORT = new DefaultChatTransport({
   api: '/api/la-history/concept-map/chat',
+  prepareSendMessagesRequest: ({ body, messages }) => ({
+    body: { ...body, messages: recentMessages(messages) },
+  }),
 });
 
 function chatKeyForEra(eraOrder: number): string {
@@ -58,7 +62,7 @@ export function ConceptMapChat({
 }) {
   const [draft, setDraft] = useState('');
   const voice = useVoiceInput((text) =>
-    setDraft((d) => (d ? `${d} ${text}` : text)),
+    setDraft((d) => (d ? `${d} ${text}` : text).slice(0, CHAT_LIMITS.text)),
   );
 
   const restoredMessages = useLaHistoryStore(
@@ -200,6 +204,7 @@ export function ConceptMapChat({
               }
             }}
             rows={1}
+            maxLength={CHAT_LIMITS.text}
             placeholder="Ask about your map…"
             aria-label="Your message"
           />
