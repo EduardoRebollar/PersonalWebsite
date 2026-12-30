@@ -103,7 +103,7 @@ const CHANNEL_LIST: (Channel | null)[] = [
   {
     id: 'resume',
     Icon: FileText,
-    label: 'Résumé',
+    label: 'Resume',
     value: 'resume.pdf',
     href: site.resumeHref ?? '/resume.pdf',
     kind: 'download',

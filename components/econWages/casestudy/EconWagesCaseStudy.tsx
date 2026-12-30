@@ -1,5 +1,5 @@
 import '@/components/econWages/styles/casestudy.css';
-import { meta, sample, result, fmt } from '@/content/data/econWages/caseStudy';
+import { meta, payChange, sample, result, fmt } from '@/content/data/econWages/caseStudy';
 import { CaseStudyShell } from './CaseStudyShell';
 import { Reveal } from './Reveal';
 import { RevealEach } from './RevealEach';
@@ -151,7 +151,7 @@ export function EconWagesCaseStudy() {
             <div className="ew-finding-mech" data-reveal="finding-bottom">
               <span className="ew-finding-cap">How it works</span>
               <p>
-                AI users just starting out earn <span className="ew-num neg">14.8% less</span> than
+                AI users just starting out earn <span className="ew-num neg">13.8% less</span> than
                 non-users. But their pay grows faster every year, so they <em>catch up</em> at about{' '}
                 <span className="ew-num">11.4 years</span>. Before that, AI users earn less than
                 non-users; after it, they earn more.
@@ -283,7 +283,7 @@ export function EconWagesCaseStudy() {
               </span>
               <div className="v neg">
                 <span className="sgn">&minus;</span>
-                <NumberTicker value={Math.abs(result.beta1 * 100)} decimalPlaces={1} />%
+                <NumberTicker value={Math.abs(payChange(result.beta1) * 100)} decimalPlaces={1} />%
               </div>
               <div className="k">AI users&rsquo; starting pay</div>
             </div>
@@ -375,7 +375,8 @@ export function EconWagesCaseStudy() {
               How much each factor changes yearly salary, all on the same scale. <b>Solid</b> bars
               are statistically significant; <b>hollow</b> ones are not. Living in a high-income{' '}
               <b>country</b>{' '}matters far more than anything else. The AI × experience effect is
-              small, but it&rsquo;s real.
+              small, but it&rsquo;s real. The numbers in this chart are on a log scale, so the big
+              ones mean more than they seem to: +1.318 works out to about 274% higher pay.
             </p>
           </Reveal>
           {/* each lever row reveals (and grows its bar) on its own scroll beat */}

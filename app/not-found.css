@@ -1,0 +1,190 @@
+/* The 404 page (app/not-found.tsx). Part of globals.css, so it is on every page: keep it
+ * small. Imported from the page itself, Next would preload it everywhere as a separate
+ * file that only the 404 uses. */
+
+/* --- One screen, footer included: the page takes what the footer leaves. It still scrolls
+   on a screen too short for the words. (Without :has, the footer is one scroll down.) --- */
+body:has(.nf) {
+  display: flex;
+  flex-direction: column;
+}
+body:has(.nf) > main {
+  display: grid;
+  flex: 1 0 auto;
+}
+body:has(.nf) .nf {
+  min-height: 0;
+}
+.nf-stack {
+  --gap: clamp(0.5rem, 7.5svh - 1.9rem, 2.5rem);
+  gap: var(--gap);
+  padding-block: clamp(4.125rem, 12svh, 6rem) var(--gap);
+}
+
+/* --- The sky: one tile of stars, repeated at two sizes that twinkle in turn. --- */
+.nf-sky {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    55% 45% at 50% 45%,
+    color-mix(in oklab, var(--primary) 9%, transparent),
+    transparent 70%
+  );
+  mask-image: linear-gradient(transparent, #000 7%);
+}
+.nf-sky::before,
+.nf-sky::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* Fainter behind the words, where a star looks like a stray dot in the text. */
+  mask-image: radial-gradient(24rem 20rem at 50% 50%, #0002 55%, #000);
+  background: url(/stars.svg);
+}
+.nf-sky::after {
+  opacity: 0.7;
+  background: url(/stars.svg) 90px 40px / 490px;
+}
+
+/* --- 4-0-4. Everything in it is sized by this one font size. On a short screen that is
+   the height left over once the words, links and footer (--rest) have theirs. --- */
+.nf-code {
+  --rest: 26.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(4rem, min(38vw, (100svh - var(--rest)) * 1.2), 18rem);
+  line-height: 0.8;
+}
+@media (min-width: 40rem) {
+  .nf-code {
+    --rest: 19rem;
+  }
+}
+.nf-four {
+  rotate: -5deg;
+}
+.nf-four:last-child {
+  rotate: 4deg;
+}
+.nf-zero {
+  position: relative;
+  container-type: size;
+  width: 0.62em;
+  height: 0.806em;
+  margin-inline: 0.05em;
+}
+.nf-rings {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  fill: none;
+  stroke-width: 1.4;
+}
+.nf-rings ellipse {
+  stroke-opacity: 0.5;
+  stroke-dasharray: 1;
+  transition: stroke-opacity 0.3s;
+}
+
+/* A body goes round its ring as two straight swings a quarter lap apart, one sideways
+   (.nf-body) and one up and down (its child). Only `transform` moves, so no script and
+   no repainting. Without motion, each one stays at its starting place. */
+.nf-body,
+.nf-body > span {
+  position: absolute;
+  inset: 0;
+}
+.nf-body {
+  transform: translateX(calc(var(--rx) * cos(var(--start) * 1turn)));
+}
+.nf-body > span {
+  display: grid;
+  place-items: center;
+  transform: translateY(calc(var(--ry) * sin(var(--start) * 1turn)));
+}
+.nf-body svg {
+  width: 23cqw;
+  overflow: visible;
+  transition: scale 0.3s var(--ease-out-expo);
+}
+.nf-halo {
+  opacity: 0.16;
+}
+
+/* Pointing at a link lights up its body and ring. */
+.nf:has(li:nth-child(1) > a:is(:hover, :focus-visible)) :is(.nf-body:nth-of-type(1) svg, ellipse:nth-of-type(1)),
+.nf:has(li:nth-child(2) > a:is(:hover, :focus-visible)) :is(.nf-body:nth-of-type(2) svg, ellipse:nth-of-type(2)),
+.nf:has(li:nth-child(3) > a:is(:hover, :focus-visible)) :is(.nf-body:nth-of-type(3) svg, ellipse:nth-of-type(3)),
+.nf:has(li:nth-child(4) > a:is(:hover, :focus-visible)) :is(.nf-body:nth-of-type(4) svg, ellipse:nth-of-type(4)) {
+  scale: var(--lit, 1);
+  stroke-opacity: 1;
+}
+.nf-body svg {
+  --lit: 1.7;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nf-sky::before {
+    animation: nf-twinkle 3.4s ease-in-out infinite alternate;
+  }
+  .nf-sky::after {
+    animation: nf-twinkle 2.6s ease-in-out -1.3s infinite alternate;
+  }
+  /* Rises like the hero's name, and keeps floating like it (letter-bob, globals.css). */
+  .nf-four {
+    --bob: -0.035em;
+    animation:
+      nf-rise 0.9s var(--ease-out-expo) backwards,
+      letter-bob 3.4s ease-in-out 0.9s infinite;
+  }
+  .nf-four:last-child {
+    --bob: 0.035em;
+    animation-delay: 0.12s, 1.02s;
+  }
+  .nf-rings ellipse {
+    animation: nf-draw 1.6s var(--ease-in-out-quart) backwards;
+  }
+  /* The curve is a sine wave, which is what makes two swings add up to an ellipse. */
+  .nf-body {
+    animation: nf-swing-x calc(var(--lap) / 2) cubic-bezier(0.364, 0, 0.636, 1)
+      calc(var(--start) * -1 * var(--lap)) infinite alternate;
+  }
+  .nf-body > span {
+    animation: nf-swing-y calc(var(--lap) / 2) cubic-bezier(0.364, 0, 0.636, 1)
+      calc((var(--start) + 0.25) * -1 * var(--lap)) infinite alternate;
+  }
+}
+
+@keyframes nf-twinkle {
+  to {
+    opacity: 0.3;
+  }
+}
+@keyframes nf-rise {
+  from {
+    color: var(--primary);
+    transform: translateY(0.22em);
+  }
+}
+@keyframes nf-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes nf-swing-x {
+  from {
+    transform: translateX(var(--rx));
+  }
+  to {
+    transform: translateX(calc(var(--rx) * -1));
+  }
+}
+@keyframes nf-swing-y {
+  from {
+    transform: translateY(calc(var(--ry) * -1));
+  }
+  to {
+    transform: translateY(var(--ry));
+  }
+}

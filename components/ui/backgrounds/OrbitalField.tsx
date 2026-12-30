@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 import { cn } from '@/lib/cn';
 import { easing } from '@/lib/motion';
 import { useSceneStore } from '@/stores/useSceneStore';
+import { PlanetShape, type PlanetKind } from './PlanetShape';
 
 /**
  * Orbital field — four "field" nodes (Economics, Machine Learning, Data, The
@@ -32,8 +33,6 @@ const TAU = Math.PI * 2;
 const CX = 720;
 const CY = 430;
 
-type Shape = 'crosshair' | 'double' | 'diamond' | 'dot';
-
 type Orbit = {
   lbl: string;
   rx: number;
@@ -49,7 +48,7 @@ type Orbit = {
   sec: boolean;
   /** breathe-halo stagger */
   bd: string;
-  shape: Shape;
+  shape: PlanetKind;
 };
 
 const ORBITS: Orbit[] = [
@@ -73,41 +72,6 @@ function labelPos(o: Orbit, px: number, py: number) {
   const ny = py / dist;
   const pad = o.sz * 2 + 26;
   return { lx: CX + px + nx * pad, ly: CY + py + ny * pad };
-}
-
-function PlanetShape({ o, color }: { o: Orbit; color: string }) {
-  const body = <circle r={o.sz} style={{ fill: color }} />;
-  switch (o.shape) {
-    case 'double':
-      return (
-        <>
-          {body}
-          <circle r={15} fill="none" style={{ stroke: color }} strokeOpacity={0.38} strokeWidth={1} />
-        </>
-      );
-    case 'diamond':
-      return (
-        <rect
-          x={-o.sz}
-          y={-o.sz}
-          width={o.sz * 2}
-          height={o.sz * 2}
-          rx={2}
-          transform="rotate(45)"
-          style={{ fill: color }}
-        />
-      );
-    case 'crosshair':
-      return (
-        <>
-          {body}
-          <line x1={-10} y1={0} x2={10} y2={0} style={{ stroke: color }} strokeWidth={1} strokeOpacity={0.65} />
-          <line x1={0} y1={-10} x2={0} y2={10} style={{ stroke: color }} strokeWidth={1} strokeOpacity={0.65} />
-        </>
-      );
-    default:
-      return body;
-  }
 }
 
 export function OrbitalField({ className }: { className?: string }) {
@@ -341,7 +305,7 @@ export function OrbitalField({ className }: { className?: string }) {
                 r={o.sz * 2.8}
                 style={{ fill: color, opacity: 0.13, '--orb-bd': o.bd } as React.CSSProperties}
               />
-              <PlanetShape o={o} color={color} />
+              <PlanetShape kind={o.shape} size={o.sz} color={color} />
             </motion.g>
           );
         })}

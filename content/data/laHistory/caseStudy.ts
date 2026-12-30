@@ -13,7 +13,7 @@ export type CaseStudyMeta = {
   myRole: string;
   course: string;
   school: string;
-  links: { demo: string; paper: string; plan: string };
+  links: { demo: string; paper: string; plan: string; work: string };
 };
 
 export type Theory = {
@@ -64,6 +64,7 @@ export const caseStudy: CaseStudyContent = {
       demo: '/work/la-history/play',
       paper: '/projects/la-history/report.pdf',
       plan: '/projects/la-history/productionization.md',
+      work: '/#work',
     },
   },
 

@@ -1,3 +1,4 @@
+import { IntentLink } from '@/components/ui/nav/IntentLink';
 import { meta } from '@/content/data/econWages/caseStudy';
 import { ExtArrow, PaperIcon, SlidesIcon } from './icons';
 import { Reveal } from './Reveal';
@@ -18,7 +19,8 @@ export function LinkCluster() {
 }
 
 /** Closing footer — a meta rule (framing · source) over the
-    primary "Read the paper" + ghost "Slides" actions. */
+    primary "Read the paper" + ghost "Slides" actions, then the way back to
+    the work list. */
 export function EwFooter() {
   return (
     <footer className="ew-footer">
@@ -34,6 +36,9 @@ export function EwFooter() {
         </div>
         <div className="ew-foot-cta">
           <LinkCluster />
+          <IntentLink className="ew-foot-back" href={meta.links.work}>
+            Back to all work
+          </IntentLink>
         </div>
       </div>
     </footer>

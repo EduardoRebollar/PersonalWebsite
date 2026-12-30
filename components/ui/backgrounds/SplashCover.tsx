@@ -40,8 +40,16 @@ export const SPLASH_SCRIPT = `(function () {
   addEventListener('keydown', press);
 })();`;
 
-/** Whether the visitor has already been let through (see SPLASH_SCRIPT). */
-export const coverWasLifted = () => document.documentElement.dataset.intro === 'lifted';
+/**
+ * Whether there is an intro to play. SPLASH_SCRIPT decides that once per page load,
+ * so the mark is missing on a link to a section, once the intro has started, and
+ * when the visitor came in on another page and followed a link here. `lifted` means
+ * they have already been let through.
+ */
+export function introIsWaiting(): boolean {
+  const { intro } = document.documentElement.dataset;
+  return intro === 'up' || intro === 'pressed';
+}
 
 /** Whether Enter is already on screen, so the animated splash shouldn't fade it in. */
 export const coverShowsEnter = () =>

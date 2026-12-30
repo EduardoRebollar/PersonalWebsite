@@ -9,7 +9,7 @@ import { easing } from '@/lib/motion';
  *
  * `play` gates the entrance on the hero's intro being dismissed. It's the final
  * beat of the entrance: its delay (3.1s) lands it *after* the CTA cascade has
- * finished (CTAs start at delayChildren 2.6 + stagger, settling ~3.4s — see
+ * finished (it starts at delayChildren 2.5 + stagger, settling ~3.4s — see
  * Hero.tsx), so the scroll cue is the last thing to fade in.
  */
 export function ScrollHint({ play = true }: { play?: boolean }) {

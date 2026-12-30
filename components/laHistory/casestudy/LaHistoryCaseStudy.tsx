@@ -1,4 +1,5 @@
 import { caseStudy } from '@/content/data/laHistory/caseStudy';
+import { IntentLink } from '@/components/ui/nav/IntentLink';
 import { SizedImage } from '@/components/ui/primitives/SizedImage';
 import '@/components/laHistory/styles/casestudy.css';
 import { CaseStudyShell } from './CaseStudyShell';
@@ -378,6 +379,9 @@ export function LaHistoryCaseStudy() {
           <Reveal className="bs-colophon">
             <div className="mark">✶</div>
             <LinkCluster accentLabel="Play the demo" />
+            <IntentLink className="cs-back" href={M.links.work}>
+              Back to all work
+            </IntentLink>
           </Reveal>
         </div>
       </main>

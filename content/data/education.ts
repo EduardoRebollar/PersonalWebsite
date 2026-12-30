@@ -3,7 +3,7 @@ import type { EducationItem } from '@/types/content';
 export const education: EducationItem[] = [
   {
     institution: 'Occidental College',
-    credential: 'B.S. Computer Science & Economics',
+    credential: 'B.A. Computer Science & Economics',
     start: '2023-08',
     end: '2027-05',
     focus: ['Machine Learning', 'NLP', 'Econometrics', 'Data Structures', 'Algorithms', 'Statistics'],

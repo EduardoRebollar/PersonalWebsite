@@ -35,6 +35,8 @@ export type SiteConfig = {
   name: string;
   initials: string;
   role: string;
+  /** What Eduardo is looking for right now; the hero shows it beside the résumé. */
+  availability: string;
   tagline: string;
   description: string;
   url: string;

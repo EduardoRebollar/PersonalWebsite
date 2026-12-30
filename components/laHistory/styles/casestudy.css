@@ -122,17 +122,20 @@
   max-width: 100%;
 }
 
-/* top back-link (mono) above the nameplate */
+/* the way back to the work list, under the closing buttons */
 .lah-cs .cs-back {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  min-height: 44px;
+  margin-top: 14px;
+  padding-inline: 6px;
   font-family: var(--cs-mono);
-  font-size: 11px;
-  letter-spacing: 0.18em;
+  font-size: 12px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--fg-dim);
-  text-decoration: none;
+  color: var(--fg-mute);
+  text-decoration: underline;
+  text-underline-offset: 5px;
   transition: color 0.18s var(--ease);
 }
 @media (hover: hover) {
@@ -256,9 +259,6 @@
    dropped in favour of the global <Nav>, so the report needs the headroom. */
 .lah-cs .bsheet {
   padding-top: clamp(48px, 6vw, 72px);
-}
-.lah-cs .cs-backrow {
-  margin-bottom: clamp(18px, 2.6vw, 30px);
 }
 
 /* nameplate */

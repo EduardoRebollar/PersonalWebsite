@@ -4,6 +4,7 @@ export const site: SiteConfig = {
   name: 'Eduardo Rebollar',
   initials: 'ER',
   role: 'Computer Science & Economics @ Occidental College',
+  availability: 'Graduating May 2027, looking for job opportunities!',
   tagline: 'Building at the intersection of ML, data, and the web.',
   description:
     'Personal portfolio for Eduardo Rebollar — Computer Science & Economics student at Occidental College, building at the intersection of ML, data, and the web.',

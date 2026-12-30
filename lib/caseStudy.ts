@@ -32,35 +32,44 @@ function bespokeProject(slug: BespokeSlug): Project {
 
 type ShareImage = { url: string; width: number; height: number; type: string; alt: string };
 
-/** Title, description and share card for one project's case study. */
+/**
+ * Title, description, address and share cards for one project's case study.
+ * `alternates` and `twitter` have to be set here: a page that leaves them out
+ * inherits the root layout's, which describe the homepage.
+ */
 export function projectMetadata(project: Project, images?: ShareImage[]): Metadata {
+  const shareCard = {
+    title: `${project.title} — ${site.name}`,
+    description: project.tagline,
+    ...(images && { images }),
+  };
   return {
     title: project.title,
     description: project.tagline,
-    openGraph: {
-      title: `${project.title} — ${site.name}`,
-      description: project.tagline,
-      type: 'article',
-      ...(images && { images }),
-    },
+    alternates: { canonical: `/work/${project.slug}` },
+    openGraph: { ...shareCard, type: 'article' },
+    twitter: { ...shareCard, card: 'summary_large_image' },
   };
 }
 
 /**
- * Metadata for a bespoke case study. The share image is named explicitly: it's
- * still drawn by `app/work/[slug]/opengraph-image.tsx`, which Next only links
- * automatically for pages in that same folder.
+ * The share image of a bespoke case study. Pages have to name it: it's drawn by
+ * `app/work/[slug]/opengraph-image.tsx`, which Next only links automatically for
+ * pages in that same folder.
  */
+export function caseStudyShareImage(slug: BespokeSlug): ShareImage {
+  return {
+    url: `/work/${slug}/opengraph-image`,
+    width: 1200,
+    height: 630,
+    type: 'image/png',
+    alt: 'Project case study',
+  };
+}
+
+/** Metadata for a bespoke case study. */
 export function caseStudyMetadata(slug: BespokeSlug): Metadata {
-  return projectMetadata(bespokeProject(slug), [
-    {
-      url: `/work/${slug}/opengraph-image`,
-      width: 1200,
-      height: 630,
-      type: 'image/png',
-      alt: 'Project case study',
-    },
-  ]);
+  return projectMetadata(bespokeProject(slug), [caseStudyShareImage(slug)]);
 }
 
 /** Schema.org article data for a bespoke case study. */

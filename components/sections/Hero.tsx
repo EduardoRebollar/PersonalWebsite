@@ -15,20 +15,21 @@ import { easing } from '@/lib/motion';
 import { scrollToWork } from '@/lib/scrollToWork';
 import { useSceneStore } from '@/stores/useSceneStore';
 
-// Staggered "rise" entrance shared by the hero CTAs (and echoed by the scroll
-// hint): each item fades up in sequence — a cascade, distinct from the rest of
-// the hero's motion (per-char opacity fade, the name's band sweep). Under
-// reduced-motion the global MotionConfig (reducedMotion="user",
-// MotionPreference.tsx) strips the `y` transform, leaving a sequential
-// opacity-only cascade. Gated on `splashDismissed` (so it plays *after* the
-// intro clears, not behind the overlay) and `delayChildren` starts it at 2.6s
-// — as the eyebrow and tagline finish revealing (~3.5s, see the tagline block
-// below), so the buttons rise once the copy has resolved. The two items (See
-// work, Get in touch) stagger 0.12s apart and run 0.7s each, settling ~3.4s;
-// the scroll hint then follows (ScrollHint, delay 3.1s) as the final beat.
+// Staggered "rise" entrance shared by the availability row and the hero CTAs
+// (and echoed by the scroll hint): each item fades up in sequence — a cascade,
+// distinct from the rest of the hero's motion (per-char opacity fade, the name's
+// band sweep). Under reduced-motion the global MotionConfig
+// (reducedMotion="user", MotionPreference.tsx) strips the `y` transform, leaving
+// a sequential opacity-only cascade. Gated on `splashDismissed` (so it plays
+// *after* the intro clears, not behind the overlay) and `delayChildren` starts
+// it at 2.5s — as the eyebrow and tagline finish revealing (~3.5s, see the tagline block
+// below), so the buttons rise once the copy has resolved. The three items (the
+// availability row, See work, Get in touch) stagger 0.12s apart and run 0.7s
+// each, settling ~3.4s; the scroll hint then follows (ScrollHint, delay 3.1s)
+// as the final beat.
 const ctaContainer: Variants = {
   hidden: {},
-  visible: { transition: { delayChildren: 2.6, staggerChildren: 0.12 } },
+  visible: { transition: { delayChildren: 2.5, staggerChildren: 0.12 } },
 };
 
 const ctaItem: Variants = {
@@ -198,39 +199,65 @@ export function Hero() {
           variants={ctaContainer}
           initial="hidden"
           animate={splashDismissed ? 'visible' : 'hidden'}
-          className="mt-2 flex flex-wrap items-center justify-center gap-3"
+          className="flex flex-col items-center gap-6 md:gap-8"
         >
-          <motion.span variants={ctaItem} className="inline-flex">
-            <ShinyButton
-              href="#work"
-              onClick={goToWork}
-              className="group inline-flex items-center gap-2 rounded-full border border-hairline bg-surface/50 px-5 py-3 font-mono text-[12px] tracking-[0.18em] text-fg uppercase backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-accent/60 hover:bg-surface hover:text-accent focus-visible:border-accent focus-visible:text-accent max-xl:min-h-11 xl:text-[9px]"
-            >
-              See work
-              <span
-                aria-hidden="true"
-                className="inline-block transition-transform duration-300 group-hover:translate-x-1"
-              >
-                →
-              </span>
-            </ShinyButton>
-          </motion.span>
-          <motion.span variants={ctaItem} className="inline-flex">
+          {/* What he's looking for, with the résumé beside it (under it on phones). */}
+          <motion.div
+            variants={ctaItem}
+            className="flex flex-col items-center gap-3 sm:flex-row sm:gap-4"
+          >
+            <p className="text-base leading-snug text-balance text-fg">{site.availability}</p>
+            {/* A new tab, so closing the PDF doesn't replay the intro. */}
             <RippleLink
-              href="#contact"
-              internal
-              onClick={scrollToContact}
-              className="cta-glow group inline-flex items-center gap-2 rounded-full px-5 py-3 font-mono text-[12px] tracking-[0.18em] text-fg-mute uppercase transition-colors hover:text-fg focus-visible:text-fg max-xl:min-h-11 xl:text-[9px]"
+              href={site.resumeHref ?? '/resume.pdf'}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex shrink-0 items-center gap-2 rounded-full border border-accent/50 px-4 py-2 font-mono text-[12px] tracking-[0.18em] text-fg uppercase transition-colors hover:border-accent hover:text-accent focus-visible:border-accent focus-visible:text-accent max-xl:min-h-11 xl:text-[9px]"
             >
-              Get in touch
+              Resume
+              <span className="sr-only">(PDF, opens in a new tab)</span>
               <span
                 aria-hidden="true"
-                className="inline-block transition-transform duration-300 group-hover:translate-x-1"
+                className="inline-block transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               >
-                →
+                ↗
               </span>
             </RippleLink>
-          </motion.span>
+          </motion.div>
+
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <motion.span variants={ctaItem} className="inline-flex">
+              <ShinyButton
+                href="#work"
+                onClick={goToWork}
+                className="group inline-flex items-center gap-2 rounded-full border border-hairline bg-surface/50 px-5 py-3 font-mono text-[12px] tracking-[0.18em] text-fg uppercase backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-accent/60 hover:bg-surface hover:text-accent focus-visible:border-accent focus-visible:text-accent max-xl:min-h-11 xl:text-[9px]"
+              >
+                See work
+                <span
+                  aria-hidden="true"
+                  className="inline-block transition-transform duration-300 group-hover:translate-x-1"
+                >
+                  →
+                </span>
+              </ShinyButton>
+            </motion.span>
+            <motion.span variants={ctaItem} className="inline-flex">
+              <RippleLink
+                href="#contact"
+                internal
+                onClick={scrollToContact}
+                className="cta-glow group inline-flex items-center gap-2 rounded-full px-5 py-3 font-mono text-[12px] tracking-[0.18em] text-fg-mute uppercase transition-colors hover:text-fg focus-visible:text-fg max-xl:min-h-11 xl:text-[9px]"
+              >
+                Get in touch
+                <span
+                  aria-hidden="true"
+                  className="inline-block transition-transform duration-300 group-hover:translate-x-1"
+                >
+                  →
+                </span>
+              </RippleLink>
+            </motion.span>
+          </div>
         </motion.div>
 
         {/* Scroll cue — sits at the bottom of the centered content (under the

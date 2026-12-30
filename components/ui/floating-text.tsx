@@ -10,10 +10,11 @@ import { useInViewport } from '@/lib/useInViewport';
 // Deterministic pseudo-random in [0, 1) from an integer seed. Used so each
 // letter gets a stable amplitude / rotation / phase that's identical on the
 // server and client (no hydration mismatch) yet varies letter-to-letter for an
-// organic, non-synchronized float.
+// organic, non-synchronized float. Rounded because `Math.sin` may differ in its
+// last digit between Node and the browser, and the multiplier magnifies that.
 function rand(seed: number): number {
   const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
-  return x - Math.floor(x);
+  return Math.round((x - Math.floor(x)) * 1e4) / 1e4;
 }
 
 // Matrix-flavoured glyph set the decode wave flickers through — half-width

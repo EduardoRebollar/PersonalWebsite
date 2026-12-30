@@ -2184,7 +2184,7 @@
 }
 
 /* =============================================================================
-   11 · footer — meta rule (framing · source) over the CTA buttons
+   11 · footer — meta rule (framing · source) over the CTA buttons and the way back
    ========================================================================== */
 .ew-footer {
   position: relative;
@@ -2225,6 +2225,27 @@
 }
 .ew-footer .ew-foot-cta {
   margin-top: clamp(26px, 3.4vw, 40px);
+  text-align: center;
+}
+.ew-cs .ew-foot-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 14px;
+  padding-inline: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fg-mute);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  transition: color 0.18s var(--ease);
+}
+@media (hover: hover) {
+  .ew-cs .ew-foot-back:hover {
+    color: var(--accent);
+  }
 }
 @media (max-width: 900px) {
   .ew-footer .ew-foot-meta {
@@ -3064,6 +3085,11 @@
   letter-spacing: 0.04em;
   color: var(--fg-dim);
   margin: 14px 0 0;
+  text-wrap: balance;
+}
+/* breaks between the formulas, never inside one */
+.ew-cs .ew-lead-eq span {
+  white-space: nowrap;
 }
 /* region captions sit over the fills + the net line — a dark stroke painted
    under the fill carves the text out so the line can't cut through it */
@@ -3401,11 +3427,8 @@
   .ew-cs .ew-lead-chip {
     padding: 4px 14px;
   }
-  .ew-cs :is(.bs-head, .ew-levers-title, .ew-lead-eq) {
+  .ew-cs :is(.bs-head, .ew-levers-title) {
     text-wrap: balance;
-  }
-  .ew-cs .ew-lead-eq span {
-    white-space: nowrap;
   }
   .ew-cs .ew-plate-readout .k {
     display: flex;

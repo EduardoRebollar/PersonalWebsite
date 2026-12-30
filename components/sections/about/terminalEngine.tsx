@@ -123,7 +123,7 @@ const JOURNEY: { y: string; h: string; m: string; b: string[] }[] = [
     b: ['my first taste of turning structure and style into something that actually loads in a browser — and I found I liked helping classmates debug theirs as much as building my own.'] },
   { y: '2023', h: 'Bell Senior High — Track, Cross Country & two LA Marathons', m: '2019–2023 · Gifted STEM Magnet · first-generation',
     b: ['ran for my school and my neighborhood, proud to represent where I come from. my mom was the reason I crossed both finish lines.'] },
-  { y: '2023', h: 'Occidental College — B.S. Computer Science & Economics', m: "2023–present · Dean's List",
+  { y: '2023', h: 'Occidental College — B.A. Computer Science & Economics', m: "2023–present · Dean's List",
     b: ['first in my family on this path, following a cousin who showed me it was possible. machine learning, NLP & econometrics — the seam of messy data and clear questions.'] },
   { y: '2023', h: 'STEAM:CODERS — Student Intern', m: 'Aug–Nov 2023 · Pasadena, CA',
     b: ['built an ETL pipeline into Snowflake with Pandas/Seaborn dashboards so a STEM-education nonprofit could answer its own questions.'] },
@@ -131,8 +131,9 @@ const JOURNEY: { y: string; h: string; m: string; b: string[] }[] = [
     b: ['shipped an alumni-networking portal on Softr + Airtable to thousands of scholars; mentored the next first-gen applicants the way I was once mentored.'] },
   { y: '2024', h: 'Occidental College ITS — Student Technical Support', m: 'Aug 2024–present · Los Angeles, CA',
     b: ['frontline help for students & faculty across two campuses — repairs, Active Directory, deployments.'] },
-  { y: 'now', h: 'Senior Project — how interactivity shapes the way we read data', m: 'Occidental College · Fall 2026',
-    b: ['a task-based study on static vs. interactive dashboards — still chasing the question from that robotics class: how does this actually work, and who can it help?'] },
+  { y: '2026', h: 'Senior Project — how interactivity shapes the way we read data', m: 'Occidental College · Fall 2026',
+    b: ['24 people answered questions with static and interactive versions of the same charts. 22 preferred interactive, but I detected no difference in accuracy.',
+        'it grew out of the question from that robotics class: how does this actually work, and who can it help?'] },
 ];
 
 /* projects — built from the real project data so it stays in sync. */
@@ -305,9 +306,6 @@ export function resolveCommand(raw: string, ctx: TermCtx): CommandResult {
     case 'now':
       return [
         tDim('// what’s on my desk right now'),
-        <span>
-          {tAcc('▸')} {tOk('Senior Project')} {tDim('— a task-based study on how interactivity changes the way we read data')}
-        </span>,
         <span>
           {tAcc('▸')} {tOk('personal builds')} {tDim('— side projects like this site: next.js, motion & a terminal that talks back')}
         </span>,

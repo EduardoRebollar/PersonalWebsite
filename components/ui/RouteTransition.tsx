@@ -24,6 +24,9 @@ import { routeState } from '@/lib/routeState';
 const FADE_OUT_MS = 200; // content → fully covered
 const FADE_IN_MS = 600; // covered → content revealed
 
+/** A link to a file, such as /resume.pdf. No page of the site has a dot in its address. */
+const FILE_PATH = /\.[a-z0-9]+$/i;
+
 export function RouteTransition() {
   const router = useRouter();
   const pathname = usePathname();
@@ -48,6 +51,19 @@ export function RouteTransition() {
     const id = requestAnimationFrame(() => setCovering(false));
     return () => cancelAnimationFrame(id);
   }, [pathname]);
+
+  // Pressing Back can bring a page back exactly as it was left. If it was left
+  // through a full page load (Next falls back to one after a new deploy), that is
+  // with the cover still up, so lift it.
+  useEffect(() => {
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (!e.persisted) return;
+      pendingRef.current = null;
+      setCovering(false);
+    };
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
+  }, []);
 
   useEffect(() => {
     if (reducedMotion) return;
@@ -74,6 +90,8 @@ export function RouteTransition() {
       // in-page nav/scroll handlers) — those keep their native behavior.
       if (url.origin !== window.location.origin) return;
       if (url.pathname === window.location.pathname) return;
+      // The browser opens files itself, so there is no page to fade in.
+      if (FILE_PATH.test(url.pathname)) return;
 
       e.preventDefault();
       // Mark that this document has performed an in-app navigation, so the

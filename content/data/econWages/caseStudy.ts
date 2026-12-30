@@ -14,7 +14,8 @@ export type RegressionRow = {
   /** Greek symbol (β₁ … β₇). */
   sym: string;
   label: string;
-  /** Coefficient. */
+  /** Coefficient, in log points. As a percent it's (e^b − 1) × 100, which is close to
+      b × 100 only when b is small. */
   b: number;
   /** Standard error. */
   se: number;
@@ -59,6 +60,7 @@ export const meta = {
     // under public/projects/econometrics-final/ (see Known follow-ups).
     paper: '/projects/econometrics-final/paper.pdf',
     slides: '/projects/econometrics-final/slides.pdf',
+    work: '/#work',
   },
 } as const;
 
@@ -76,7 +78,7 @@ export const main = {
     {
       key: 'ai', sym: 'β₁', label: 'Uses AI tools',
       b: -0.148, se: 0.032, t: -4.7, sig: false,
-      note: 'At the start of a career, AI users earn 14.8% less than non-users. This points the opposite way from the prediction, so the one-sided test doesn’t count it.',
+      note: 'At the start of a career, AI users earn 13.8% less than non-users. This points the opposite way from the prediction, so the one-sided test doesn’t count it.',
     },
     {
       key: 'exp', sym: 'β₂', label: 'Years of experience',
@@ -91,12 +93,12 @@ export const main = {
     {
       key: 'edu', sym: 'β₄', label: "Bachelor's degree or higher",
       b: 0.184, se: 0.018, t: 10.33, sig: true,
-      note: 'Having a degree goes with about 18.4% higher pay.',
+      note: 'Having a degree goes with about 20.2% higher pay.',
     },
     {
       key: 'size', sym: 'β₅', label: 'Company has 1,000+ employees',
       b: 0.274, se: 0.015, t: 18.7, sig: true,
-      note: 'Big companies pay about 27.4% more, matching Brown & Medoff (1989).',
+      note: 'Big companies pay about 31.5% more, matching Brown & Medoff (1989).',
     },
     {
       key: 'industry', sym: 'β₆', label: 'Works at a software company',
@@ -106,7 +108,7 @@ export const main = {
     {
       key: 'country', sym: 'β₇', label: 'Lives in a high-income country',
       b: 1.318, se: 0.018, t: 74.74, sig: true,
-      note: 'The biggest factor by far: about 131.8% higher pay, matching Freeman & Oostendorp (2000).',
+      note: 'The biggest factor by far: about 274% higher pay, matching Freeman & Oostendorp (2000).',
     },
   ] satisfies RegressionRow[],
 } as const;
@@ -158,7 +160,7 @@ export const result = {
   nonAi: 2.0, // % per year of experience, non-AI users
   ai: 3.3, // % per year, AI users
   gapPct: 65, // AI users' per-year return is ~65% larger
-  beta1: -0.148, // AI level effect at zero experience
+  beta1: -0.148, // AI level effect at zero experience, in log points (−13.8% of pay)
   beta3: 0.013, // per-year interaction
   breakeven: 11.38, // years where total AI effect crosses zero
 } as const;
@@ -201,21 +203,19 @@ export const literature: LiteratureBrief[] = [
    Chart geometry helpers — the signature visualizations.
    ------------------------------------------------------------------------- */
 
-/** Experience-return lines: wage premium vs years, for the two groups.
-    non-AI: y = 0.020·x ; AI: y = -0.148 + 0.033·x ; they cross at x = 11.38. */
-export function returnLines(xmax = 40) {
-  const nonAi: { x: number; y: number }[] = [];
-  const ai: { x: number; y: number }[] = [];
-  for (let x = 0; x <= xmax; x++) {
-    nonAi.push({ x, y: 0.02 * x });
-    ai.push({ x, y: -0.148 + 0.033 * x });
-  }
-  return { nonAi, ai, breakeven: 11.38, xmax };
-}
+/** What a change in log pay means as a share of pay: 1.318 → 2.736, or +273.6%. */
+export const payChange = (logPoints: number): number => Math.expm1(logPoints);
 
-/** Net AI effect on log wage at a given experience: -0.148 + 0.013·x. */
-export function netEffect(x: number): number {
-  return -0.148 + 0.013 * x;
+/** The two lines in log pay, compared with a non-AI developer at year zero. They
+    cross at 11.38 years. Turn them into percentages with `payChange`. */
+export const logPay = {
+  ai: (years: number): number => -0.148 + 0.033 * years,
+  nonAi: (years: number): number => 0.02 * years,
+};
+
+/** How far AI users' pay is ahead of non-users' with the same experience, as a share. */
+export function netEffect(years: number): number {
+  return payChange(-0.148 + 0.013 * years);
 }
 
 /* ---- number formatters --------------------------------------------------- */

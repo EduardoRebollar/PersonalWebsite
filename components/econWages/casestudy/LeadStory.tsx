@@ -7,19 +7,23 @@ import {
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
-import { returnLines, netEffect, result } from '@/content/data/econWages/caseStudy';
+import { logPay, netEffect, payChange, result } from '@/content/data/econWages/caseStudy';
 import { useInViewport } from '@/lib/useInViewport';
 import { useDrawOnView } from './useDrawOnView';
 
 /* =============================================================================
    Lead Story · "Two Returns to Experience" — the case study's single interactive
    figure. Drag across the chart (or use the slider / presets) to set years of
-   professional experience; both trend lines are read off live — AI users
-   (−0.148 + 0.033·Exp) and non-AI (0.020·Exp) — along with the gap between
-   them, which IS the total AI effect, netEffect(x) = β₁ + β₃·Exp, zero at the
-   11.38-yr break-even. The gap is shaded by sign (red penalty wedge before the
+   professional experience; both trend lines are read off live, along with how far
+   AI users are ahead of non-users with the same experience (netEffect), zero at
+   the 11.38-yr break-even. The gap is shaded by sign (red penalty wedge before the
    crossing, violet premium wedge after). The scatter cloud is illustrative
    (seeded noise).
+
+   The model is a pair of straight lines in log pay. The chart shows percentages,
+   so they're drawn as curves. The lead isn't one line's figure minus the other's:
+   both are shares of pay at year zero, and the lead is a share of what non-users
+   earn that year.
 
    Consolidates the former "Lead Story" net-effect chart and the "Fig. 2"
    two-line plate, which showed the same relation twice.
@@ -37,20 +41,20 @@ const BE = result.breakeven; // 11.38
 const BE_FRAC = ((BE - EXP_MIN) / (EXP_MAX - EXP_MIN)) * 100;
 
 const XMAX = 40;
-const YMIN = -0.25;
-const YMAX = 1.25;
+const YMIN = -0.35;
+const YMAX = 2.5;
 
-const aiAt = (x: number) => -0.148 + 0.033 * x;
-const nonAt = (x: number) => 0.02 * x;
+const aiAt = (x: number) => payChange(logPay.ai(x));
+const nonAt = (x: number) => payChange(logPay.nonAi(x));
 
 const fmtYr = (x: number) => (Number.isInteger(x) ? String(x) : x.toFixed(2));
 const pct = (v: number) => (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(1) + '%';
 
-const Y_TICKS = [0, 0.25, 0.5, 0.75, 1.0];
+const Y_TICKS = [0, 0.5, 1, 1.5, 2];
 const X_TICKS = [0, 10, 20, 30, 40];
 
 /* Illustrative regression cloud — ~90 points of seeded noise (deterministic LCG,
-   seed 7) around each group's line, in data space; computed once at module load. */
+   seed 7) around each group's line in log pay; computed once at module load. */
 const CLOUD: { ai: boolean; x: number; y: number }[] = (() => {
   let seed = 7;
   const rnd = () => {
@@ -61,15 +65,24 @@ const CLOUD: { ai: boolean; x: number; y: number }[] = (() => {
   for (let i = 0; i < 90; i++) {
     const ai = rnd() > 0.3;
     const x = rnd() * 40;
-    const y = (ai ? aiAt(x) : nonAt(x)) + (rnd() - 0.5) * 0.34;
+    const y = payChange((ai ? logPay.ai(x) : logPay.nonAi(x)) + (rnd() - 0.5) * 0.34);
     out.push({ ai, x, y: Math.max(YMIN + 0.02, Math.min(YMAX - 0.02, y)) });
   }
   return out;
 })();
 
-/* The relations are linear, so everything but the live marker is fixed. */
-const LINES = returnLines(XMAX);
-const yBE = nonAt(BE);
+/** Points along a curve from one year to another, a year apart or closer. */
+function curve(at: (x: number) => number, from: number, to: number) {
+  const steps = Math.ceil(to - from);
+  return Array.from({ length: steps + 1 }, (_, i) => {
+    const x = from + ((to - from) * i) / steps;
+    return { x, y: at(x) };
+  });
+}
+
+/** Rounds a drawing coordinate. Browsers can disagree with the server about the last
+    digit of an exponential, and React would report the difference. */
+const round = (v: number) => Math.round(v * 100) / 100;
 
 type Layout = 'wide' | 'narrow';
 
@@ -81,10 +94,13 @@ function makeSheet(
   H: number,
   { PL, PR, PT, PB }: { PL: number; PR: number; PT: number; PB: number },
 ) {
-  const sx = (x: number) => PL + (x / XMAX) * (W - PL - PR);
-  const sy = (y: number) => PT + (1 - (y - YMIN) / (YMAX - YMIN)) * (H - PT - PB);
+  const sx = (x: number) => round(PL + (x / XMAX) * (W - PL - PR));
+  const sy = (y: number) => round(PT + (1 - (y - YMIN) / (YMAX - YMIN)) * (H - PT - PB));
   const linePath = (arr: { x: number; y: number }[]) =>
     arr.map((p, i) => `${i ? 'L' : 'M'}${sx(p.x).toFixed(1)} ${sy(p.y).toFixed(1)}`).join(' ');
+  /** The area between the two curves. */
+  const wedge = (from: number, to: number) =>
+    `${linePath([...curve(aiAt, from, to), ...curve(nonAt, from, to).reverse()])} Z`;
   /** Dots as one path: the round line caps draw them, so 90 points cost one element. */
   const dots = (ai: boolean) =>
     CLOUD.filter((p) => p.ai === ai)
@@ -100,11 +116,11 @@ function makeSheet(
     PB,
     sx,
     sy,
-    pathAi: linePath(LINES.ai),
-    pathNon: linePath(LINES.nonAi),
-    /* Signed gap between the lines: penalty wedge (x ≤ BE) and premium wedge (x ≥ BE). */
-    areaNeg: `M${sx(0)} ${sy(aiAt(0)).toFixed(1)} L${sx(BE).toFixed(1)} ${sy(yBE).toFixed(1)} L${sx(0)} ${sy(nonAt(0)).toFixed(1)} Z`,
-    areaPos: `M${sx(BE).toFixed(1)} ${sy(yBE).toFixed(1)} L${sx(XMAX)} ${sy(aiAt(XMAX)).toFixed(1)} L${sx(XMAX)} ${sy(nonAt(XMAX)).toFixed(1)} Z`,
+    pathAi: linePath(curve(aiAt, 0, XMAX)),
+    pathNon: linePath(curve(nonAt, 0, XMAX)),
+    /* Signed gap between the curves: penalty wedge (x ≤ BE) and premium wedge (x ≥ BE). */
+    areaNeg: wedge(0, BE),
+    areaPos: wedge(BE, XMAX),
     dotsAi: dots(true),
     dotsNon: dots(false),
   };
@@ -245,7 +261,7 @@ const ChartFrame = memo(function ChartFrame({ sheet }: { sheet: Sheet }) {
               +3.3% / yr
             </tspan>
           </text>
-          <text className="serieslab" x={sx(XMAX)} y={147} textAnchor="end">
+          <text className="serieslab" x={sx(XMAX)} y={192} textAnchor="end">
             <tspan x={sx(XMAX)} fill="var(--fg)" fontWeight="600">
               Non-AI
             </tspan>
@@ -339,7 +355,7 @@ function LeadChart({
       data-dragging={dragging ? '' : undefined}
       viewBox={`0 0 ${W} ${H}`}
       role="img"
-      aria-label={`Wage premium versus years of experience, AI users versus non-AI users. At ${fmtYr(exp)} years AI users are at ${pct(aiY)} and non-AI users at ${pct(nonY)}, a gap of ${even ? 'zero' : pct(gap)}; the lines cross at ${BE} years. Drag left or right to change experience.`}
+      aria-label={`Wage premium versus years of experience, AI users versus non-AI users. At ${fmtYr(exp)} years AI users are at ${pct(aiY)} and non-AI users at ${pct(nonY)}, so AI users are ${even ? 'level with non-AI users' : `${pct(gap)} against non-AI users with the same experience`}; the lines cross at ${BE} years. Drag left or right to change experience.`}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={endDrag}
@@ -378,7 +394,7 @@ function LeadChart({
   );
 }
 
-/** The gap between the lines (the total AI effect) and which side of zero it's on. */
+/** AI users' lead over non-users (the total AI effect) and which side of zero it's on. */
 function gapAt(exp: number) {
   const gap = netEffect(exp);
   const gapPct = Math.round(gap * 1000) / 10; // round to displayed precision first
@@ -426,13 +442,13 @@ export function LeadStory() {
           </h2>
 
           <p className="ew-lead-body">
-            AI users start their careers earning <b>14.8% less</b> than non-AI users, but their pay
+            AI users start their careers earning <b>13.8% less</b> than non-AI users, but their pay
             grows faster with each year of experience: <b>3.3%</b> a year versus <b>2.0%</b>. They
             catch up at <b>11.4 years</b> and pull ahead from there, so AI pays off most for senior
             developers.
           </p>
 
-          {/* live readout: each line + the gap at the current tenure */}
+          {/* live readout: each line + AI users' lead at the current tenure */}
           <div className="ew-plate-readout">
             <div className="cell">
               <div className="k ai">AI users</div>
@@ -443,7 +459,7 @@ export function LeadStory() {
               <div className="v">{pct(nonY)}</div>
             </div>
             <div className="cell">
-              <div className="k">Difference</div>
+              <div className="k">AI vs. non-AI</div>
               <div className={`v ${ahead ? 'pos' : even ? '' : 'neg'}`}>
                 {even ? '±0.0%' : pct(gap)}
               </div>
@@ -494,7 +510,7 @@ export function LeadStory() {
             <LeadChart sheet={NARROW} exp={exp} onPick={setExp} />
           </div>
           <p className="ew-lead-eq">
-            <span>AI = −0.148 + 0.033·Exp</span> · <span>Non-AI = 0.020·Exp</span> ·{' '}
+            <span>Log pay: AI = −0.148 + 0.033·Exp</span> · <span>Non-AI = 0.020·Exp</span> ·{' '}
             <span>Gap = β₁ + β₃·Exp</span>
           </p>
           {/* quick-jump presets, centered under the chart */}

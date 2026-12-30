@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./not-found.css";
 
 /* Arrows, ticks and shapes for the code font, which has none of its own (see app/fonts.ts).
  * Letters are left out on purpose: they come from the device's code font. */
