@@ -6,6 +6,7 @@ import { caseStudy } from '@/content/data/laHistory/caseStudy';
 import { isTouchScreen } from '@/lib/device';
 import { holdInPlace } from '@/lib/holdInPlace';
 import { easing } from '@/lib/motion';
+import { useInViewport } from '@/lib/useInViewport';
 import { Arrow } from './icons';
 
 const wordsContainer: Variants = {
@@ -50,6 +51,8 @@ export function TutorTranscript() {
   const [n, setN] = useState(1);
   const [typing, setTyping] = useState(false);
   const timer = useRef<number | undefined>(undefined);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const inView = useInViewport(rootRef);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -90,7 +93,7 @@ export function TutorTranscript() {
       : 'ask, don’t tell';
 
   return (
-    <div className="bs-transcript">
+    <div ref={rootRef} className="bs-transcript" data-offscreen={inView ? undefined : ''}>
       <div className="bs-tr-bar">
         <span>Transcript · socratic_tutor.py</span>
         <span className="model">

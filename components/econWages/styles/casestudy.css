@@ -1285,11 +1285,15 @@
 /* WageTimeline measures the spine (`--tl-track`) and each row's arrival point
    (`--tl-at`, a 0–1 fraction of the cycle), so every node, year and the capstone
    card flash exactly when the spark reaches them. Runs only once the spine has
-   drawn (`.in`), only under `.anim-ok`, and pauses offscreen (`.is-live`). Only
+   drawn (`.in`), only under `.anim-ok`, and pauses offscreen (`--tl-play`). Only
    the spark moves by transform; the flashes are tiny paint-only keyframes. */
 .ew-cs .ew-tl {
   --tl-cycle: 6s;
   --tl-start: 1.1s; /* wait for the spine draw */
+  --tl-play: paused;
+}
+.ew-cs .ew-tl.is-live {
+  --tl-play: running;
 }
 .ew-cs .ew-tl-item {
   --tl-node: var(--fg-faint);
@@ -1340,25 +1344,19 @@
 }
 .ew-cs.anim-ok .ew-tl.in .ew-tl-spark::before {
   opacity: 1;
-  animation: ewTlSpark var(--tl-cycle) linear var(--tl-start) infinite;
+  animation: ewTlSpark var(--tl-cycle) linear var(--tl-start) infinite var(--tl-play);
 }
 .ew-cs.anim-ok .ew-tl.in .ew-tl-item::before {
   animation: ewTlNode var(--tl-cycle) ease-out
-    calc(var(--tl-start) + var(--tl-at, 0) * var(--tl-cycle)) infinite;
+    calc(var(--tl-start) + var(--tl-at, 0) * var(--tl-cycle)) infinite var(--tl-play);
 }
 .ew-cs.anim-ok .ew-tl.in .ew-tl-item .ew-tl-year {
   animation: ewTlYear var(--tl-cycle) ease-out
-    calc(var(--tl-start) + var(--tl-at, 0) * var(--tl-cycle)) infinite;
+    calc(var(--tl-start) + var(--tl-at, 0) * var(--tl-cycle)) infinite var(--tl-play);
 }
 .ew-cs.anim-ok .ew-tl.in .ew-tl-item.is-capstone .ew-tl-body::before {
   animation: ewTlCap var(--tl-cycle) ease-out
-    calc(var(--tl-start) + var(--tl-at, 0) * var(--tl-cycle)) infinite;
-}
-.ew-cs .ew-tl:not(.is-live) .ew-tl-spark::before,
-.ew-cs .ew-tl:not(.is-live) .ew-tl-item::before,
-.ew-cs .ew-tl:not(.is-live) .ew-tl-year,
-.ew-cs .ew-tl:not(.is-live) .ew-tl-body::before {
-  animation-play-state: paused;
+    calc(var(--tl-start) + var(--tl-at, 0) * var(--tl-cycle)) infinite var(--tl-play);
 }
 @keyframes ewTlSpark {
   from {

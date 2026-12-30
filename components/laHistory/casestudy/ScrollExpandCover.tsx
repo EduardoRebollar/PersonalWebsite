@@ -216,7 +216,12 @@ export function ScrollExpandCover({ media, title, kicker, scrollToExpand }: Prop
   const textTranslateX = scrollProgress * (isMobile ? 180 : 150);
 
   return (
-    <section ref={sectionRef} className="bs-cover" aria-label={title}>
+    <section
+      ref={sectionRef}
+      className="bs-cover"
+      aria-label={title}
+      data-offscreen={inView ? undefined : ''}
+    >
       <motion.div
         className="bs-cover-bg"
         aria-hidden="true"

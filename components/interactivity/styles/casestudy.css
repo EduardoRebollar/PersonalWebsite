@@ -3891,6 +3891,10 @@
   }
 }
 @container bp-room (max-width: 270px) {
+  /* “counterbalanced” fits inside its column. */
+  .bp-cs :is(.bp-head, .bp-head--justified, .bp-head--centered, .bp-verdict, .bp-affordance) h2 {
+    font-size: 31px;
+  }
   .bp-cs :is(.bp-measure-head, .bp-measure-plan) {
     --head-h: 267px;
   }

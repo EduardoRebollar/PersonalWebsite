@@ -122,7 +122,7 @@ export function Hero() {
               initial={{ opacity: 0 }}
               animate={splashDismissed ? { opacity: 1 } : { opacity: 0 }}
               transition={{ duration: 0.4, delay: 1.3, ease: easing.outExpo }}
-              className="inline-block h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_8px_var(--color-accent)]"
+              className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-accent shadow-[0_0_8px_var(--color-accent)]"
             />
             {/* TextEffect renders nothing until the splash clears, so an unseen
                 copy holds its place. Without it the whole hero jumps on Enter. */}

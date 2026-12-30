@@ -359,8 +359,9 @@
   animation: scroll-hint-bob 2s ease-in-out infinite;
 }
 
-/* Homepage sections well out of view (components/ui/backgrounds/PauseOffscreen.tsx):
-   hold every CSS loop inside them until they come back. */
+/* Anything marked out of view holds every CSS loop inside it until it comes back.
+   Marked by components/ui/backgrounds/PauseOffscreen.tsx (each homepage section)
+   and, through lib/useInViewport.ts, by single components with a loop. */
 [data-offscreen],
 [data-offscreen] *,
 [data-offscreen] *::before,

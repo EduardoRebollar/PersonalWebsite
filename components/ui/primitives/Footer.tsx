@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Mail, Copy, Check, Share2 } from 'lucide-react';
 import { Container } from './Container';
 import { site } from '@/content/data/site';
 import { useIsLaHistoryDemoRoute } from '@/lib/laHistory/route';
+import { useInViewport } from '@/lib/useInViewport';
 
 // `before:-inset-3` grows the 20px icon's touch area to 44px without moving anything.
 const pillBase =
@@ -58,6 +59,21 @@ function LinkedinIcon({ className }: { className?: string }) {
   );
 }
 
+/** Bobs only while it's on screen (`data-offscreen` in globals.css). */
+function FloatingHeart() {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInViewport(ref);
+  return (
+    <span
+      ref={ref}
+      className="heart-float text-red-500"
+      data-offscreen={inView ? undefined : ''}
+    >
+      ❤️
+    </span>
+  );
+}
+
 export function Footer() {
   const year = new Date().getFullYear();
   const isDemoRoute = useIsLaHistoryDemoRoute();
@@ -99,7 +115,7 @@ export function Footer() {
     <footer className="relative z-10 border-t border-hairline bg-base/40 py-3 backdrop-blur-sm">
       <Container className="flex flex-col items-center justify-between gap-3 sm:flex-row sm:items-center">
         <p className="text-center font-mono text-[12px] tracking-wider text-fg-mute uppercase sm:text-left xl:text-[11px]">
-          <span className="text-[14px] align-middle">©</span> {year} · Designed &amp; Built With <span className="heart-float text-red-500">❤️</span> By {site.name} · {site.location}
+          <span className="text-[14px] align-middle">©</span> {year} · Designed &amp; Built With <FloatingHeart /> By {site.name} · {site.location}
         </p>
         <div className="flex items-center gap-10">
           <a
