@@ -1,3 +1,5 @@
+'use client';
+
 import type { CSSProperties } from 'react';
 import { Arrive } from './Arrive';
 import { SHARE } from './scrollTrigger';
@@ -7,6 +9,8 @@ import { SHARE } from './scrollTrigger';
    the pavement. Drawn 1440px wide and never scaled, so the path always meets
    the door. A narrower window crops it from the sides, and a wider one shows
    the lawn, the pavement and a few more trees running on past the design.
+   A client file for the same reason as People.tsx: the trees are worked out from
+   a few numbers, so there's no need to send every leaf twice.
    ========================================================================== */
 
 const WIDTH = 1440;

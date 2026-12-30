@@ -1,4 +1,5 @@
 import '@/components/redditSentiment/styles/casestudy.css';
+import { preload } from 'react-dom';
 import { RippleLink } from '@/components/ui/cta/RippleLink';
 import {
   closing,
@@ -57,6 +58,10 @@ const LEDE_COUNT_AT = 2.1;
  * footer, so the root is a <div> (inside CaseStudyShell).
  */
 export function RedditCaseStudy() {
+  // The wall's lights are the biggest thing on a phone's first screen, and only the
+  // stylesheet mentions the file, so without this it's found late.
+  preload('/projects/reddit-sentiment/mirror-ball.svg', { as: 'image' });
+
   return (
     <CaseStudyShell>
       {/* The 23 crate covers, drawn once and used with <use href="#rs-cover-…">. */}

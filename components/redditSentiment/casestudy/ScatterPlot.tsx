@@ -334,15 +334,15 @@ class PlotEngine {
 
   /** Before the chart arrives: records on the zero line, no line, no band. */
   waitForArrival(): void {
-    this.measure();
     this.pole(0);
     this.paint(this.L.zero(this.mix));
     this.label();
   }
 
-  /** The chart arrives: the entrance plays. */
+  /** The chart arrives: the entrance plays. The tag is hidden until now, so this is soon enough to measure it. */
   arrive(): void {
     this.arrivedYet = true;
+    this.measure();
     this.moveDots(true);
   }
 
@@ -357,6 +357,7 @@ class PlotEngine {
 
   /** Fonts loaded: text widths changed, so measure and place again. */
   fontsReady(): void {
+    if (!this.arrivedYet) return;
     this.measure();
     this.pole(0);
     this.names = null;
@@ -738,7 +739,6 @@ export function ScatterPlot({ view, mix, dot, onDot }: ScatterPlotProps) {
     const newDot = dot !== before.dot;
     const newWidth = width !== before.width || short !== before.short;
     if (!newView && !newMix && !newDot && !newWidth) return;
-    engine.measure();
     if (!engine.arrived) {
       // Still waiting for the draw line. Using the chart's controls plays the
       // entrance now; a new width only moves the waiting records.
@@ -751,6 +751,7 @@ export function ScatterPlot({ view, mix, dot, onDot }: ScatterPlotProps) {
       engine.arrive();
       return;
     }
+    engine.measure();
     if (newWidth && !newView) engine.relayout();
     if (newView) engine.moveDots(true);
     else if (newMix) engine.moveDots(false);

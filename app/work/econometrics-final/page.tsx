@@ -1,6 +1,8 @@
 import { EconWagesCaseStudy } from '@/components/econWages/casestudy/EconWagesCaseStudy';
+import { MotionPreference } from '@/components/a11y/MotionPreference';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { caseStudyMetadata, caseStudySchema } from '@/lib/caseStudy';
+import '@/app/fontDisplayItalic';
 
 export const metadata = caseStudyMetadata('econometrics-final');
 
@@ -9,7 +11,9 @@ export default function EconWagesPage() {
   return (
     <>
       <JsonLd data={caseStudySchema('econometrics-final')} />
-      <EconWagesCaseStudy />
+      <MotionPreference>
+        <EconWagesCaseStudy />
+      </MotionPreference>
     </>
   );
 }

@@ -23,7 +23,7 @@ export function HydrationGate({
       fallback ?? (
         <div
           aria-busy
-          className="grid min-h-[60vh] place-items-center font-mono text-[11px] tracking-[0.18em] text-fg-mute uppercase"
+          className="grid min-h-[60vh] place-items-center font-[ui-monospace,SFMono-Regular,Menlo,Consolas,monospace] text-[11px] tracking-[0.18em] text-fg-mute uppercase"
         >
           Loading your progress…
         </div>

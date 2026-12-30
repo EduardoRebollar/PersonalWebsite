@@ -445,6 +445,11 @@
   height: var(--below);
   pointer-events: none;
 }
+/* It stands at the bottom but comes first in the page, so the house can cover the tips of its trees. On a slow
+   line the bottom is still near the top at first, and it would show there and then jump: it waits for the end. */
+.bp-cs .bp-garden:not(:has(~ .bp-street)) {
+  display: none;
+}
 .bp-cs .bp-garden svg {
   position: absolute;
   left: 50%;

@@ -8,7 +8,7 @@
  * helpers, ported from the design handoff (term-engine.jsx) to strict TS.
  *
  * Multi-color syntax mapping (resolved via the .about-terminal local token
- * block in globals.css): indigo accent · teal secondary · amber warn ·
+ * block in home.css): indigo accent · teal secondary · amber warn ·
  * green chart-5 · pink chart-4 · dim muted-foreground.
  */
 
@@ -231,7 +231,7 @@ export type TermCtx = {
 };
 export type CommandResult = ReactNode[] | 'CLEAR' | 'BANNER';
 
-/* ≤900px the portrait stacks under the terminal (`.about-grid` in globals.css). */
+/* ≤900px the portrait stacks under the terminal (`.about-grid` in home.css). */
 const portraitIsBelow = () => window.matchMedia('(max-width: 900px)').matches;
 
 export function MatrixRainNode() {

@@ -37,7 +37,7 @@ const COMMANDS: readonly string[] = COMMAND_NAMES;
  * render" rule, which taints any object that bundles a ref. The hook only reads
  * `.current` inside effects/handlers, which is allowed.
  */
-// The scanline-sweep entrance (globals.css → tm-scan-reveal) takes ~1900ms once
+// The scanline-sweep entrance (home.css → tm-scan-reveal) takes ~1900ms once
 // the section scrolls into view. Hold the typed boot until it clears so the
 // terminal types into a freshly-revealed, empty screen.
 const SCAN_LEAD_MS = 1900;
@@ -265,7 +265,8 @@ export function useTerminal({
   // the body element — it silently breaks this programmatic scroll in Chromium.
   useEffect(() => {
     const b = bodyRef.current;
-    if (b) b.scrollTo({ top: b.scrollHeight, behavior: 'auto' });
+    // An empty terminal has nowhere to scroll, and asking for its height as the page starts costs a layout.
+    if (b && (lines.length > 0 || input)) b.scrollTo({ top: b.scrollHeight, behavior: 'auto' });
   }, [lines, input, bodyRef]);
 
   // clean up any in-flight stream timers / rAF on unmount

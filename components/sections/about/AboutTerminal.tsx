@@ -72,7 +72,7 @@ function TermInput({
           {ghost}
           {ghost && <span className="tab">tab ⇥</span>}
         </span>
-        {/* Phones have no Tab or ↑ key, so these two buttons stand in (globals.css
+        {/* Phones have no Tab or ↑ key, so these two buttons stand in (home.css
             shows them for touch only). */}
         {ghost && (
           <button
@@ -166,7 +166,7 @@ const HUD_META: readonly (readonly [string, string])[] = [
  * Every label character is wrapped in a `.tm-char` span. Each gets an inline
  * `transitionDelay` (a 2300ms base — just past the portrait's glitch-decode —
  * plus a per-char stagger) so that when `.is-on` fades them from opacity 0 → 1
- * (globals.css, motion-OK only) they resolve as one continuous top-to-bottom
+ * (home.css, motion-OK only) they resolve as one continuous top-to-bottom
  * cascade. Spans are aria-hidden behind an aria-label on the wrapper so screen
  * readers still read whole words.
  */
@@ -223,7 +223,7 @@ function HudImage() {
       />
       {/* Spider-Verse load-in: offset magenta + cyan chromatic ghosts and a
           halftone dot print. Idle opacity 0 — only animated during the
-          .is-on decode (globals.css), then they vanish. */}
+          .is-on decode (home.css), then they vanish. */}
       <div className="tm-chroma tm-chroma-r" aria-hidden="true" />
       <div className="tm-chroma tm-chroma-c" aria-hidden="true" />
       <div className="tm-halftone" aria-hidden="true" />

@@ -18,6 +18,7 @@ import {
 import { prefersReducedMotion } from '@/lib/motion';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { Lightbox } from '@/components/ui/Lightbox';
+import { SizedImage } from '@/components/ui/primitives/SizedImage';
 import { ZoomIcon } from './icons';
 import type { MediaImage } from '@/types/content';
 
@@ -158,8 +159,7 @@ function ParallaxItem({
         onClick={() => onOpen(image)}
         aria-label={`Expand: ${image.alt}`}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={image.src} alt={image.alt} loading="lazy" decoding="async" />
+        <SizedImage src={image.src} alt={image.alt} sizes="100vw" />
         <motion.span
           className="bs-zoom-cue"
           aria-hidden="true"
@@ -223,8 +223,7 @@ function StaticParallax({
             onClick={() => onOpen(image)}
             aria-label={`Expand: ${image.alt}`}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={image.src} alt={image.alt} loading="lazy" decoding="async" />
+            <SizedImage src={image.src} alt={image.alt} sizes="92vw" />
             <span className="bs-zoom-cue" aria-hidden="true">
               <ZoomIcon s={16} />
               <em>Enlarge</em>

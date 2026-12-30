@@ -1,0 +1,70 @@
+/**
+ * The splash as it looks before any script has loaded: a black screen with the
+ * Enter button, sent as part of the homepage. SpiralSplash swaps it for the
+ * animated version once it can run. Without it, a slow phone showed an empty page
+ * for a few seconds and then dropped the splash on top.
+ *
+ * It is hidden until SPLASH_SCRIPT marks the page (`data-intro` on <html>; the
+ * rules are in home.css), so it never shows without JavaScript, or on a link
+ * straight to a section such as /#work.
+ *
+ * On a computer it is only the black screen: there Enter fades in, as it always
+ * has. Phones and tablets show the button at once.
+ */
+
+/** Matches the stylesheet's phones-and-tablets rule, which is what shows the button. */
+const SMALL = '(max-width: 1279.98px), (pointer: coarse)';
+
+// Shared with SpiralSplash, so the button doesn't move when the two swap.
+export const ENTER_PLACE = 'absolute top-[calc(50%+1rem)] left-1/2 -translate-x-1/2 -translate-y-1/2';
+export const ENTER_ROOM = 'relative rounded-full px-16 py-10';
+export const ENTER_TEXT =
+  'text-2xl font-extralight max-xl:-my-1.5 max-xl:py-1.5 tracking-[0.2em] text-white uppercase';
+
+/**
+ * Runs in <head>, before the first paint. It also remembers a press on Enter that
+ * comes before the page is ready, and lets the visitor through if the page still
+ * hasn't answered it 8 seconds later.
+ */
+export const SPLASH_SCRIPT = `(function () {
+  if (location.pathname !== '/' || location.hash.length > 1) return;
+  var intro = document.documentElement.dataset;
+  intro.intro = 'up';
+  function press(e) {
+    if (intro.intro !== 'up') return;
+    if (e.type === 'click' ? !e.target.closest('.splash-cover button') : e.key !== 'Enter' && e.key !== 'Escape') return;
+    intro.intro = 'pressed';
+    setTimeout(function () { if (intro.intro) intro.intro = 'lifted'; }, 8000);
+  }
+  addEventListener('click', press);
+  addEventListener('keydown', press);
+})();`;
+
+/** Whether the visitor has already been let through (see SPLASH_SCRIPT). */
+export const coverWasLifted = () => document.documentElement.dataset.intro === 'lifted';
+
+/** Whether Enter is already on screen, so the animated splash shouldn't fade it in. */
+export const coverShowsEnter = () =>
+  document.documentElement.dataset.intro !== undefined && window.matchMedia(SMALL).matches;
+
+/** Takes the cover away. Returns whether Enter was pressed while it was up. */
+export function removeCover(): boolean {
+  const { dataset } = document.documentElement;
+  const pressed = dataset.intro === 'pressed';
+  delete dataset.intro;
+  return pressed;
+}
+
+export function SplashCover() {
+  return (
+    <div className="splash-cover fixed inset-0 bg-black">
+      <div className={`splash-cover-enter ${ENTER_PLACE}`}>
+        <div className={`${ENTER_ROOM} overflow-hidden`}>
+          <button type="button" aria-label="Enter site" className={`cursor-pointer ${ENTER_TEXT}`}>
+            Enter
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -12,7 +12,6 @@ export const fontDisplay = Instrument_Serif({
   display: 'swap',
   variable: '--font-instrument-serif',
   weight: '400',
-  style: ['normal', 'italic'],
   preload: true,
 });
 

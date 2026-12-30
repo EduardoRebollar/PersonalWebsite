@@ -5,7 +5,7 @@ const GAP = 16;
 /** Fixed nav (h-16 = 64px) plus breathing room. */
 const NAV_CLEAR = 88;
 
-/** At this width the project card sits above the index (`.prod-grid` in globals.css). */
+/** At this width the project card sits above the index (`.prod-grid` in home.css). */
 export function isWorkStacked(): boolean {
   return window.matchMedia('(max-width: 980px)').matches;
 }

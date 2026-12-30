@@ -121,7 +121,7 @@ export default function PacManiaGame() {
           : null;
 
   return (
-    // The `pm-*` classes (globals.css) move the pad beside the field on a phone held
+    // The `pm-*` classes (home.css) move the pad beside the field on a phone held
     // sideways.
     <div className="pm flex w-full flex-col items-center gap-4">
       {/* The canvas and the title card share one grid cell, so on a small phone the

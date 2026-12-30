@@ -1,3 +1,5 @@
+'use client';
+
 import { cn } from '@/lib/cn';
 import { narrowPlace } from './layout';
 import { ARMS, HAIR, lookOf, type Look, type Tone } from './looks';
@@ -17,8 +19,10 @@ import {
    Filled in means the interactive version. Outline only means the static
    version, or no difference, like the letters of the title.
 
-   Drawn on the server and passed to the client pieces as children, so the
-   drawings stay out of the client bundle. crowd.ts finds its way around the
+   A client file, though nothing in it listens or moves: drawn on the server
+   only, all 24 people came down twice, once as HTML and once as React's copy of
+   it, which doubled the page. Now the copy is just each person's number.
+   crowd.ts finds its way around the
    side view by class: l1 and l2 are the legs, a1 and a2 the arms (1 is nearer),
    with s for a sleeve, f for a foot and h for a hand; `up` is the body from the
    hip and `bob` all of it. The names are short because there are thousands of

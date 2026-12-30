@@ -10,8 +10,8 @@ import {
 } from 'react';
 import { usePathname } from 'next/navigation';
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { prefersReducedMotion } from '@/lib/motion';
+import { playOnce } from './playOnce';
 
 // useLayoutEffect warns on the server; fall back to useEffect there (mirrors the
 // other case-study clients — ScrollExpandCover, ScrollRevealWords).
@@ -60,9 +60,10 @@ interface WhisperTextProps {
   /** Initial offset each word eases in from. */
   x?: number;
   y?: number;
-  /** ScrollTrigger `start` — when the reveal fires. */
-  triggerStart?: string;
 }
+
+/** Plays once the top of the block is 80% of the way down the screen. */
+const LINE = 0.8;
 
 /**
  * Word-by-word "whisper" reveal for the LA History broadsheet's large statement
@@ -84,7 +85,6 @@ export function WhisperText({
   duration = 0.7,
   x = 0,
   y = 14,
-  triggerStart = 'top 80%',
 }: WhisperTextProps) {
   const ref = useRef<HTMLElement | null>(null);
   const pathname = usePathname();
@@ -93,23 +93,27 @@ export function WhisperText({
     const el = ref.current;
     if (!el || prefersReducedMotion()) return;
 
-    gsap.registerPlugin(ScrollTrigger);
-    const ctx = gsap.context(() => {
-      const targets = gsap.utils.toArray<HTMLElement>('[data-word]');
-      gsap.set(targets, { opacity: 0, x, y });
-      gsap.to(targets, {
-        scrollTrigger: { trigger: el, start: triggerStart, once: true },
-        opacity: 1,
-        x: 0,
-        y: 0,
-        duration,
-        ease: 'power2.out',
-        stagger: delay / 1000,
-      });
-    }, el);
+    const targets = [...el.querySelectorAll<HTMLElement>('[data-word]')];
+    for (const target of targets) {
+      target.style.opacity = '0';
+      target.style.transform = `translate(${x}px, ${y}px)`;
+    }
 
-    return () => ctx.revert();
-  }, [pathname, text, emphasis, delay, duration, x, y, triggerStart]);
+    let tween: gsap.core.Tween | undefined;
+    const stop = playOnce(el, { line: LINE, share: 0 }, () => {
+      tween = gsap.fromTo(
+        targets,
+        { opacity: 0, x, y },
+        { opacity: 1, x: 0, y: 0, duration, ease: 'power2.out', stagger: delay / 1000 },
+      );
+    });
+
+    return () => {
+      stop();
+      tween?.kill();
+      for (const target of targets) target.removeAttribute('style');
+    };
+  }, [pathname, text, emphasis, delay, duration, x, y]);
 
   const Tag = (as ?? 'div') as ElementType;
   // Honor explicit hard breaks (`\n`) — each line keeps whispering in sequence;

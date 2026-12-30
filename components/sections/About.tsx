@@ -17,13 +17,13 @@ import { AboutTerminal } from './about/AboutTerminal';
 export function About() {
   // In-view toggle drives the scanline-sweep entrance. `useInView` is a plain
   // IntersectionObserver wrapper (unaffected by MotionConfig); the actual motion
-  // lives in CSS, gated by prefers-reduced-motion in globals.css.
+  // lives in CSS, gated by prefers-reduced-motion in home.css.
   //
   // The trigger watches a sentinel pinned at 40% down the section (not the
   // content top), so the sweep — and the bright scan-bar that rides it — stays
   // hidden until you've scrolled ~40% into the section, rather than igniting the
   // moment About peeks in at the bottom edge. The scan-bar's idle visibility is
-  // separately suppressed in globals.css (opacity 0 until `.is-on`).
+  // separately suppressed in home.css (opacity 0 until `.is-on`).
   const sentinelRef = useRef<HTMLDivElement>(null);
   const inView = useInView(sentinelRef, { once: true });
 
@@ -53,7 +53,7 @@ export function About() {
         {/* `.is-on` (added once the section scrolls into view) drives the
             scanline sweep: a bright accent bar sweeps down the terminal and the
             content develops in its wake, then the comment + HUD portrait fade
-            in. All choreography is in CSS (globals.css), scoped under
+            in. All choreography is in CSS (home.css), scoped under
             .about-terminal and gated on prefers-reduced-motion: no-preference. */}
         <div className={cn('about-reveal', inView && 'is-on')}>
           <div className="tm-comment">

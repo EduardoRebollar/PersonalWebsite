@@ -33,12 +33,14 @@ import { useSceneStore } from '@/stores/useSceneStore';
  * Reduced-motion users get nothing (matches the per-section behaviour, where
  * StarsBackground / ShootingStars each returned null). The field is always in
  * the viewport, so unlike the old per-section mounts it needs no offscreen
- * pause — there is only one loop and it is always on screen.
+ * pause — there is only one loop and it is always on screen. It isn't drawn
+ * until the splash starts to fade (`pageVisible`), since nobody could see it.
  */
 export function PageStarfield() {
   const reducedMotion = useSceneStore((s) => s.reducedMotion);
+  const pageVisible = useSceneStore((s) => s.pageVisible);
 
-  if (reducedMotion) return null;
+  if (reducedMotion || !pageVisible) return null;
 
   return (
     <div

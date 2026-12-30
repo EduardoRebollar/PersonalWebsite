@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from 'next';
 import { fontClassNames } from './fonts';
-import { Providers } from './providers';
+import { DeviceDetector } from '@/components/a11y/DeviceDetector';
 import { Nav } from '@/components/ui/nav/Nav';
 import { Footer } from '@/components/ui/primitives/Footer';
+import { SPLASH_SCRIPT } from '@/components/ui/backgrounds/SplashCover';
 import { RouteTransition } from '@/components/ui/RouteTransition';
 import { SkipToContent } from '@/components/a11y/SkipToContent';
 import { site } from '@/content/data/site';
@@ -64,6 +65,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={fontClassNames} suppressHydrationWarning>
       <head>
+        {/* Puts the homepage's splash up before the first paint (SplashCover.tsx). */}
+        <script dangerouslySetInnerHTML={{ __html: SPLASH_SCRIPT }} />
         <noscript>
           <style>{`
             [style*="opacity:0;"], [style*="opacity: 0;"],
@@ -75,7 +78,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             .lah-cs-progress { display: none !important; }
             /* The bar normally gets its background once the page has scrolled. */
             header.fixed { background: color-mix(in srgb, var(--color-base) 88%, transparent); }
-            /* Homepage pieces that globals.css hides until a script reveals them. */
+            /* Homepage pieces that home.css hides until a script reveals them. */
             .hero-role-space { visibility: visible !important; }
             .about-reveal .tm-panel::before, .about-reveal .tm-panel::after { content: none !important; }
             .tm-comment, .about-side, .tm-char,
@@ -93,15 +96,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </noscript>
       </head>
       <body className="font-sans" suppressHydrationWarning>
-        <Providers>
-          <SkipToContent />
-          <Nav />
-          <main id="content" className="relative z-10">
-            {children}
-          </main>
-          <Footer />
-          <RouteTransition />
-        </Providers>
+        <DeviceDetector />
+        <SkipToContent />
+        <Nav />
+        <main id="content" className="relative z-10">
+          {children}
+        </main>
+        <Footer />
+        <RouteTransition />
         <SpeedInsights />
         <Analytics />
       </body>

@@ -1,17 +1,10 @@
 'use client';
 
-import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
-import {
-  AnimatePresence,
-  MotionValue,
-  motion,
-  useMotionValue,
-  useSpring,
-  useTransform,
-} from 'motion/react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { cn } from '@/lib/cn';
 import { useSceneStore } from '@/stores/useSceneStore';
+import { DOCK_REST, DockEngine } from './dockEngine';
+import { IntentLink } from './IntentLink';
 
 /** How long a tapped icon's label stays up. */
 const TAP_LABEL_MS = 1200;
@@ -39,6 +32,9 @@ export interface DockItem {
  *   - reducedMotion: skip mouseMove → icons stay at base size, still clickable.
  *   - Touch: no magnification (a tap would leave it stuck); a tap shows the
  *     label for a moment instead of on hover.
+ *   - No `motion`: the header is on every page, and the library was a sixth of
+ *     the script on the ones that don't animate with it. The same spring lives
+ *     in dockEngine.ts, and the label fades in CSS.
  */
 export function FloatingDock({
   items,
@@ -50,64 +46,40 @@ export function FloatingDock({
   className?: string;
 }) {
   const reducedMotion = useSceneStore((s) => s.reducedMotion);
-  const mouseX = useMotionValue(Infinity);
+  const [engine] = useState(() => new DockEngine());
+  const rowRef = useRef<HTMLDivElement>(null);
+  useEffect(() => (rowRef.current ? engine.attach(rowRef.current) : undefined), [engine]);
 
   return (
-    <motion.div
+    <div
+      ref={rowRef}
       onPointerMove={
         reducedMotion
           ? undefined
           : (e) => {
-              if (e.pointerType !== 'touch') mouseX.set(e.pageX);
+              if (e.pointerType !== 'touch') engine.point(e.clientX);
             }
       }
-      onPointerLeave={() => mouseX.set(Infinity)}
+      onPointerLeave={() => engine.point(Infinity)}
       className={cn('mx-auto hidden h-14 items-center gap-6 md:flex', className)}
     >
       {items.map((item) => (
-        <IconContainer
-          key={item.title}
-          mouseX={mouseX}
-          isActive={activeHref === item.href}
-          {...item}
-        />
+        <DockIcon key={item.title} isActive={activeHref === item.href} {...item} />
       ))}
-    </motion.div>
+    </div>
   );
 }
 
-function IconContainer({
-  mouseX,
-  title,
-  icon,
-  href,
-  onClick,
-  isActive,
-}: DockItem & { mouseX: MotionValue; isActive: boolean }) {
-  const ref = useRef<HTMLDivElement>(null);
+// One object, so React never writes the size again after the engine has.
+const AT_REST = { '--dock-size': `${DOCK_REST}px` } as CSSProperties;
 
-  const distance = useTransform(mouseX, (val) => {
-    const bounds = ref.current?.getBoundingClientRect() ?? { x: 0, width: 0 };
-    return val - bounds.x - bounds.width / 2;
-  });
-
-  const widthTransform = useTransform(distance, [-150, 0, 150], [36, 56, 36]);
-  const heightTransform = useTransform(distance, [-150, 0, 150], [36, 56, 36]);
-  const widthIconTransform = useTransform(distance, [-150, 0, 150], [18, 28, 18]);
-  const heightIconTransform = useTransform(distance, [-150, 0, 150], [18, 28, 18]);
-
-  const spring = { mass: 0.1, stiffness: 150, damping: 12 };
-  const width = useSpring(widthTransform, spring);
-  const height = useSpring(heightTransform, spring);
-  const widthIcon = useSpring(widthIconTransform, spring);
-  const heightIcon = useSpring(heightIconTransform, spring);
-
+function DockIcon({ title, icon, href, onClick, isActive }: DockItem & { isActive: boolean }) {
   const [hovered, setHovered] = useState(false);
   const hideTimer = useRef<number>(0);
   useEffect(() => () => window.clearTimeout(hideTimer.current), []);
 
   return (
-    <Link
+    <IntentLink
       href={href}
       aria-label={title}
       onClick={onClick}
@@ -126,35 +98,29 @@ function IconContainer({
         }
       }}
     >
-      <motion.div
-        ref={ref}
-        style={{ width, height }}
+      <div
+        data-dock-icon
+        style={AT_REST}
         className={cn(
-          'relative flex aspect-square items-center justify-center rounded-full border bg-base/60 transition-[color,border-color,box-shadow] duration-200',
+          'relative flex aspect-square size-(--dock-size) items-center justify-center rounded-full border bg-base/60 transition-[color,border-color,box-shadow] duration-200',
           isActive
             ? 'border-accent/60 text-accent shadow-[0_0_12px_-2px_var(--color-accent)]'
             : 'border-hairline text-fg-mute hover:border-accent/60 hover:text-fg hover:shadow-[0_0_14px_-2px_var(--color-accent),0_0_28px_-8px_var(--color-accent)]',
         )}
       >
-        <AnimatePresence>
-          {hovered && (
-            <motion.div
-              initial={{ opacity: 0, y: -4, x: '-50%' }}
-              animate={{ opacity: 1, y: 0, x: '-50%' }}
-              exit={{ opacity: 0, y: -2, x: '-50%' }}
-              className="pointer-events-none absolute -bottom-9 left-1/2 w-fit rounded-md border border-accent/40 bg-base/95 px-2 py-1 font-mono text-[10px] tracking-[0.16em] whitespace-pre text-fg uppercase backdrop-blur-md"
-            >
-              {title}
-            </motion.div>
+        <div
+          aria-hidden="true"
+          className={cn(
+            'pointer-events-none absolute -bottom-9 left-1/2 w-fit -translate-x-1/2 rounded-md border border-accent/40 bg-base/95 px-2 py-1 font-mono text-[10px] tracking-[0.16em] whitespace-pre text-fg uppercase backdrop-blur-md transition-[opacity,translate,visibility] duration-300',
+            hovered ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-1 opacity-0',
           )}
-        </AnimatePresence>
-        <motion.div
-          style={{ width: widthIcon, height: heightIcon }}
-          className="flex items-center justify-center"
         >
+          {title}
+        </div>
+        <div className="flex size-[calc(var(--dock-size)/2)] items-center justify-center">
           {icon}
-        </motion.div>
-      </motion.div>
-    </Link>
+        </div>
+      </div>
+    </IntentLink>
   );
 }

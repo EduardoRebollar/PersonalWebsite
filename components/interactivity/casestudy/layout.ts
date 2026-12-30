@@ -16,15 +16,36 @@ export type Layout = 'wide' | 'narrow';
 
 export const LAYOUTS: readonly Layout[] = ['wide', 'narrow'];
 
-/** The layout on show, for anything inside a piece that has two. */
-export const layoutOf = (el: Element): Layout =>
+const readLayout = (el: Element): Layout =>
   getComputedStyle(el).getPropertyValue('--layout').trim() === 'narrow' ? 'narrow' : 'wide';
+
+/** The plans an engine takes over while the page starts up. */
+const PLANS = '.bp-study-plan, .bp-measure-plan, .bp-verdict-plan';
+
+let readTogether: Map<Element, Layout> | null = null;
+
+/**
+ * The layout on show, for an engine that's starting. The first one to ask gets
+ * the answer for every plan: each engine rewrites a whole crowd as it starts,
+ * so a second look would make the browser restyle the page there and then.
+ */
+export function layoutOf(el: Element): Layout {
+  if (!readTogether) {
+    readTogether = new Map([...document.querySelectorAll(PLANS)].map((plan) => [plan, readLayout(plan)]));
+    // They all start in the same task, and this runs once it's over.
+    queueMicrotask(() => {
+      readTogether = null;
+    });
+  }
+  const plan = el.closest(PLANS);
+  return (plan && readTogether.get(plan)) ?? readLayout(el);
+}
 
 /** Tells `onLayout` which layout is on show, soon after the call and again whenever it changes. */
 export function watchLayout(el: Element, onLayout: (layout: Layout) => void): () => void {
   let now: Layout | null = null;
   const observer = new ResizeObserver(() => {
-    const next = layoutOf(el);
+    const next = readLayout(el);
     if (next === now) return;
     now = next;
     onLayout(next);

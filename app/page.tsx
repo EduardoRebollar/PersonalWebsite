@@ -8,11 +8,13 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { PauseOffscreen } from '@/components/ui/backgrounds/PauseOffscreen';
 import { SpiralSplash } from '@/components/ui/backgrounds/SpiralSplash';
 import { PageStarfield } from '@/components/ui/backgrounds/PageStarfield';
+import { MotionPreference } from '@/components/a11y/MotionPreference';
 import { personSchema } from '@/lib/seo';
+import './home.css';
 
 export default function HomePage() {
   return (
-    <>
+    <MotionPreference>
       <SpiralSplash />
       <PageStarfield />
       <PauseOffscreen />
@@ -23,6 +25,6 @@ export default function HomePage() {
       <Skills />
       <Projects />
       <Contact />
-    </>
+    </MotionPreference>
   );
 }

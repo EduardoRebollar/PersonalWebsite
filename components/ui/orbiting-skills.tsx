@@ -938,9 +938,8 @@ export function OrbitingSkills({
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
-    const update = () => setContainerSize(el.clientWidth);
-    update();
-    const ro = new ResizeObserver(update);
+    // It also reports the first size, once the page has been laid out.
+    const ro = new ResizeObserver(() => setContainerSize(el.clientWidth));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);

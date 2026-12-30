@@ -7,14 +7,35 @@
 //
 // Rendered via portal into <body> so it escapes the `main` element's
 // `relative z-10` stacking context — otherwise the Nav (fixed z-50) would
-// paint on top of the splash.
+// paint on top of the splash. Until this component can run, the page shows
+// <SplashCover>, which is part of the server's HTML.
 
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { RippleButton } from '../cta/RippleButton';
 import { Spotlight } from '../three/Spotlight';
+import {
+  ENTER_PLACE,
+  ENTER_ROOM,
+  ENTER_TEXT,
+  SplashCover,
+  coverShowsEnter,
+  coverWasLifted,
+  removeCover,
+} from './SplashCover';
 import { WarpTransition } from './WarpTransition';
 import { useSceneStore } from '@/stores/useSceneStore';
+
+// useLayoutEffect warns on the server; fall back to useEffect there.
+const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 const SpiralAnimation = lazy(() =>
   import('./spiral-animation').then((m) => ({ default: m.SpiralAnimation })),
@@ -37,19 +58,23 @@ export function SpiralSplash() {
   //      This is the reliable signal: the hash isn't dependably populated at
   //      the instant a fresh SpiralSplash mounts mid client-side navigation.
   //   2. URL hash — fallback for a hard/deep load straight to /#section.
+  //   3. The cover was up so long that the visitor was let through.
   // Reading `window`/the store here is safe despite SSR: the component renders
-  // null until `hydrated`, so the server (window undefined → false) and the
-  // client's first render agree on the output regardless.
+  // the cover until `stage` changes, so the server (window undefined → false) and
+  // the client's first render agree on the output regardless.
   const [skipIntro] = useState(() => {
     if (typeof window === 'undefined') return false;
     return (
-      useSceneStore.getState().splashDismissed || window.location.hash.length > 1
+      useSceneStore.getState().splashDismissed ||
+      window.location.hash.length > 1 ||
+      coverWasLifted()
     );
   });
-  const [hydrated, setHydrated] = useState(false);
-  const [mounted, setMounted] = useState(true);
+  const [stage, setStage] = useState<'cover' | 'overlay' | 'gone'>('cover');
   const [visible, setVisible] = useState(true);
-  const [enterVisible, setEnterVisible] = useState(false);
+  const [enterVisible, setEnterVisible] = useState(
+    () => typeof window !== 'undefined' && coverShowsEnter(),
+  );
   // Two-step intro exit for capable/motion-OK users: `exploding` (the spiral
   // loses its shape and bursts outward off-screen) → `warping` (the hyperspace
   // starfield streams behind before the overlay fades). Reduced-motion users
@@ -57,9 +82,9 @@ export function SpiralSplash() {
   const [exploding, setExploding] = useState(false);
   const [warping, setWarping] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const showPage = useSceneStore((s) => s.showPage);
   const dismissSplash = useSceneStore((s) => s.dismissSplash);
   const reducedMotion = useSceneStore((s) => s.reducedMotion);
-  const initialized = useSceneStore((s) => s.initialized);
 
   // Instant reveal (reduced-motion / pre-init path): fade the overlay AND start
   // the hero cascade together — there's no warp to crossfade against, and the
@@ -77,8 +102,9 @@ export function SpiralSplash() {
   // if the overlay has unmounted by then — and the Hero still needs the flag.
   const revealAfterWarp = useCallback(() => {
     setVisible(false);
+    showPage();
     window.setTimeout(dismissSplash, HERO_CASCADE_DELAY);
-  }, [dismissSplash]);
+  }, [showPage, dismissSplash]);
 
   // Mounts the warp behind the spiral. Fired partway through the burst by the
   // overlap timer below (not at the burst's end) so the two motions blend;
@@ -91,12 +117,13 @@ export function SpiralSplash() {
   // → warp → reveal). Repeat triggers once bursting has started are no-ops.
   const dismiss = useCallback(() => {
     if (exploding) return;
-    if (!initialized || reducedMotion) {
+    const motion = useSceneStore.getState();
+    if (!motion.initialized || motion.reducedMotion) {
       reveal();
       return;
     }
     setExploding(true);
-  }, [exploding, initialized, reducedMotion, reveal]);
+  }, [exploding, reveal]);
 
   // Overlap the warp into the tail of the ~0.8s spiral burst: bring it up
   // partway through (~0.45s) so the hyperspace streaks are already streaming
@@ -117,14 +144,18 @@ export function SpiralSplash() {
     // When skipping (cross-page jump to /#section), reveal the page so the Hero
     // and its sections show immediately under the scroll target. dismissSplash
     // is a store action, so this is a no-op on the overlay's own lifecycle.
-    if (skipIntro) {
-      dismissSplash();
-      return;
-    }
+    if (skipIntro) dismissSplash();
     // Flip the SSR/client boundary so createPortal only runs after hydration.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setHydrated(true);
+    setStage(skipIntro ? 'gone' : 'overlay');
   }, [skipIntro, dismissSplash]);
+
+  // The overlay is in place (or not needed), so take the cover away in the same
+  // frame. An Enter pressed while the page was still loading counts now.
+  useIsoLayoutEffect(() => {
+    if (stage === 'cover') return;
+    if (removeCover() && stage === 'overlay') window.setTimeout(dismiss, 0);
+  }, [stage]);
 
   // Lock body scroll only while the overlay is visible. Tied to `visible` (not
   // unmount) so reduced-motion users — whose global CSS clamps transitions to
@@ -144,7 +175,7 @@ export function SpiralSplash() {
   // it never cuts the (now-longer) crossfade short.
   useEffect(() => {
     if (visible) return;
-    const t = window.setTimeout(() => setMounted(false), 1800);
+    const t = window.setTimeout(() => setStage('gone'), 1800);
     return () => window.clearTimeout(t);
   }, [visible]);
 
@@ -168,7 +199,8 @@ export function SpiralSplash() {
     return () => window.removeEventListener('keydown', onKey);
   }, [visible, dismiss, skipIntro]);
 
-  if (skipIntro || !hydrated || !mounted) return null;
+  if (stage === 'gone') return null;
+  if (stage === 'cover') return <SplashCover />;
 
   const overlay = (
     <div
@@ -177,7 +209,7 @@ export function SpiralSplash() {
       aria-label="Welcome"
       onTransitionEnd={(e) => {
         if (e.target !== e.currentTarget) return;
-        if (!visible) setMounted(false);
+        if (!visible) setStage('gone');
       }}
       className={`fixed inset-0 z-[100] touch-pinch-zoom overflow-hidden overscroll-contain bg-black transition-opacity duration-[1600ms] ease-out ${
         visible ? 'opacity-100' : 'pointer-events-none opacity-0'
@@ -230,7 +262,7 @@ export function SpiralSplash() {
              so its translate doesn't clobber the outer's centering transform.
           3. Inner: Spotlight host (Spotlight mutates parent.style.position
              to relative + overflow:hidden, which would break #1 if applied there). */}
-      <div className="absolute top-[calc(50%+1rem)] left-1/2 z-20 -translate-x-1/2 -translate-y-1/2">
+      <div className={`z-20 ${ENTER_PLACE}`}>
         <div
           className={`transition-all ease-out ${
             exploding
@@ -240,14 +272,14 @@ export function SpiralSplash() {
                 : 'translate-y-4 opacity-0 duration-[800ms]'
           }`}
         >
-          <div className="relative rounded-full px-16 py-10">
+          <div className={ENTER_ROOM}>
             <Spotlight size={260} className="from-white/70 via-white/30 to-white/0" />
             <RippleButton
               ref={buttonRef}
               onClick={dismiss}
               aria-label="Enter site"
               rippleColor="rgba(255, 255, 255, 0.5)"
-              className={`z-10 text-2xl font-extralight max-xl:-my-1.5 max-xl:py-1.5 tracking-[0.2em] text-white uppercase transition-all duration-700 hover:tracking-[0.4em] focus-visible:tracking-[0.3em] focus-visible:outline-none ${
+              className={`z-10 ${ENTER_TEXT} transition-all duration-700 hover:tracking-[0.4em] focus-visible:tracking-[0.3em] focus-visible:outline-none ${
                 exploding ? '' : 'animate-pulse'
               }`}
             >

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { cn } from '@/lib/cn';
 import { useSceneStore } from '@/stores/useSceneStore';
 import { useInViewport } from '@/lib/useInViewport';
@@ -21,17 +21,9 @@ import { useInViewport } from '@/lib/useInViewport';
  *   original purple/blue.
  * - Positions use viewport coords; the parent wrapper clips with overflow-hidden,
  *   so streaks read as crossing whatever part of the section is on screen.
+ * - The streak is one <rect> moved straight in the DOM. The original kept it in
+ *   React state, which re-rendered the component on every frame.
  */
-
-interface ShootingStar {
-  id: number;
-  x: number;
-  y: number;
-  angle: number;
-  scale: number;
-  speed: number;
-  distance: number;
-}
 
 interface ShootingStarsProps {
   minSpeed?: number;
@@ -75,88 +67,75 @@ export const ShootingStars: React.FC<ShootingStarsProps> = ({
   className,
 }) => {
   const reducedMotion = useSceneStore((s) => s.reducedMotion);
-  const [star, setStar] = useState<ShootingStar | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
-  // Pause spawning + travel while this section is offscreen — Skills layers
-  // three of these, and they're also stacked into Hero/About/Contact.
+  const streakRef = useRef<SVGRectElement>(null);
+  // Pause spawning + travel while offscreen.
   const inView = useInViewport(svgRef);
   // Unique per instance so multiple <ShootingStars> don't share one gradient id.
   const gradientId = React.useId();
 
   useEffect(() => {
-    if (reducedMotion || !inView) return;
+    const streak = streakRef.current;
+    if (reducedMotion || !inView || !streak) return;
 
-    let timeoutId: ReturnType<typeof setTimeout>;
+    let timer = 0;
+    let frame = 0;
 
-    const createStar = () => {
-      const { x, y, angle } = getRandomStartPoint();
-      setStar({
-        id: Date.now(),
-        x,
-        y,
-        angle,
-        scale: 1,
-        speed: Math.random() * (maxSpeed - minSpeed) + minSpeed,
-        distance: 0,
-      });
+    const launch = () => {
+      cancelAnimationFrame(frame);
+      const { x: startX, y: startY, angle } = getRandomStartPoint();
+      const maxX = window.innerWidth + 20;
+      const maxY = window.innerHeight + 20;
+      const speed = Math.random() * (maxSpeed - minSpeed) + minSpeed;
+      const stepX = Math.cos((angle * Math.PI) / 180);
+      const stepY = Math.sin((angle * Math.PI) / 180);
+      let distance = 0;
 
-      const randomDelay = Math.random() * (maxDelay - minDelay) + minDelay;
-      timeoutId = setTimeout(createStar, randomDelay);
-    };
-
-    createStar();
-
-    return () => clearTimeout(timeoutId);
-  }, [minSpeed, maxSpeed, minDelay, maxDelay, reducedMotion, inView]);
-
-  useEffect(() => {
-    if (reducedMotion || !inView || !star) return;
-
-    const moveStar = () => {
-      setStar((prev) => {
-        if (!prev) return null;
-        const newX = prev.x + prev.speed * Math.cos((prev.angle * Math.PI) / 180);
-        const newY = prev.y + prev.speed * Math.sin((prev.angle * Math.PI) / 180);
-        const newDistance = prev.distance + prev.speed;
-        if (
-          newX < -20 ||
-          newX > window.innerWidth + 20 ||
-          newY < -20 ||
-          newY > window.innerHeight + 20
-        ) {
-          return null;
+      const draw = () => {
+        const x = startX + stepX * distance;
+        const y = startY + stepY * distance;
+        if (x < -20 || x > maxX || y < -20 || y > maxY) {
+          streak.style.display = 'none';
+          return;
         }
-        return {
-          ...prev,
-          x: newX,
-          y: newY,
-          distance: newDistance,
-          scale: 1 + newDistance / 100,
-        };
-      });
+        // The trail lengthens as the star travels.
+        const width = starWidth * (1 + distance / 100);
+        streak.setAttribute('x', String(x));
+        streak.setAttribute('y', String(y));
+        streak.setAttribute('width', String(width));
+        streak.setAttribute(
+          'transform',
+          `rotate(${angle}, ${x + width / 2}, ${y + starHeight / 2})`,
+        );
+        streak.style.display = '';
+        distance += speed;
+        frame = requestAnimationFrame(draw);
+      };
+      draw();
+
+      timer = window.setTimeout(launch, Math.random() * (maxDelay - minDelay) + minDelay);
     };
 
-    const animationFrame = requestAnimationFrame(moveStar);
-    return () => cancelAnimationFrame(animationFrame);
-  }, [star, reducedMotion, inView]);
+    // A random first wait, so the three instances don't all set off together.
+    timer = window.setTimeout(launch, Math.random() * maxDelay);
+
+    return () => {
+      window.clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      streak.style.display = 'none';
+    };
+  }, [minSpeed, maxSpeed, minDelay, maxDelay, starWidth, starHeight, reducedMotion, inView]);
 
   if (reducedMotion) return null;
 
   return (
     <svg ref={svgRef} className={cn('absolute inset-0 h-full w-full', className)}>
-      {star && (
-        <rect
-          key={star.id}
-          x={star.x}
-          y={star.y}
-          width={starWidth * star.scale}
-          height={starHeight}
-          fill={`url(#${gradientId})`}
-          transform={`rotate(${star.angle}, ${star.x + (starWidth * star.scale) / 2}, ${
-            star.y + starHeight / 2
-          })`}
-        />
-      )}
+      <rect
+        ref={streakRef}
+        height={starHeight}
+        fill={`url(#${gradientId})`}
+        style={{ display: 'none' }}
+      />
       <defs>
         <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor={trailColor} stopOpacity={0} />

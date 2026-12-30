@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { IntentLink } from '@/components/ui/nav/IntentLink';
 import { cn } from '@/lib/cn';
 import { useGameLayout } from '@/lib/laHistory/layout';
 import { useLaHistoryStore } from '@/stores/useLaHistoryStore';
@@ -61,13 +61,13 @@ export function Navbar({
 
       <div className="navbar-divider" />
 
-      <Link
+      <IntentLink
         href="/work/la-history"
         className="navbar-link"
         aria-label="Back to LA History case study"
       >
         ← Case study
-      </Link>
+      </IntentLink>
 
       <div className="navbar-spacer" />
 

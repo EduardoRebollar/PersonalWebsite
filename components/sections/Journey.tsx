@@ -28,6 +28,7 @@ type JourneyItem =
 // tiebreak puts them first among entries that share a start month.
 const PRESENT_KEY = '9999-99';
 const endKey = (end: string): string => (end === 'present' ? PRESENT_KEY : end);
+const compare = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
 const journeyItems: JourneyItem[] = [
   ...education.map((e): JourneyItem => ({ kind: 'education', ...e })),
@@ -36,9 +37,7 @@ const journeyItems: JourneyItem[] = [
   // most recent first; same start → earlier end first, so a completed stint
   // (e.g. the STEAM:CODERS internship) surfaces above a long/ongoing entry
   // that shares its start month (e.g. starting at Occidental).
-  a.start !== b.start
-    ? b.start.localeCompare(a.start)
-    : endKey(a.end).localeCompare(endKey(b.end)),
+  a.start !== b.start ? compare(b.start, a.start) : compare(endKey(a.end), endKey(b.end)),
 );
 
 function formatYearRange(start: string, end: string | 'present'): string {
@@ -46,13 +45,12 @@ function formatYearRange(start: string, end: string | 'present'): string {
   return `${start.slice(0, 4)} — ${endYear}`;
 }
 
+const monthFormat = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric' });
+
 function formatMonthRange(start: string, end: string | 'present'): string {
   const fmt = (iso: string) => {
     const [year, month] = iso.split('-');
-    return new Date(Number(year), Number(month) - 1).toLocaleString('en-US', {
-      month: 'short',
-      year: 'numeric',
-    });
+    return monthFormat.format(new Date(Number(year), Number(month) - 1));
   };
   return `${fmt(start)} — ${end === 'present' ? 'Present' : fmt(end)}`;
 }
@@ -227,7 +225,7 @@ function JourneyCard({ item }: { item: JourneyItem }) {
 
   return (
     // Entrance is CSS-driven: the timeline row toggles `.is-on`, and the `.jr-*`
-    // choreography in globals.css fades + cascades the card in (waypoint
+    // choreography in home.css fades + cascades the card in (waypoint
     // ignition). The card layer animates opacity only — never transform/clip —
     // so the hover lift + shadow below stay intact and the one-time `.jr-sweep`
     // light band can pass across without an animation-fill-mode locking it.

@@ -1,12 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { AnimatePresence, motion } from 'motion/react';
 import { Code2, FolderGit2, Mail, Milestone, User } from 'lucide-react';
 import { Container } from '../primitives/Container';
 import { FloatingDock, type DockItem } from './FloatingDock';
+import { IntentLink } from './IntentLink';
 import { RippleButton } from '../cta/RippleButton';
 import { navLinks, site } from '@/content/data/site';
 import { cn } from '@/lib/cn';
@@ -236,7 +235,7 @@ export function Nav() {
       )}
     >
       <Container as="nav" className="flex h-16 items-center justify-between">
-        <Link
+        <IntentLink
           href={isHome ? '#hero' : '/'}
           aria-label={`${site.initials} — ${site.name}, home`}
           className="relative font-display text-2xl leading-none tracking-tight text-fg transition-colors before:absolute before:-inset-x-3 before:-inset-y-2.5 before:content-[''] hover:text-accent"
@@ -246,7 +245,7 @@ export function Nav() {
           }}
         >
           {site.initials}
-        </Link>
+        </IntentLink>
 
         <FloatingDock items={dockItems} activeHref={activeHref} />
 
@@ -277,48 +276,48 @@ export function Nav() {
         </div>
       </Container>
 
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            ref={mobileNavRef}
-            id="mobile-nav"
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
-            className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-hairline bg-base/80 backdrop-blur-md md:hidden"
-          >
-            <Container className="py-4">
-              <ul className="flex flex-col">
-                {navLinks.map((link) => (
-                  <li key={link.href}>
-                    <Link
-                      href={isHome ? link.href : `/${link.href}`}
-                      onClick={(e) => {
-                        // Off the homepage, let Next navigate to /#section and
-                        // mark the splash dismissed so it won't replay on
-                        // arrival; only intercept for in-page scrolling at home.
-                        if (isHome) {
-                          if (link.href === '#contact') scrollToBottom(e);
-                          else if (link.href === '#work') scrollToWorkControls(e);
-                          else if (link.href === '#skills') scrollToSkills(e);
-                          else scrollToSection(e);
-                        } else {
-                          dismissSplash();
-                        }
-                        setOpen(false);
-                      }}
-                      className="block py-3.5 font-mono text-[12px] tracking-wider text-fg-mute uppercase transition-colors hover:text-fg focus-visible:text-fg active:text-fg"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </Container>
-          </motion.div>
+      {/* Always in the page, so it can fade out as well as in; `display` waits for
+          the fade (older browsers just show and hide it). */}
+      <div
+        ref={mobileNavRef}
+        id="mobile-nav"
+        className={cn(
+          'max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-hairline bg-base/80 backdrop-blur-md md:hidden',
+          'transition-[opacity,translate,display] transition-discrete duration-200 ease-[cubic-bezier(0.25,0.46,0.45,0.94)]',
+          open
+            ? 'block translate-y-0 opacity-100 starting:-translate-y-2 starting:opacity-0'
+            : 'hidden -translate-y-2 opacity-0',
         )}
-      </AnimatePresence>
+      >
+        <Container className="py-4">
+          <ul className="flex flex-col">
+            {navLinks.map((link) => (
+              <li key={link.href}>
+                <IntentLink
+                  href={isHome ? link.href : `/${link.href}`}
+                  onClick={(e) => {
+                    // Off the homepage, let Next navigate to /#section and
+                    // mark the splash dismissed so it won't replay on
+                    // arrival; only intercept for in-page scrolling at home.
+                    if (isHome) {
+                      if (link.href === '#contact') scrollToBottom(e);
+                      else if (link.href === '#work') scrollToWorkControls(e);
+                      else if (link.href === '#skills') scrollToSkills(e);
+                      else scrollToSection(e);
+                    } else {
+                      dismissSplash();
+                    }
+                    setOpen(false);
+                  }}
+                  className="block py-3.5 font-mono text-[12px] tracking-wider text-fg-mute uppercase transition-colors hover:text-fg focus-visible:text-fg active:text-fg"
+                >
+                  {link.label}
+                </IntentLink>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </div>
     </header>
   );
 }

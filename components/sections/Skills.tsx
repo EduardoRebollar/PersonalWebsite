@@ -29,7 +29,7 @@ function OrbitGroup({
   reveal: boolean;
 }) {
   // `.sk-orbit` hosts the per-layer reveal: the label + ignition flare are CSS
-  // (globals.css, `.skills-reveal.is-on`), while the constellation itself (core,
+  // (home.css, `.skills-reveal.is-on`), while the constellation itself (core,
   // rings, nodes) fades in ring-by-ring from inside OrbitingSkills, driven by the
   // `reveal` (in-view) signal. The constellation is React-driven rather than CSS
   // because its core/nodes re-render every frame, which stalls CSS keyframes.
@@ -57,7 +57,7 @@ export function Skills() {
   const productivityGroups = skills.filter((g) => PRODUCTIVITY_LABELS.has(g.label));
 
   // In-view toggle drives the orbital-ignition entrance. `useInView` is a plain
-  // IntersectionObserver wrapper; the motion itself lives in globals.css under
+  // IntersectionObserver wrapper; the motion itself lives in home.css under
   // .skills-reveal, gated on prefers-reduced-motion. `-20%` bottom margin fires
   // the sequence once the section is genuinely scrolled into view.
   const revealRef = useRef<HTMLDivElement>(null);
@@ -75,7 +75,7 @@ export function Skills() {
         {/* `.is-on` (added once the section scrolls into view) drives the orbital
             ignition: the heading slides up, each constellation column scales in
             from its core with a radial glow flare (Technical, then Productivity),
-            and the coursework marquee fades up last. Choreography is in globals.css,
+            and the coursework marquee fades up last. Choreography is in home.css,
             scoped under .skills-reveal and gated on prefers-reduced-motion. */}
         <div ref={revealRef} className={cn('skills-reveal flex flex-col gap-3', inView && 'is-on')}>
           <div className="sk-head">

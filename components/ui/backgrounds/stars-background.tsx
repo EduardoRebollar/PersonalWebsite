@@ -93,8 +93,8 @@ export const StarsBackground: React.FC<StarsBackgroundProps> = ({
       setStars(generateStars(width, height));
     };
 
-    updateStars();
-
+    // The observer reports the canvas's size as soon as it starts watching, so
+    // it draws the first field too.
     const resizeObserver = new ResizeObserver(updateStars);
     resizeObserver.observe(canvas);
 
@@ -113,17 +113,18 @@ export const StarsBackground: React.FC<StarsBackgroundProps> = ({
 
     const render = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      stars.forEach((star) => {
+      ctx.fillStyle = '#fff';
+      const seconds = Date.now() * 0.001;
+      for (const star of stars) {
         ctx.beginPath();
         ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${star.opacity})`;
+        ctx.globalAlpha = star.opacity;
         ctx.fill();
 
         if (star.twinkleSpeed !== null) {
-          star.opacity =
-            0.15 + Math.abs(Math.sin((Date.now() * 0.001) / star.twinkleSpeed) * 0.85);
+          star.opacity = 0.15 + Math.abs(Math.sin(seconds / star.twinkleSpeed) * 0.85);
         }
-      });
+      }
 
       animationFrameId = requestAnimationFrame(render);
     };

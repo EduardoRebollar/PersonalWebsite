@@ -34,7 +34,7 @@ import type { Project } from '@/types/content';
  * highlights, tech tags, CTAs); a numbered index on the right lets the visitor
  * hover / click / filter / keyboard-navigate. Each build recolors the panel to
  * its own accent hue via inline --f-* / --i-* CSS vars. All styling lives under
- * `.work-featured` in globals.css; reduced motion is handled by the global
+ * `.work-featured` in home.css; reduced motion is handled by the global
  * @layer base clamp (the swap/hover transitions collapse to end-state).
  */
 
@@ -189,7 +189,7 @@ export function Projects() {
   const closeGame = useCallback(() => setGameOpen(false), []);
   // In-view toggle drives the "archive indexing" entrance — same scaffold as
   // Skills/Contact: `useInView` is a plain IntersectionObserver wrapper; the
-  // motion itself lives in globals.css under `.work-reveal.is-on`, gated on
+  // motion itself lives in home.css under `.work-reveal.is-on`, gated on
   // prefers-reduced-motion. The aggressive `-45%` bottom margin holds the
   // entrance back until the grid is scrolled well into view (deeper than the
   // other sections), so the slow develop/print plays in front of the visitor.
@@ -210,7 +210,7 @@ export function Projects() {
   const inView = useInView(revealRef, { once: true, margin: '0px 0px -45% 0px' });
   // Flips once the entrance's last beat (the index foot) finishes, switching
   // rows shown by a later filter change to a quick print-in instead of
-  // replaying the slow first-reveal stagger (see `.is-settled` in globals.css).
+  // replaying the slow first-reveal stagger (see `.is-settled` in home.css).
   const [settled, setSettled] = useState(false);
   // `sel` only falls through to undefined if the active filter matches nothing
   // (can't happen with the current data, but keeps the indexing type-safe).
@@ -242,7 +242,7 @@ export function Projects() {
         {/* `#work-controls`: the Hero "See work" CTA + nav "Work" button align
             this element's bottom edge to the viewport, framing the grid above.
             `.work-reveal` + `.is-on` (added once in view) drive the archive-indexing
-            entrance; the choreography lives in globals.css under `.work-reveal.is-on`. */}
+            entrance; the choreography lives in home.css under `.work-reveal.is-on`. */}
         <div
           id="work-controls"
           ref={revealRef}

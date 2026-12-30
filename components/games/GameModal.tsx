@@ -79,7 +79,7 @@ export function GameModal({ open, onClose }: { open: boolean; onClose: () => voi
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ duration: 0.3, ease: easing.outExpo }}
-            // `.pm-frame` (globals.css) bounds the width so everything fits.
+            // `.pm-frame` (home.css) bounds the width so everything fits.
             className="pm-frame w-full outline-none"
           >
             <Suspense

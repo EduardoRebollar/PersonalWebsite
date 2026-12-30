@@ -53,11 +53,9 @@ export const weeklyTickers = ['NVDA', 'TSLA', 'AAPL', 'GOOGL', 'MSFT'] as const;
 
 /** Weeks run Tuesday to Monday in the project's code. 0 → "April 10", 11 → "June 26". */
 export function weekLabel(week: number): string {
-  return new Date(Date.UTC(2023, 3, 10 + 7 * week)).toLocaleDateString('en-US', {
-    month: 'long',
-    day: 'numeric',
-    timeZone: 'UTC',
-  });
+  // Every record asks for its label as the page starts, and a phone is slow to set up a date formatter.
+  const monday = new Date(Date.UTC(2023, 3, 10 + 7 * week));
+  return `${['April', 'May', 'June'][monday.getUTCMonth() - 3]} ${monday.getUTCDate()}`;
 }
 
 /** "B9" for Tesla's ninth week. */

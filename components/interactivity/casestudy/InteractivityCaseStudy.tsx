@@ -1,5 +1,6 @@
 import '@/components/interactivity/styles/casestudy.css';
 import Link from 'next/link';
+import { IntentLink } from '@/components/ui/nav/IntentLink';
 import { links, page } from '@/content/data/interactivity/caseStudy';
 import { Background } from './Background';
 import { CaseStudyShell } from './CaseStudyShell';
@@ -38,9 +39,9 @@ export function InteractivityCaseStudy() {
       <div className="bp-ground" aria-hidden="true" />
       <div className="bp-undeveloped" aria-hidden="true" />
       <Garden />
-      <Link className="bp-back" href={links.work}>
+      <IntentLink className="bp-back" href={links.work}>
         {page.back}
-      </Link>
+      </IntentLink>
       <Background>
         {STROLLERS.map((k) => (
           <svg key={k} width="1" height="1">

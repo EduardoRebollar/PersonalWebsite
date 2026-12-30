@@ -57,8 +57,8 @@ function pickVideo(media: Props['media']): string {
  * releases the page into the article.
  *
  * The server draws the cover exactly as it looks before the first scroll, so
- * nothing moves when the script arrives. The video and the scroll hijack start
- * only when motion is allowed; for reduced motion the stylesheet turns the same
+ * nothing moves when the script arrives. The video (once the page has loaded) and
+ * the scroll hijack start only when motion is allowed; for reduced motion the stylesheet turns the same
  * markup into a plain framed still.
  */
 export function ScrollExpandCover({ media, title, kicker, scrollToExpand }: Props) {
@@ -99,7 +99,11 @@ export function ScrollExpandCover({ media, title, kicker, scrollToExpand }: Prop
     const section = sectionRef.current;
     if (!section) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    setVideoSrc(pickVideo(media));
+    // The still is the video's first frame, so nothing is missing while it waits for the
+    // rest of the page. On a slow phone the two used to compete for the connection.
+    const startVideo = () => setVideoSrc(pickVideo(media));
+    if (document.readyState === 'complete') startVideo();
+    else window.addEventListener('load', startVideo, { once: true });
 
     let progress = 0;
     let expanded = false;
@@ -196,6 +200,7 @@ export function ScrollExpandCover({ media, title, kicker, scrollToExpand }: Prop
     window.addEventListener('keydown', onKeyDown);
 
     return () => {
+      window.removeEventListener('load', startVideo);
       window.removeEventListener('wheel', onWheel);
       section.removeEventListener('touchstart', onTouchStart);
       section.removeEventListener('touchmove', onTouchMove);

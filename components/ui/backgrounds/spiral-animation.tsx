@@ -70,7 +70,9 @@ class AnimationController {
 
   private createStars() {
     for (let i = 0; i < this.numberOfStars; i++) {
-      this.stars.push(new Star(this.cameraZ, this.cameraTravelDistance));
+      const star = new Star(this.cameraZ, this.cameraTravelDistance);
+      star.settle(this);
+      this.stars.push(star);
     }
   }
 
@@ -281,6 +283,8 @@ class Star {
   private rotationDirection: number;
   private expansionRate: number;
   private finalScale: number;
+  /** Where this star sits on the spiral. It never changes, so it's worked out once. */
+  private spiralPos = new Vector2D(0, 0);
 
   constructor(cameraZ: number, cameraTravelDistance: number) {
     this.angle = Math.random() * Math.PI * 2;
@@ -300,8 +304,12 @@ class Star {
     this.strokeWeightFactor = Math.pow(Math.random(), 2.0);
   }
 
+  settle(controller: AnimationController) {
+    this.spiralPos = controller.spiralPath(this.spiralLocation);
+  }
+
   render(p: number, controller: AnimationController) {
-    const spiralPos = controller.spiralPath(this.spiralLocation);
+    const { spiralPos } = this;
     const q = p - this.spiralLocation;
 
     if (q > 0) {

@@ -184,7 +184,7 @@ export function Contact() {
   const isApple = useIsApple();
 
   // In-view toggle drives the CSS "boot sequence" entrance (same plain
-  // IntersectionObserver pattern as About; the motion itself lives in globals.css,
+  // IntersectionObserver pattern as About; the motion itself lives in home.css,
   // gated on prefers-reduced-motion so reduced-motion / no-JS get static content).
   // The `-25%` bottom margin fires the sweep once the console is genuinely in view.
   const revealRef = useRef<HTMLDivElement>(null);
@@ -259,7 +259,7 @@ export function Contact() {
       <Container className="relative z-10">
         {/* `.is-on` (added once the console scrolls into view) drives the boot
             sequence: head fades up → panel powers on → the prompt types in → the
-            channel rows print one-by-one. All choreography is in globals.css,
+            channel rows print one-by-one. All choreography is in home.css,
             scoped under .cc8-reveal and gated on prefers-reduced-motion. */}
         <div ref={revealRef} className={cn('cc8-reveal', inView && 'is-on')}>
         <div className="cc8-head">

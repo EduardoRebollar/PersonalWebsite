@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { preconnect } from 'react-dom';
 import { LaHistoryApp } from '@/components/laHistory/LaHistoryApp';
 
 export const metadata: Metadata = {
@@ -9,5 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default function LaHistoryPlayPage() {
+  // The map's tiles are the largest thing on the first screen, and they come from here.
+  preconnect('https://server.arcgisonline.com');
   return <LaHistoryApp />;
 }

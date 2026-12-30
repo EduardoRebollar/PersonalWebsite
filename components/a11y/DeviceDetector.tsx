@@ -8,7 +8,7 @@ import { reducedMotionMatcher } from '@/lib/device';
  * Render-less component that reads the reduced-motion preference on mount and
  * keeps the store in sync if it changes afterward.
  *
- * Mounted once inside <Providers /> in app/providers.tsx. Animated surfaces
+ * Mounted once in app/layout.tsx. Animated surfaces
  * read the store to decide between moving and holding still.
  */
 export function DeviceDetector() {

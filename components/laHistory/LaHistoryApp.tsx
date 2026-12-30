@@ -1,11 +1,10 @@
 'use client';
 
-import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import { type CSSProperties, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { HydrationGate } from './HydrationGate';
 import { Navbar } from './Navbar';
 import { MapScreen } from './MapScreen';
 import { QuizView } from './QuizView';
-import { ConceptMapView } from './ConceptMapView';
 import { Dashboard } from './Dashboard';
 import { SettingsPanel } from './SettingsPanel';
 import { KeyboardShortcuts } from './KeyboardShortcuts';
@@ -15,6 +14,12 @@ import { TabBar, type TabKey } from './TabBar';
 import { useLaHistorySettings } from '@/stores/useLaHistorySettings';
 import { isTyping } from '@/lib/laHistory/keys';
 import { useGameLayout } from '@/lib/laHistory/layout';
+
+// The concept-map editor brings the chat library with it, about a third of the
+// game's script, and nobody opens it in the first few seconds. It loads once the
+// player first touches anything, so it's there by the time they get to it.
+const loadConceptMap = () => import('./ConceptMapView');
+const ConceptMapView = lazy(() => loadConceptMap().then((m) => ({ default: m.ConceptMapView })));
 
 export type ViewKey = 'map' | 'dashboard';
 
@@ -98,6 +103,21 @@ export function LaHistoryApp() {
     };
   }, [fontSize]);
 
+  useEffect(() => {
+    const warmUp = () => {
+      window.removeEventListener('pointerdown', warmUp);
+      window.removeEventListener('keydown', warmUp);
+      // If this fails, opening the editor tries again.
+      loadConceptMap().catch(() => {});
+    };
+    window.addEventListener('pointerdown', warmUp);
+    window.addEventListener('keydown', warmUp);
+    return () => {
+      window.removeEventListener('pointerdown', warmUp);
+      window.removeEventListener('keydown', warmUp);
+    };
+  }, []);
+
   // Global `?` toggles the keyboard-shortcuts overlay.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -163,11 +183,21 @@ export function LaHistoryApp() {
         ) : null}
 
         {conceptMapEra != null ? (
-          <ConceptMapView
-            key={conceptMapEra}
-            eraOrder={conceptMapEra}
-            onClose={() => setConceptMapEra(null)}
-          />
+          <Suspense
+            fallback={
+              <div className="cm-overlay open">
+                <div className="cm-empty-state">
+                  <div className="cm-empty-state-text">Loading concept-map editor…</div>
+                </div>
+              </div>
+            }
+          >
+            <ConceptMapView
+              key={conceptMapEra}
+              eraOrder={conceptMapEra}
+              onClose={() => setConceptMapEra(null)}
+            />
+          </Suspense>
         ) : null}
 
         {quizLocationId != null ? (

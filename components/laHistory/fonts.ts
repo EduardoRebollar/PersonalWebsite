@@ -11,15 +11,29 @@ import { DM_Sans, Playfair_Display } from 'next/font/google';
 export const fontSerif = Playfair_Display({
   subsets: ['latin'],
   display: 'swap',
-  style: ['normal', 'italic'],
   variable: '--lah-font-serif',
 });
 
 export const fontBody = DM_Sans({
   subsets: ['latin'],
   display: 'swap',
-  style: ['normal', 'italic'],
   variable: '--lah-font-sans',
+});
+
+// Italics only turn up inside panels, so they aren't preloaded with the page. Same
+// families as above ('Playfair Display', 'DM Sans'), so `font-style: italic` finds them.
+export const fontSerifItalic = Playfair_Display({
+  subsets: ['latin'],
+  display: 'swap',
+  style: 'italic',
+  preload: false,
+});
+
+export const fontBodyItalic = DM_Sans({
+  subsets: ['latin'],
+  display: 'swap',
+  style: 'italic',
+  preload: false,
 });
 
 /** Space-joined font variable class names to spread onto the demo wrapper. */

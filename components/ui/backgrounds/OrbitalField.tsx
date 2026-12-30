@@ -22,8 +22,8 @@ import { useSceneStore } from '@/stores/useSceneStore';
  * SVG nodes (no React state → no re-renders), per the handoff's notes. Initial
  * positions are computed deterministically at render so the first paint already
  * shows the constellation (and stays there, static, under reduced motion — the
- * loop never starts). An IntersectionObserver pauses the loop once the hero
- * scrolls out of view.
+ * loop never starts). The loop waits for the splash to clear, and an
+ * IntersectionObserver pauses it once the hero scrolls out of view.
  *
  * Decorative only: the whole field is `aria-hidden`.
  */
@@ -128,7 +128,7 @@ export function OrbitalField({ className }: { className?: string }) {
   // Driven by `motion` (not a CSS transition) on purpose: the global
   // reduced-motion clamp in @layer base forces `transition-duration: 0.01ms` on
   // all CSS transitions, which would snap the fade. motion's
-  // `reducedMotion="user"` (MotionConfig, app/providers.tsx) only strips
+  // `reducedMotion="user"` (MotionConfig, MotionPreference.tsx) only strips
   // transforms/layout — opacity fades are preserved — so it still plays for
   // reduced-motion users.
   const splashDismissed = useSceneStore((s) => s.splashDismissed);
@@ -173,7 +173,8 @@ export function OrbitalField({ className }: { className?: string }) {
   useEffect(() => {
     // Reduced-motion users keep the static constellation rendered at phase 0 —
     // the breathe/orbit motion stays frozen (CSS halo is clamped globally).
-    if (reducedMotion) return;
+    // Until the splash clears, the field is invisible and holds still.
+    if (reducedMotion || !splashDismissed) return;
 
     let raf = 0;
     const start = performance.now();
@@ -238,7 +239,7 @@ export function OrbitalField({ className }: { className?: string }) {
       stop();
       io.disconnect();
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, splashDismissed]);
 
   return (
     <div ref={rootRef} aria-hidden="true" className={cn('orbital-field pointer-events-none', className)}>

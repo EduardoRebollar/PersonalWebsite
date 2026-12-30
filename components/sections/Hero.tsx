@@ -19,7 +19,7 @@ import { useSceneStore } from '@/stores/useSceneStore';
 // hint): each item fades up in sequence — a cascade, distinct from the rest of
 // the hero's motion (per-char opacity fade, the name's band sweep). Under
 // reduced-motion the global MotionConfig (reducedMotion="user",
-// app/providers.tsx) strips the `y` transform, leaving a sequential
+// MotionPreference.tsx) strips the `y` transform, leaving a sequential
 // opacity-only cascade. Gated on `splashDismissed` (so it plays *after* the
 // intro clears, not behind the overlay) and `delayChildren` starts it at 2.6s
 // — as the eyebrow and tagline finish revealing (~3.5s, see the tagline block

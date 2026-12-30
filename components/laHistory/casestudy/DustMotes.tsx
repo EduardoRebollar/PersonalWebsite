@@ -131,7 +131,8 @@ export const DustMotes: FC<DustMotesProps> = ({
       });
     };
 
-    regenerate();
+    // The observer reports the canvas's size as soon as it starts watching, so it
+    // makes the first field too.
     const resizeObserver = new ResizeObserver(regenerate);
     resizeObserver.observe(canvas);
     return () => resizeObserver.disconnect();

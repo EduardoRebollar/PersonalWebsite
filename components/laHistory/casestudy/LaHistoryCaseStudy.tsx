@@ -1,4 +1,5 @@
 import { caseStudy } from '@/content/data/laHistory/caseStudy';
+import { SizedImage } from '@/components/ui/primitives/SizedImage';
 import '@/components/laHistory/styles/casestudy.css';
 import { CaseStudyShell } from './CaseStudyShell';
 import { ScrollExpandCover, type CoverMedia } from './ScrollExpandCover';
@@ -162,8 +163,11 @@ export function LaHistoryCaseStudy() {
                 return (
                   <div className="bs-bento-item" key={t.name}>
                     <div className="bs-bento-header">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={t.image.src} alt={t.image.alt} loading="lazy" decoding="async" />
+                      <SizedImage
+                        src={t.image.src}
+                        alt={t.image.alt}
+                        sizes="(max-width: 767px) 92vw, 45vw"
+                      />
                     </div>
                     <div className="bs-bento-body">
                       <div className="bs-bento-title">

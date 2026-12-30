@@ -1,7 +1,7 @@
 'use client';
 
 import { motion, useInView, useScroll, useTransform } from 'motion/react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
 /**
@@ -25,7 +25,7 @@ export interface TimelineEntry {
 
 /**
  * One timeline row. Owns a per-row in-view gate that toggles `.is-on`, which
- * drives the Journey "waypoint ignition" choreography in globals.css (dot flare
+ * drives the Journey "waypoint ignition" choreography in home.css (dot flare
  * → card light-sweep → content cascade → photo develop). The class sits on the
  * row — the common ancestor of the dot and the card — so a single signal keeps
  * the whole vignette in sync. `once` so it plays one time, like About/Skills.
@@ -64,40 +64,23 @@ function TimelineRow({ item }: { item: TimelineEntry }) {
 }
 
 export function Timeline({ data }: { data: TimelineEntry[] }) {
-  const ref = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const [height, setHeight] = useState(0);
-
-  // Track the timeline's height with a ResizeObserver rather than measuring
-  // once on mount. The spine + fill beam are absolutely positioned to this exact
-  // pixel height, so a stale measurement makes the beam overshoot the Journey
-  // section and bleed into the next section (Skills). Content reflows after the
-  // first paint — web-font swap settling, images laying out, viewport resizes —
-  // so re-measure on every size change to keep the beam bounded to the rows.
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const measure = () => setHeight(el.getBoundingClientRect().height);
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ['start center', 'end center'],
   });
 
-  const heightTransform = useTransform(scrollYProgress, [0, 1], [0, height]);
+  // The spine fills the list (`inset-y-0`) and the beam fills a share of the
+  // spine, so both stay inside the section whatever its height turns out to be.
+  const heightTransform = useTransform(scrollYProgress, [0, 1], ['0%', '100%']);
   const opacityTransform = useTransform(scrollYProgress, [0, 0.1], [0, 1]);
 
   return (
     <div ref={containerRef} className="w-full">
-      <div ref={ref} className="relative w-full pb-4">
+      <div className="relative w-full pb-4">
         <div
-          style={{ height: `${height}px` }}
-          className="absolute top-0 left-8 w-[2px] overflow-hidden bg-[linear-gradient(to_bottom,transparent_0%,var(--color-hairline)_10%,var(--color-hairline)_90%,transparent_100%)] [mask-image:linear-gradient(to_bottom,transparent_0%,black_10%,black_90%,transparent_100%)]"
+          className="absolute inset-y-0 left-8 w-[2px] overflow-hidden bg-[linear-gradient(to_bottom,transparent_0%,var(--color-hairline)_10%,var(--color-hairline)_90%,transparent_100%)] [mask-image:linear-gradient(to_bottom,transparent_0%,black_10%,black_90%,transparent_100%)]"
         >
           <motion.div
             style={{ height: heightTransform, opacity: opacityTransform }}

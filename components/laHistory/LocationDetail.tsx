@@ -1,6 +1,7 @@
 'use client';
 
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { SizedImage } from '@/components/ui/primitives/SizedImage';
 import { cn } from '@/lib/cn';
 import {
   isLocationUnlocked,
@@ -236,13 +237,11 @@ export function LocationDetail({ locationId, onClose, onOpenQuiz }: Props) {
                   }
                 }}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <SizedImage
                   src={location.imageUrl}
                   alt={location.name}
                   className="detail-image"
-                  loading="lazy"
-                  decoding="async"
+                  sizes="(max-width: 767px) 100vw, 50vw"
                 />
                 <div className="detail-image-expand-hint">⤢</div>
                 {location.imageCaption ? (
