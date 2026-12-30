@@ -4,7 +4,7 @@ This file is auto-loaded by Claude Code at the start of each session in this rep
 
 ## What this project is
 
-A personal portfolio for Eduardo Rebollar — Computer Science & Economics student at Occidental College. Single-page site that opens with a full-bleed `SpiralSplash` intro, then the Hero animates in over a starfield + `OrbitalField` backdrop. Sections, top to bottom: Hero → About → Journey → Skills → Projects → Contact. Five projects get bespoke full-bleed case-study pages under `/work/[slug]` (Interactivity & Interpretability, LA History, BiLSTM, AI & Developer Wages, Reddit Sentiment). Each has its own route folder (`app/work/<slug>/page.tsx`, metadata from `lib/caseStudy.ts`), because Next bundles fonts, CSS and scripts per route. Their MDX files are short text versions that are never rendered but still register the slug (sitemap, share image, Work card links); only `_example` still renders as MDX, through `app/work/[slug]`.
+A personal portfolio for Eduardo Rebollar — Computer Science & Economics student at Occidental College. Single-page site that opens with a full-bleed `SpiralSplash` intro, then the Hero animates in over a starfield + `OrbitalField` backdrop. Sections, top to bottom: Hero → About → Journey → Skills → Projects → Contact. Five projects get bespoke full-bleed case-study pages under `/work/[slug]` (Interactivity & Interpretability, LA History, BiLSTM, AI & Developer Wages, Reddit Sentiment). Each has its own route folder (`app/work/<slug>/page.tsx`, metadata from `lib/caseStudy.ts`), because Next bundles fonts, CSS and scripts per route. Their MDX files are short text versions that are never rendered but still register the slug (sitemap, share image, Work card links). A slug without its own folder would render its MDX through `app/work/[slug]`; there are none now, and any slug not in `lib/mdx.ts` is a 404.
 
 - **Deployed**: `https://eduardorebollar.vercel.app/`
 - **Repo**: `https://github.com/EduardoRebollar` (push to `main` → Vercel auto-deploys)
@@ -188,6 +188,7 @@ bun run start                          # serve build
 bun run lint                           # eslint . (flat config)
 bun run type-check                     # tsc --noEmit
 bun run analyze                        # ANALYZE=true next build
+bun audit                              # known security holes; Dependabot can't see bun.lock
 bun run scripts/optimize-images.mjs    # one-off image compression
 ```
 

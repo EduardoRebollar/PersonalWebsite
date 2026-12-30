@@ -141,7 +141,6 @@ async function main() {
   let written = 0;
 
   for (const project of projects) {
-    if (project.slug === '_example') continue;
     const svg = buildCoverSvg({
       slug: project.slug,
       title: project.title,

@@ -9,6 +9,9 @@ export const contentType = 'image/png';
 
 type RouteParams = { slug: string };
 
+/** Only real case studies get an image, so nobody can keep the server drawing new ones. */
+export const dynamicParams = false;
+
 export async function generateStaticParams(): Promise<RouteParams[]> {
   return listMDXSlugs().map((slug) => ({ slug }));
 }

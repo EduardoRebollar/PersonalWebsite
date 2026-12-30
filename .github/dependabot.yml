@@ -1,0 +1,17 @@
+# Every week, one pull request with the newest compatible versions.
+#
+# GitHub's security updates and alerts don't read bun.lock, so they miss packages
+# that come in through other packages. `bun audit` checks all of them.
+version: 2
+updates:
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      compatible:
+        patterns: ['*']
+    # Major versions can break the site, so those are done by hand.
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']

@@ -12,21 +12,10 @@ import type { Project } from '@/types/content';
 
 type RouteParams = { slug: string };
 
-const exampleProject: Project = {
-  slug: '_example',
-  title: 'Case study example',
-  tagline: 'A throwaway demo proving the /work/[slug] route is wired end-to-end.',
-  year: 2026,
-  tier: 'hero',
-  tech: ['MDX', 'Next.js', 'TypeScript'],
-  accent: '#818cf8',
-  hue: 245,
-  role: 'Demo',
-  highlights: [],
-};
+/** Any other address is a 404. */
+export const dynamicParams = false;
 
 function findProject(slug: string): Project | undefined {
-  if (slug === '_example') return exampleProject;
   return projects.find((p) => p.slug === slug);
 }
 
@@ -47,8 +36,9 @@ export async function generateMetadata({
 }
 
 /**
- * Case studies written as MDX articles. The bespoke ones each have their own
- * folder next to this one (see `lib/caseStudy.ts`), which Next picks first.
+ * Case studies written as MDX articles; there are none at the moment. The bespoke
+ * ones each have their own folder next to this one (see `lib/caseStudy.ts`), which
+ * Next picks first.
  */
 export default async function ProjectPage({
   params,
